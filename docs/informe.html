@@ -1,0 +1,291 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe Regalos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concepto: galeria de objetos. Mucho aire, filetes finos, tipografia de contraste alto; el bordo aparece solo donde importa. */
+:root {
+  --paper: #F1F2EF;
+  --panel: #E7E9E5;
+  --ink: #14181B;
+  --muted: #586065;
+  --line: #D3D6D1;
+  --wine: #6E1F30;
+  --brass: #9A7F3F;
+  --ok: #2F5D45;
+  --wait: #8A5A1B;
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1315; --panel: #171C1F; --ink: #ECEDE8; --muted: #98A0A3; --line: #2A3135;
+    --wine: #D58A9A; --brass: #C8AE70; --ok: #7DB596; --wait: #D2A25E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1315; --panel: #171C1F; --ink: #ECEDE8; --muted: #98A0A3; --line: #2A3135;
+  --wine: #D58A9A; --brass: #C8AE70; --ok: #7DB596; --wait: #D2A25E;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.6;
+  padding-inline: 20px; padding-block: 0;
+}
+.wrap { max-width: 1080px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 28px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand svg { width: 44px; height: 44px; flex: none; }
+.brand .name { font-family: var(--display); font-size: 26px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; line-height: 1; }
+.brand .sub { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 80px 72px; }
+.hero h1 { font-size: clamp(40px, 8vw, 84px); line-height: 1.02; max-width: 15ch; }
+.hero h1 em { font-style: italic; color: var(--wine); }
+.hero .lead { font-size: 20px; max-width: 46ch; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 12px 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.meta div { min-width: 0; }
+.meta strong { display: block; font-weight: 500; font-size: 16px; color: var(--ink); }
+
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 56px; padding-block: 56px; border-top: 1px solid var(--line); }
+section > .label { padding-top: 8px; }
+section h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; margin-bottom: 20px; max-width: 22ch; }
+.body-col { min-width: 0; }
+.body-col > p { max-width: 62ch; color: var(--muted); }
+.body-col > p + p { margin-top: 14px; }
+
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 32px; padding-block: 22px; border-top: 1px solid var(--line); }
+.items li:first-child { border-top: 0; padding-top: 4px; }
+.items h3 { font-size: 22px; line-height: 1.2; }
+.items p { color: var(--muted); max-width: 58ch; }
+
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; counter-reset: paso; }
+.flow li { counter-increment: paso; padding-block: 20px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; }
+.flow li::before { content: counter(paso); font-family: var(--display); font-size: 30px; line-height: 1; color: var(--brass); grid-row: span 2; }
+.flow h3 { font-size: 20px; }
+.flow p { color: var(--muted); }
+
+.status { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.status > div { padding-block: 24px; border-top: 1px solid var(--line); min-width: 0; }
+.status h3 { font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.wait { background: var(--wait); } .dot.todo { background: transparent; border: 1.5px solid var(--muted); }
+.status ul { margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.status li { padding-block: 5px; padding-left: 16px; position: relative; }
+.status li::before { content: ""; position: absolute; left: 0; top: 0.9em; width: 7px; height: 1px; background: var(--muted); }
+
+.hitos { margin-top: 36px; border-top: 1px solid var(--line); }
+.hito { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding-block: 14px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.hito b { font-weight: 500; }
+.hito span { color: var(--muted); font-size: 15px; }
+.hito .tag { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+.tag.ok { color: var(--ok); } .tag.wait { color: var(--wait); } .tag.todo { color: var(--muted); }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 28px; }
+.sw { border: 1px solid var(--line); min-width: 0; }
+.sw i { display: block; height: 76px; }
+.sw div { padding: 10px 12px; font-size: 13px; line-height: 1.4; }
+.sw b { display: block; font-weight: 600; }
+.sw span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.logo-stage { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 28px; background: var(--panel); margin-top: 8px; }
+.logo-stage svg.big { width: 96px; height: 96px; }
+.type-sample .d { font-family: var(--display); font-size: 40px; line-height: 1.1; }
+.type-sample .b { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 36px 56px; display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+
+@media (min-width: 820px) {
+  body { padding-inline: 40px; }
+  section { grid-template-columns: 200px minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 112px 88px; }
+  .items li { grid-template-columns: 240px minmax(0, 1fr); }
+  .status { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+  .flow li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .flow li::before { grid-row: auto; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" role="img" aria-label="Logo de Regalos: un lazo">
+        <g fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 33 C 21 8, 3 15, 6 31 C 9 47, 23 52, 32 33 Z"/>
+          <path d="M32 33 C 43 8, 61 15, 58 31 C 55 47, 41 52, 32 33 Z"/>
+          <path d="M31 36 L24 58"/>
+          <path d="M33 36 L40 58"/>
+        </g>
+        <circle cx="32" cy="33" r="4.4" fill="var(--brass)"/>
+      </svg>
+      <div>
+        <div class="name">Regalos</div>
+        <div class="sub">Galería de regalos</div>
+      </div>
+    </div>
+    <span class="label">Informe de avance · Octubre 2026</span>
+  </header>
+
+  <div class="hero">
+    <h1>Que el regalo llegue <em>a tiempo</em>.</h1>
+    <p class="lead">Una tienda que arma, prepara y entrega regalos desde una red de puntos aliados que guardan el stock de la empresa.</p>
+    <div class="meta">
+      <div><span class="label">Ciudad</span><strong>San Juan, Argentina</strong></div>
+      <div><span class="label">Moneda</span><strong>Pesos argentinos</strong></div>
+      <div><span class="label">Formato</span><strong>Web, para celular y computadora</strong></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="label">El problema</div>
+    <div class="body-col">
+      <h2>Regalar bien lleva tiempo que casi nadie tiene.</h2>
+      <p>Elegir, conseguir, armar una caja presentable y que llegue el día justo son cuatro tareas distintas. Regalos las junta en una sola compra.</p>
+      <p>El objetivo es que quien regala quede bien, sin correr y sin depender de acordarse a último momento.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Lo que ya funciona</div>
+    <div class="body-col">
+      <h2>Piezas armadas y probadas.</h2>
+      <ul class="items">
+        <li>
+          <h3>Tienda en español</h3>
+          <p>Catálogo con filtros por ocasión, para quién es, gustos y edad. Precios en pesos y compra sin necesidad de crear cuenta.</p>
+        </li>
+        <li>
+          <h3>Armador de cajas</h3>
+          <p>Se elige el tamaño (chica, mediana o grande), los productos, los extras y el mensaje de la tarjeta. El servidor vuelve a validar precio y stock antes de agregar la caja al carrito.</p>
+        </li>
+        <li>
+          <h3>Puntos aliados</h3>
+          <p>Cada punto tiene mapa, horarios, capacidad de preparación y su propio stock. Desde el panel se cargan ingresos, transferencias entre puntos y planillas de Excel, con avisos cuando algo baja del mínimo.</p>
+        </li>
+        <li>
+          <h3>Asignación y costo de envío</h3>
+          <p>El sistema elige qué punto despacha según horario, capacidad, stock y distancia. Si ninguno tiene todo el pedido, lo divide entre dos. Calcula el costo y sugiere otra franja cuando la pedida no se puede.</p>
+        </li>
+        <li>
+          <h3>Pago y confirmación</h3>
+          <p>Pago con Mercado Pago y email de confirmación al cliente con el mensaje de la tarjeta. Sin credenciales, la tienda usa un pago de prueba.</p>
+        </li>
+        <li>
+          <h3>Panel del Guardián</h3>
+          <p>Cada pedido genera una ficha con lo que hay que preparar, dónde retirar y a dónde llevar. El Guardián la toma y avanza paso a paso hasta «entregado»; si algo falla, reporta el problema y los demás reciben el aviso. Está pensado para usarse desde el celular.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">El recorrido</div>
+    <div class="body-col">
+      <h2>De la caja armada a la puerta.</h2>
+      <ol class="flow">
+        <li><h3>Arma la caja</h3><p>El cliente elige productos, tamaño y mensaje.</p></li>
+        <li><h3>Compra</h3><p>Paga y recibe la confirmación por email.</p></li>
+        <li><h3>El punto prepara</h3><p>El sistema asigna el punto y avisa al Guardián.</p></li>
+        <li><h3>Se entrega</h3><p>El Guardián marca cada paso hasta la entrega.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Estado</div>
+    <div class="body-col">
+      <h2>Qué está listo y qué falta.</h2>
+      <p style="margin-bottom:28px">La compra, la preparación y la entrega ya funcionan de punta a punta, y el asistente y los recordatorios están hechos. Para operar con pagos y envíos reales faltan las conexiones a Mercado Pago, Todo Envío y el correo.</p>
+      <div class="status">
+        <div>
+          <h3><span class="dot ok"></span>Listo</h3>
+          <ul>
+            <li>Tienda, catálogo y filtros</li>
+            <li>Armador de cajas</li>
+            <li>Puntos aliados y stock</li>
+            <li>Asignación y cotización</li>
+            <li>Panel de Guardianes</li>
+            <li>Diseño aplicado a toda la tienda</li>
+            <li>Asistente de regalos y «Necesito un regalo ya»</li>
+            <li>Personas y fechas importantes, con aviso por email</li>
+            <li>Fecha, franja e instrucciones al comprar</li>
+          </ul>
+        </div>
+        <div>
+          <h3><span class="dot wait"></span>Falta conectar</h3>
+          <ul>
+            <li>Mercado Pago, con la cuenta real</li>
+            <li>Todo Envío</li>
+            <li>Emails y recordatorios, con la cuenta real</li>
+            <li>Publicación en internet</li>
+          </ul>
+        </div>
+        <div>
+          <h3><span class="dot todo"></span>Próxima etapa</h3>
+          <ul>
+            <li>Seguimiento para el cliente</li>
+            <li>Permisos propios para el Guardián</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="hitos">
+        <div class="hito"><div><b>Base técnica</b></div><span class="tag ok">Hecho</span></div>
+        <div class="hito"><div><b>Catálogo, stock por punto y panel</b></div><span class="tag ok">Hecho</span></div>
+        <div class="hito"><div><b>Carrito, cajas y pagos</b><br><span>Falta conectar la cuenta real de Mercado Pago.</span></div><span class="tag wait">Hecho, a conectar</span></div>
+        <div class="hito"><div><b>Logística y Guardianes</b><br><span>Motor y panel listos; falta conectar Todo Envío.</span></div><span class="tag wait">En curso</span></div>
+        <div class="hito"><div><b>Asistente, personas y fechas</b><br><span>Los avisos por email salen cuando se conecte Resend.</span></div><span class="tag wait">Hecho, a conectar</span></div>
+        <div class="hito"><div><b>Pruebas finales y lanzamiento</b></div><span class="tag todo">Pendiente</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Recordatorios</div>
+    <div class="body-col">
+      <h2>Se acuerda por vos.</h2>
+      <p>Cada cliente guarda a las personas que quiere con su cumpleaños o aniversario, desde Mi cuenta. Unos días antes de cada fecha, la plataforma le manda un email con un acceso a las sugerencias. Los emails salen cuando se conecta la cuenta de envío de correos.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Identidad</div>
+    <div class="body-col">
+      <h2>Una galería, no un supermercado.</h2>
+      <p>Fondos sobrios, tipografía de contraste alto y un solo color fuerte, el bordó, con detalles en latón. Ya está aplicada a la tienda. El nombre «Regalos» es el del proyecto y puede cambiar.</p>
+      <div class="logo-stage" style="margin-top:28px">
+        <svg class="big" viewBox="0 0 64 64" role="img" aria-label="Lazo, símbolo de Regalos">
+          <g fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 33 C 21 8, 3 15, 6 31 C 9 47, 23 52, 32 33 Z"/>
+            <path d="M32 33 C 43 8, 61 15, 58 31 C 55 47, 41 52, 32 33 Z"/>
+            <path d="M31 36 L24 58"/>
+            <path d="M33 36 L40 58"/>
+          </g>
+          <circle cx="32" cy="33" r="4.4" fill="var(--brass)"/>
+        </svg>
+        <div class="type-sample">
+          <div class="d">Regalos</div>
+          <div class="b">Bodoni Moda para títulos, Instrument Sans para el texto.</div>
+        </div>
+      </div>
+      <div class="swatches">
+        <div class="sw"><i style="background:var(--paper)"></i><div><b>Papel</b><span>#F1F2EF</span></div></div>
+        <div class="sw"><i style="background:var(--ink)"></i><div><b>Tinta</b><span>#14181B</span></div></div>
+        <div class="sw"><i style="background:var(--wine)"></i><div><b>Bordó</b><span>#6E1F30</span></div></div>
+        <div class="sw"><i style="background:var(--brass)"></i><div><b>Latón</b><span>#9A7F3F</span></div></div>
+        <div class="sw"><i style="background:var(--panel)"></i><div><b>Piedra</b><span>#E7E9E5</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Regalos · San Juan, Argentina</span>
+    <span>Informe de avance, octubre de 2026</span>
+  </footer>
+</div>

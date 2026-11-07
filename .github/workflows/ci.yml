@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, tests, migraciones, build)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: regalos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+      redis:
+        image: public.ecr.aws/docker/library/redis:7
+        ports:
+          - 6379:6379
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/regalos
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-secret
+      COOKIE_SECRET: ci-secret
+      STORE_CORS: http://localhost:8000
+      ADMIN_CORS: http://localhost:9000
+      AUTH_CORS: http://localhost:9000,http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: apps/backend
+        run: pnpm run lint
+      - name: Tests unitarios
+        working-directory: apps/backend
+        run: pnpm run test:unit
+      - name: Tests de integración (API contra una base temporal)
+        working-directory: apps/backend
+        env:
+          DB_HOST: localhost
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          # En los tests Medusa usa sus versiones en memoria de eventos y workflows
+          REDIS_URL: ""
+        run: pnpm run test:integration:http
+      - name: Migraciones y datos iniciales
+        working-directory: apps/backend
+        run: pnpm exec medusa db:migrate --execute-safe-links --execute-safe-search
+      - name: Build
+        working-directory: apps/backend
+        run: pnpm run build
+      # Despues del build, que genera los tipos de .medusa/types
+      - name: Tipos (backend y admin)
+        working-directory: apps/backend
+        run: pnpm run typecheck
+
+  storefront:
+    name: Tienda web (build)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: pk_ci
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
+      NEXT_PUBLIC_DEFAULT_REGION: ar
+      NEXT_PUBLIC_BASE_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        working-directory: apps/storefront
+        run: pnpm run build

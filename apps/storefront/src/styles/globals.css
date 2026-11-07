@@ -1,0 +1,247 @@
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap");
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid #212121;
+    -webkit-text-fill-color: #212121;
+    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1440px] w-full mx-auto px-6;
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-black rounded-full hover:bg-ui-bg-interactive hover:text-white transition-colors duration-200 ease-in;
+  }
+
+  .text-xsmall-regular {
+    @apply text-[10px] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[36px] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[36px] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[30px] leading-[48px] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[30px] leading-[48px] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[32px] leading-[44px] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[32px] leading-[44px] font-semibold;
+  }
+}
+
+/* Identidad: papel, tinta, bordo y laton. Se pisan los colores de Medusa UI. */
+:root,
+html[data-mode="light"] {
+  --brand-paper: #f1f2ef;
+  --brand-stone: #e7e9e5;
+  --brand-ink: #14181b;
+  --brand-muted: #586065;
+  --brand-line: #d3d6d1;
+  --brand-wine: #6e1f30;
+  --brand-wine-deep: #561624;
+  --brand-brass: #9a7f3f;
+
+  --bg-base: #f1f2ef;
+  --bg-base-hover: #e7e9e5;
+  --bg-base-pressed: #dfe1dc;
+  --bg-subtle: #eaebe7;
+  --bg-subtle-hover: #e2e4df;
+  --bg-subtle-pressed: #d9dcd6;
+  --bg-component: #e7e9e5;
+  --bg-component-hover: #dfe1dc;
+  --bg-field: #f7f8f5;
+  --bg-field-hover: #eff0ec;
+  --bg-disabled: #e2e4df;
+  --bg-highlight: #ece4d3;
+  --bg-interactive: #6e1f30;
+  --fg-base: #14181b;
+  --fg-subtle: #586065;
+  --fg-muted: #7b8387;
+  --fg-disabled: #a6acae;
+  --fg-on-color: #f7f8f5;
+  --fg-interactive: #6e1f30;
+  --fg-interactive-hover: #561624;
+  --border-base: #d3d6d1;
+  --border-strong: #b9bdb7;
+  --border-interactive: #6e1f30;
+  --button-neutral: #f1f2ef;
+  --button-neutral-hover: #e7e9e5;
+  --button-neutral-pressed: #dfe1dc;
+  --button-inverted: #14181b;
+  --button-inverted-hover: #2a2f33;
+  --button-inverted-pressed: #3a4045;
+}
+
+html,
+body {
+  background: var(--brand-paper);
+  color: var(--brand-ink);
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.brand-wordmark {
+  font-family: "Bodoni Moda", Didot, Georgia, serif;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.brand-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--brand-brass);
+}
+
+.brand-btn,
+.brand-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--brand-wine);
+  transition: background-color 0.2s, color 0.2s;
+}
+.brand-btn {
+  background: var(--brand-wine);
+  color: #f7f8f5;
+}
+.brand-btn:hover {
+  background: var(--brand-wine-deep);
+}
+.brand-btn-ghost {
+  color: var(--brand-wine);
+}
+.brand-btn-ghost:hover {
+  background: var(--brand-wine);
+  color: #f7f8f5;
+}
+
+/* Cajas y tarjetas: filetes finos y esquinas rectas, como un empaque */
+*,
+::before,
+::after {
+  --tw-ring-color: var(--brand-brass);
+}
+button,
+input,
+select,
+textarea,
+.rounded-rounded,
+.rounded-lg,
+.rounded-md {
+  border-radius: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--brand-brass);
+  outline-offset: 2px;
+}
+
+.rounded-large,
+.rounded-rounded,
+.rounded-xl,
+.rounded-2xl {
+  border-radius: 2px;
+}
+.bg-white {
+  background-color: #f7f8f5;
+}
+.brand-wordmark {
+  color: var(--brand-ink);
+}

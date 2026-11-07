@@ -1,0 +1,11 @@
+# Solo aplica a despliegues con la CLI de Vercel (con Git, Vercel clona el repo).
+# apps/backend NO se excluye: pnpm necesita todo el workspace para instalar con el lockfile.
+docs
+.github
+docker-compose.yml
+dump.rdb
+**/.env
+**/.env.*
+**/node_modules
+**/.next
+**/.medusa

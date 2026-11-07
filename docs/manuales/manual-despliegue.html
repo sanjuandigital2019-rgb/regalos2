@@ -1,0 +1,129 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual de despliegue</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--paper:#F1F2EF;--panel:#E7E9E5;--ink:#14181B;--muted:#586065;--line:#D3D6D1;--wine:#6E1F30;--brass:#9A7F3F;--ok:#2F5D45;--wait:#8A5A1B;--display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0F1315;--panel:#171C1F;--ink:#ECEDE8;--muted:#98A0A3;--line:#2A3135;--wine:#D58A9A;--brass:#C8AE70;--ok:#7DB596;--wait:#D2A25E;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:18px}
+.wrap{max-width:900px;margin-inline:auto;padding-block:8px 64px}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,7vw,56px);line-height:1.05}
+h2{font-size:clamp(26px,4.5vw,34px);margin:0 0 14px}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px}
+a{color:var(--wine)}
+.label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top{display:flex;align-items:center;gap:14px;padding-block:22px;border-bottom:1px solid var(--line)}
+.top svg{width:40px;height:40px;flex:none}
+.top .name{font-family:var(--display);font-size:22px;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.top .sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.hero{padding-block:44px 28px}
+.hero p{color:var(--muted);font-size:18px;max-width:56ch;margin-top:14px}
+.toc{border:1px solid var(--line);padding:16px 20px;margin-block:20px 8px}
+.toc ol{margin:8px 0 0;padding-left:20px;columns:2;column-gap:28px}
+.toc li{break-inside:avoid;padding-block:2px}
+section{padding-block:36px;border-top:1px solid var(--line)}
+.intro{color:var(--muted)}
+.item{padding-block:14px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item p{color:var(--muted);margin:2px 0 0}
+.pill{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.conectar{color:var(--wait)}.pill.pend{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.scroll{overflow-x:auto;margin-block:10px 16px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;border-top:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--panel);padding:1px 5px;word-break:break-word}
+pre{background:var(--panel);padding:14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0 16px}
+ol.steps,ul.list{padding-left:22px;margin:6px 0 14px}
+ol.steps li,ul.list li{padding-block:3px}
+.note{border-left:3px solid var(--brass);padding:8px 14px;margin-block:12px;background:var(--panel);font-size:15px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-block:12px}
+.sw div{border:1px solid var(--line)}.sw i{display:block;height:64px}.sw span{display:block;padding:8px 10px;font-size:13px;line-height:1.35}
+.case{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;padding-block:14px;border-top:1px solid var(--line)}
+.case input{width:20px;height:20px;margin-top:4px;accent-color:var(--wine)}
+.case .id{font-size:12px;letter-spacing:.1em;color:var(--brass);font-weight:600}
+.case .ex{color:var(--muted)}
+.case .ex b{color:var(--ink);font-weight:600}
+.bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px;font-size:14px;z-index:2;display:flex;justify-content:space-between;gap:12px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:14px}
+@media (max-width:560px){.toc ol{columns:1}}
+</style></head><body><div class="wrap">
+<header class="top"><svg viewBox="0 0 64 64" role="img" aria-label="Logo de Regalos"><g fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 33 C 21 8, 3 15, 6 31 C 9 47, 23 52, 32 33 Z"/><path d="M32 33 C 43 8, 61 15, 58 31 C 55 47, 41 52, 32 33 Z"/><path d="M31 36 L24 58"/><path d="M33 36 L40 58"/></g><circle cx="32" cy="33" r="4.4" fill="var(--brass)"/></svg><div><div class="name">Regalos</div><div class="sub">Galería de regalos</div></div></header>
+<div class="hero"><span class="label">Vercel y todas las conexiones</span><h1 style="margin-top:10px">Manual de despliegue</h1><p>Paso a paso para publicar la tienda en Vercel, el backend y la base, y dejar conectados los pagos, los emails, las fotos y los envíos.</p></div>
+<nav class="toc" aria-label="Contenido"><span class="label">Contenido</span><ol><li><a href="#mapa">Cómo encaja todo</a></li><li><a href="#cuentas">Cuentas que necesitás</a></li><li><a href="#supabase">1. Base de datos</a></li><li><a href="#backend">2. Backend (API y panel)</a></li><li><a href="#vercel">3. Tienda en Vercel</a></li><li><a href="#cors">4. Conectar tienda y backend</a></li><li><a href="#fotos">5. Fotos (Cloudflare R2)</a></li><li><a href="#mp">6. Mercado Pago</a></li><li><a href="#resend">7. Emails (Resend)</a></li><li><a href="#todoenvio">8. Todo Envío</a></li><li><a href="#redis">9. Redis</a></li><li><a href="#dominio">10. Dominio propio</a></li><li><a href="#vars">Todas las variables</a></li><li><a href="#golive">Lista para salir a vender</a></li><li><a href="#problemas">Si algo falla</a></li></ol></nav>
+<section id="mapa"><h2>Cómo encaja todo</h2><p>Vercel publica solo la tienda. El backend de Medusa es un servidor que tiene que estar siempre encendido y no puede vivir en Vercel; va en Railway o Render. La base va en Supabase (o Neon). Todo se conecta por variables de entorno.</p>
+<pre>Clientes ──► Tienda (Vercel) ──┐
+                              ├──► Backend + panel (Railway/Render) ──► PostgreSQL (Supabase)
+Admin y Guardianes ───────────┘            │
+                                           ├──► Fotos (Cloudflare R2)
+                                           ├──► Mercado Pago (cobros)
+                                           ├──► Resend (emails)
+                                           ├──► Redis (Upstash)
+                                           └──► Todo Envío (pendiente)</pre>
+<div class="note">Vercel: según sus condiciones, el plan Hobby (gratis) es para uso personal y no comercial. Para vender conviene el plan Pro (unos USD 20 por mes). Verificalo al contratar.</div></section>
+<section id="cuentas"><h2>Cuentas que necesitás</h2><div class="scroll"><table><thead><tr><th>Servicio</th><th>Para qué</th><th>Costo aprox. por mes (USD)</th></tr></thead><tbody><tr><td>GitHub</td><td>Guarda el código (ya está en leandroboc/regalos)</td><td>0</td></tr><tr><td>Vercel</td><td>La tienda</td><td>0 para probar, 20 para vender</td></tr><tr><td>Railway o Render</td><td>Backend y panel</td><td>Render gratis para probar (se duerme); Railway o Render pago para vender: 10 a 40</td></tr><tr><td>Supabase</td><td>Base de datos</td><td>0 para probar (se pausa tras una semana sin uso); 25 para producción</td></tr><tr><td>Cloudflare</td><td>Fotos (R2) y dominio</td><td>0 a 5 y unos 10 al año el dominio</td></tr><tr><td>Mercado Pago</td><td>Cobros</td><td>Sin costo fijo; comisión por venta</td></tr><tr><td>Resend</td><td>Emails</td><td>0 hasta 3.000 por mes</td></tr><tr><td>Upstash</td><td>Redis</td><td>0 a 15</td></tr></tbody></table></div><p>Son valores aproximados de listas públicas; confirmalos al contratar.</p></section><section id="supabase"><h2>1. Base de datos (Supabase)</h2><ol class="steps">
+<li>Entrá a supabase.com, registrate y elegí <b>New project</b>: nombre <code>regalos</code>, región South America (São Paulo) y una clave <b>solo con letras y números</b>.</li>
+<li>Arriba tocá <b>Connect</b>, elegí la conexión <b>Session pooler</b> (puerto 5432) y copiá la URL; reemplazá <code>[YOUR-PASSWORD]</code> por tu clave. No uses la conexión Direct (solo funciona por IPv6) ni la Transaction pooler (puerto 6543, no sirve para Medusa).</li>
+<li>Esa URL es tu <code>DATABASE_URL</code>.</li></ol></section>
+<section id="backend"><h2>2. Backend (API y panel)</h2>
+<p><b>Primero, tablas y usuario</b> (una sola vez, desde tu computadora con Node 22 y pnpm):</p>
+<pre>git clone https://github.com/leandroboc/regalos.git
+cd regalos &amp;&amp; pnpm install
+cp apps/backend/.env.template apps/backend/.env
+# editá apps/backend/.env: DATABASE_URL, DATABASE_SSL=true, REDIS_URL vacío,
+# JWT_SECRET y COOKIE_SECRET con frases largas al azar
+cd apps/backend
+pnpm exec medusa db:migrate
+pnpm exec medusa user -e tu@email.com -p una-contraseña</pre>
+<p>La migración imprime la <b>clave pública</b> de la tienda (<code>pk_…</code>); copiala. Si la perdés, está en el panel: Configuración > Claves de API publicables. Para empezar sin productos ni puntos de muestra, poné <code>SEED_SAMPLE_DATA=false</code> antes de migrar y cargá todo desde el panel.</p>
+<p><b>Después, el servicio</b> (en Render: Web Service desde el repo, o en Railway: New Project desde GitHub):</p>
+<ul class="list"><li>Build: <code>corepack enable &amp;&amp; pnpm install --frozen-lockfile &amp;&amp; pnpm --filter @regalos/backend build &amp;&amp; cd apps/backend/.medusa/server &amp;&amp; npm install</code></li>
+<li>Start: <code>cd apps/backend/.medusa/server &amp;&amp; npm run start</code></li>
+<li>Variable <code>NODE_VERSION=22.22.0</code> y las de la tabla del final.</li>
+<li>Comprobá que <code>https://tu-backend/health</code> responda OK y que <code>https://tu-backend/app</code> abra el panel.</li></ul>
+<div class="note">Render gratis tiene 512 MB de RAM, justo para Medusa, y se duerme a los 15 minutos. Para vender usá un plan pago de 1 a 2 GB. En Railway el mismo procedimiento sirve, con crédito de prueba.</div></section>
+<section id="vercel"><h2>3. Tienda en Vercel</h2><ol class="steps">
+<li>Creá la cuenta en vercel.com y conectá GitHub (con la cuenta dueña del repo o con un fork).</li>
+<li><b>Add New > Project</b> y elegí el repo <code>regalos</code>.</li>
+<li><b>Root Directory:</b> <code>apps/storefront</code>, con «Include source files outside of the Root Directory» tildado. Framework: Next.js. El comando de instalación lo detecta solo (pnpm).</li>
+<li>Cargá las variables de la tienda (tabla del final): <code>NEXT_PUBLIC_MEDUSA_BACKEND_URL</code>, <code>NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY</code>, <code>NEXT_PUBLIC_DEFAULT_REGION=ar</code> y <code>NEXT_PUBLIC_BASE_URL</code>.</li>
+<li><b>Deploy.</b> Cada cambio que subas a la rama configurada se publica solo.</li></ol></section>
+<section id="cors"><h2>4. Conectar tienda y backend</h2><p>En el backend cargá estas variables con las direcciones reales, sin barra final, y esperá el redeploy:</p><div class="scroll"><table><thead><tr><th>Variable</th><th>Valor</th></tr></thead><tbody><tr><td><code>STORE_CORS</code></td><td>URL de la tienda</td></tr><tr><td><code>ADMIN_CORS</code></td><td>URL del backend</td></tr><tr><td><code>AUTH_CORS</code></td><td>URL de la tienda y del backend, separadas por coma</td></tr><tr><td><code>BACKEND_URL</code></td><td>URL del backend</td></tr><tr><td><code>STOREFRONT_URL</code></td><td>URL de la tienda</td></tr></tbody></table></div><p>En Vercel corregí <code>NEXT_PUBLIC_BASE_URL</code> con la URL final y hacé Redeploy.</p></section><section id="fotos"><h2>5. Fotos (Cloudflare R2)</h2><div class="note">Obligatorio para vender: sin esto, las fotos que subas se pierden en cada actualización del servidor.</div><ol class="steps">
+<li>En Cloudflare: <b>R2 > Create bucket</b> (por ejemplo <code>regalos-fotos</code>).</li>
+<li>En el bucket: <b>Settings > Public access</b>, activá el dominio público r2.dev o conectá un dominio propio. Esa dirección es <code>S3_FILE_URL</code>.</li>
+<li><b>R2 > Manage API tokens > Create</b>, permiso de lectura y escritura sobre el bucket. Copiá el Access Key ID y el Secret.</li>
+<li>El endpoint es <code>https://&lt;ID-de-cuenta&gt;.r2.cloudflarestorage.com</code>.</li>
+<li>Cargá en el backend: <code>S3_BUCKET</code>, <code>S3_FILE_URL</code>, <code>S3_ACCESS_KEY_ID</code>, <code>S3_SECRET_ACCESS_KEY</code>, <code>S3_ENDPOINT</code>, <code>S3_REGION=auto</code> y <code>S3_ACL=false</code>.</li>
+<li>Probá subiendo una foto a un producto desde el panel y reiniciando el servicio: tiene que seguir ahí.</li></ol></section>
+<section id="mp"><h2>6. Mercado Pago</h2><ol class="steps">
+<li>En Mercado Pago Developers, <b>Tus integraciones > Crear aplicación</b>, tipo Checkout Pro.</li>
+<li>Copiá las credenciales. Para probar usá las de prueba (el access token empieza con <code>TEST-</code>); para vender, las de producción.</li>
+<li>En el backend cargá <code>MERCADOPAGO_ACCESS_TOKEN</code>, <code>BACKEND_URL</code> y <code>STOREFRONT_URL</code>.</li>
+<li>En la aplicación, sección <b>Webhooks</b>: URL <code>https://tu-backend/hooks/payment/mercadopago_mercadopago</code> y el evento <b>Pagos</b>. Copiá la clave secreta que muestra y cargala como <code>MERCADOPAGO_WEBHOOK_SECRET</code>.</li>
+<li>En el panel: <b>Configuración > Regiones > Argentina</b> y agregá <b>Mercado Pago</b> como proveedor de pago. (En una base nueva, si el token ya estaba cargado al migrar, queda hecho.)</li>
+<li>Probá con una compra chica de prueba aprobada, una rechazada y una devolución. Pasá a las credenciales de producción recién cuando todo funcione.</li></ol></section>
+<section id="resend"><h2>7. Emails (Resend)</h2><ol class="steps">
+<li>Creá la cuenta en resend.com y, en <b>Domains</b>, agregá tu dominio. Resend te da registros DNS (SPF y DKIM) para cargar en Cloudflare; esperá a que figure como verificado.</li>
+<li><b>API Keys > Create</b> y copiá la clave.</li>
+<li>Cargá en el backend <code>RESEND_API_KEY</code> y <code>RESEND_FROM</code> con el formato <code>Regalos &lt;pedidos@tudominio.com&gt;</code>.</li>
+<li>Comprá algo: tiene que llegar el email de confirmación. Los recordatorios de fechas usan la misma conexión y salen todos los días a las 9.</li></ol></section>
+<section id="todoenvio"><h2>8. Todo Envío</h2><p>Esta conexión todavía no está programada. Para hacerla necesito:</p><ul class="list"><li>La documentación de la API (link, PDF o colección de Postman).</li><li>Credenciales del entorno de prueba.</li><li>Cómo envían hoy: quién lleva el paquete, si retiran en el punto o hay que llevarlo.</li><li>El código postal de cada punto aliado.</li><li>La decisión de si su costo reemplaza la fórmula propia o queda como respaldo (la propuesta es respaldo).</li></ul><p>Con eso se construye el adaptador (cotizar, crear el envío, recibir el estado y guardar el seguimiento), el cotizador en el checkout y la página de seguimiento para el cliente.</p></section>
+<section id="redis"><h2>9. Redis</h2><p>Para vender, usá Redis: crea una base en Upstash (o en Railway) y cargá su URL en <code>REDIS_URL</code>. Maneja eventos, tareas programadas y bloqueos. Sin Redis el sistema usa memoria, que alcanza para probar con una sola instancia.</p></section>
+<section id="dominio"><h2>10. Dominio propio</h2><ul class="list"><li>Comprá el dominio (en Cloudflare, por ejemplo).</li><li>En Vercel: Project > Settings > Domains, agregá <code>tienda.tudominio.com</code> (o el dominio raíz) y creá el registro DNS que te indica.</li><li>En el servicio del backend, agregá <code>api.tudominio.com</code> con su registro DNS.</li><li>Actualizá <code>STORE_CORS</code>, <code>ADMIN_CORS</code>, <code>AUTH_CORS</code>, <code>BACKEND_URL</code>, <code>STOREFRONT_URL</code> y las dos variables públicas de Vercel con los dominios nuevos.</li></ul></section>
+<section id="vars"><h2>Todas las variables</h2><h3>Backend</h3><div class="scroll"><table><thead><tr><th>Variable</th><th>Qué es</th><th>Obligatoria</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td>Conexión Session pooler de Supabase</td><td>Sí</td></tr><tr><td><code>DATABASE_SSL</code></td><td><code>true</code> con Supabase o Neon</td><td>Sí, con base administrada</td></tr><tr><td><code>JWT_SECRET</code>, <code>COOKIE_SECRET</code></td><td>Frases largas al azar, distintas de las de ejemplo</td><td>Sí</td></tr><tr><td><code>STORE_CORS</code>, <code>ADMIN_CORS</code>, <code>AUTH_CORS</code></td><td>Direcciones permitidas</td><td>Sí</td></tr><tr><td><code>BACKEND_URL</code>, <code>STOREFRONT_URL</code></td><td>Direcciones públicas</td><td>Sí</td></tr><tr><td><code>REDIS_URL</code></td><td>Redis</td><td>Para vender</td></tr><tr><td><code>MERCADOPAGO_ACCESS_TOKEN</code>, <code>MERCADOPAGO_WEBHOOK_SECRET</code></td><td>Cobros</td><td>Para cobrar</td></tr><tr><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM</code></td><td>Emails y recordatorios</td><td>Para enviar emails</td></tr><tr><td><code>S3_BUCKET</code>, <code>S3_FILE_URL</code>, <code>S3_ACCESS_KEY_ID</code>, <code>S3_SECRET_ACCESS_KEY</code>, <code>S3_ENDPOINT</code>, <code>S3_REGION</code>, <code>S3_ACL</code></td><td>Fotos</td><td>Para vender</td></tr><tr><td><code>SEED_SAMPLE_DATA</code></td><td><code>false</code> la primera vez para no cargar datos de muestra</td><td>No</td></tr><tr><td><code>NODE_VERSION</code></td><td><code>22.22.0</code> en Render</td><td>En Render</td></tr></tbody></table></div><h3>Tienda (Vercel)</h3><div class="scroll"><table><thead><tr><th>Variable</th><th>Qué es</th><th>Obligatoria</th></tr></thead><tbody><tr><td><code>NEXT_PUBLIC_MEDUSA_BACKEND_URL</code></td><td>URL del backend</td><td>Sí</td></tr><tr><td><code>NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY</code></td><td>Clave pública <code>pk_…</code></td><td>Sí</td></tr><tr><td><code>NEXT_PUBLIC_DEFAULT_REGION</code></td><td><code>ar</code></td><td>Sí</td></tr><tr><td><code>NEXT_PUBLIC_BASE_URL</code></td><td>URL de la tienda</td><td>Sí</td></tr></tbody></table></div></section><section id="golive"><h2>Lista para salir a vender</h2><ul class="list">
+<li>☐ Tienda, backend y base publicados y conectados entre sí.</li>
+<li>☐ Primer usuario administrador creado y claves secretas propias.</li>
+<li>☐ Productos reales con fotos, y fotos guardadas en R2.</li>
+<li>☐ Puntos aliados reales cargados, con su stock y horarios.</li>
+<li>☐ Tamaños de caja, tarifas y franjas revisadas.</li>
+<li>☐ Mercado Pago de producción probado con una compra chica y su devolución.</li>
+<li>☐ Emails verificados con tu dominio.</li>
+<li>☐ Redis conectado y plan del backend que no se duerma.</li>
+<li>☐ Copias de seguridad de la base activadas.</li>
+<li>☐ Textos legales: términos, privacidad y botón de arrepentimiento.</li>
+<li>☐ Facturación resuelta con tu contador.</li>
+<li>☐ Guardianes con su usuario y capacitados con el Manual de pruebas.</li>
+<li>☐ Prueba completa con un pedido real de punta a punta.</li></ul></section>
+<section id="problemas"><h2>Si algo falla</h2><div class="scroll"><table><thead><tr><th>Síntoma</th><th>Causa probable y solución</th></tr></thead><tbody><tr><td>La tienda dice que falta la clave pública</td><td>Falta <code>NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY</code> en Vercel. Cargala y hacé Redeploy.</td></tr><tr><td>Error de CORS en el navegador</td><td>Las variables CORS del backend no tienen la URL exacta de la tienda (sin barra final). Corregilas.</td></tr><tr><td>El backend no conecta a la base</td><td>Usá el Session pooler (puerto 5432), con <code>DATABASE_SSL=true</code> y la clave sin símbolos raros.</td></tr><tr><td>Render se queda sin memoria</td><td>El plan gratis no alcanza. Pasá a un plan de 1 a 2 GB o probá en Railway.</td></tr><tr><td>La primera carga tarda un minuto</td><td>Es el plan gratis dormido. Se resuelve con un plan pago.</td></tr><tr><td>Las fotos desaparecen</td><td>Falta conectar R2 (sección 5).</td></tr><tr><td>Un pago aprobado no confirma el pedido</td><td>Revisá la URL del webhook y <code>MERCADOPAGO_WEBHOOK_SECRET</code>.</td></tr><tr><td>No llegan emails</td><td>Dominio sin verificar en Resend o <code>RESEND_API_KEY</code> sin cargar.</td></tr><tr><td>El proyecto de Supabase está pausado</td><td>Reactivalo con un clic en su panel.</td></tr></tbody></table></div></section>
+<footer>Regalos · San Juan, Argentina · Octubre de 2026</footer></div></body></html>

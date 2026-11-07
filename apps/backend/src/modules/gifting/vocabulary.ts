@@ -1,0 +1,94 @@
+/**
+ * Vocabulario de regalos. Los productos se etiquetan con "grupo:opcion"
+ * (por ejemplo "ocasion:cumpleanos") y el asistente y los filtros usan estas
+ * etiquetas. Agregar una opcion aca la suma al admin y a la tienda.
+ */
+
+export type GiftTagOption = { value: string; label: string }
+
+export type GiftTagGroup = {
+  key: "ocasion" | "para" | "gusto" | "edad"
+  label: string
+  options: GiftTagOption[]
+}
+
+export const GIFT_TAG_GROUPS: GiftTagGroup[] = [
+  {
+    key: "ocasion",
+    label: "Ocasión",
+    options: [
+      { value: "cumpleanos", label: "Cumpleaños" },
+      { value: "aniversario", label: "Aniversario" },
+      { value: "agradecimiento", label: "Agradecimiento" },
+      { value: "nacimiento", label: "Nacimiento" },
+      { value: "recuperacion", label: "Que te mejores" },
+      { value: "graduacion", label: "Graduación" },
+      { value: "casamiento", label: "Casamiento" },
+      { value: "dia-de-la-madre", label: "Día de la Madre" },
+      { value: "dia-del-padre", label: "Día del Padre" },
+      { value: "san-valentin", label: "San Valentín" },
+      { value: "navidad", label: "Navidad y fiestas" },
+      { value: "sin-motivo", label: "Porque sí" },
+    ],
+  },
+  {
+    key: "para",
+    label: "Para quién",
+    options: [
+      { value: "pareja", label: "Pareja" },
+      { value: "madre", label: "Mamá" },
+      { value: "padre", label: "Papá" },
+      { value: "amigos", label: "Amigos" },
+      { value: "companeros", label: "Compañeros de trabajo" },
+      { value: "ninos", label: "Niños" },
+      { value: "adultos", label: "Adultos" },
+      { value: "todos", label: "Para todos" },
+    ],
+  },
+  {
+    key: "gusto",
+    label: "Gustos",
+    options: [
+      { value: "dulce", label: "Dulce" },
+      { value: "vinos", label: "Vinos y bebidas" },
+      { value: "cafe", label: "Café y té" },
+      { value: "plantas", label: "Plantas" },
+      { value: "bienestar", label: "Bienestar" },
+      { value: "cocina", label: "Cocina" },
+      { value: "lectura", label: "Lectura" },
+      { value: "deco", label: "Deco" },
+    ],
+  },
+  {
+    key: "edad",
+    label: "Edad",
+    options: [
+      { value: "0-12", label: "Hasta 12 años" },
+      { value: "13-17", label: "13 a 17 años" },
+      { value: "18-29", label: "18 a 29 años" },
+      { value: "30-49", label: "30 a 49 años" },
+      { value: "50+", label: "50 años o más" },
+    ],
+  },
+]
+
+export type GiftKind = "product" | "extra" | "card" | "box"
+
+export const GIFT_KINDS: { value: GiftKind; label: string; description: string }[] = [
+  { value: "product", label: "Producto", description: "Va dentro de las cajas y se vende suelto" },
+  { value: "extra", label: "Extra", description: "Globo, envoltorio especial: se suma a la caja" },
+  { value: "card", label: "Tarjeta", description: "Lleva el mensaje del regalo" },
+  { value: "box", label: "Caja", description: "La caja física de un tamaño" },
+]
+
+export const giftTag = (group: GiftTagGroup["key"], option: string) => `${group}:${option}`
+
+/** Separa "ocasion:cumpleanos" en grupo y opcion con sus nombres legibles. */
+export function describeGiftTag(
+  value: string
+): { group: GiftTagGroup; option: GiftTagOption } | null {
+  const [groupKey, optionValue] = value.split(":")
+  const group = GIFT_TAG_GROUPS.find((g) => g.key === groupKey)
+  const option = group?.options.find((o) => o.value === optionValue)
+  return group && option ? { group, option } : null
+}
