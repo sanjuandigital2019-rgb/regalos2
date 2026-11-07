@@ -1,3 +1,4 @@
+import { DEMO_MODE, demoFetch } from "@lib/demo"
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
@@ -20,6 +21,10 @@ sdk.client.fetch = async <T>(
   input: FetchInput,
   init?: FetchArgs
 ): Promise<T> => {
+  if (DEMO_MODE) {
+    return demoFetch<T>(input, init)
+  }
+
   const headers = init?.headers ?? {}
   let localeHeader: Record<string, string | null> | undefined
   try {

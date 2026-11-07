@@ -1,3 +1,4 @@
+import { DEMO_MODE, DEMO_REGION } from "@lib/demo"
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
 
@@ -12,6 +13,10 @@ const regionMapCache = {
 
 async function getRegionMap(cacheId: string) {
   const { regionMap, regionMapUpdated } = regionMapCache
+
+  if (DEMO_MODE) {
+    return new Map([["ar", DEMO_REGION as unknown as HttpTypes.StoreRegion]])
+  }
 
   if (!BACKEND_URL) {
     throw new Error(

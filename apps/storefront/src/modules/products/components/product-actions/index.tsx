@@ -1,6 +1,7 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
+import { DEMO_MESSAGE, DEMO_MODE } from "@lib/demo"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
@@ -38,6 +39,7 @@ export default function ProductActions({
 
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -124,15 +126,25 @@ export default function ProductActions({
   const handleAddToCart = async () => {
     if (!selectedVariant?.id) return null
 
+    if (DEMO_MODE) {
+      setError(`${DEMO_MESSAGE}.`)
+      return null
+    }
+
+    setError(null)
     setIsAdding(true)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
-
-    setIsAdding(false)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+      })
+    } catch {
+      setError("No se pudo agregar al carrito. Probá de nuevo.")
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   return (
@@ -182,6 +194,15 @@ export default function ProductActions({
             ? "Sin stock"
             : "Agregar al carrito"}
         </Button>
+        {error && (
+          <p
+            className="text-small-regular text-ui-fg-error"
+            role="alert"
+            data-testid="add-product-error"
+          >
+            {error}
+          </p>
+        )}
         <MobileActions
           product={product}
           variant={selectedVariant}

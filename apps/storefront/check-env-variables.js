@@ -10,6 +10,20 @@ const requiredEnvs = [
 ];
 
 function checkEnvVariables() {
+  // Modo demo (src/lib/demo): sin backend la tienda usa el catalogo de muestra
+  const demoMode =
+    process.env.NEXT_PUBLIC_DEMO_MODE === "true" ||
+    !process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
+
+  if (demoMode) {
+    console.warn(
+      c.yellow(
+        "\nModo demo: sin NEXT_PUBLIC_MEDUSA_BACKEND_URL la tienda muestra el catalogo de muestra y no permite comprar.\n"
+      )
+    );
+    return;
+  }
+
   const missingEnvs = requiredEnvs.filter(function (env) {
     c;
     return !process.env[env.key];

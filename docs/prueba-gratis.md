@@ -10,6 +10,12 @@ Guía para publicar una versión de prueba sin pagar, con cuentas nuevas. Es par
 
 La tienda en Vercel no puede incluir el backend: Medusa es un servidor que tiene que estar siempre encendido, y Vercel solo corre la tienda.
 
+## Ver solo la tienda, sin backend (modo demo)
+
+Para mostrar el diseño antes de tener el backend: en Vercel importá solo `apps/storefront` (botón **Import single project** al lado de *storefront*) y desplegá **sin cargar variables**. Sin `NEXT_PUBLIC_MEDUSA_BACKEND_URL` la tienda arranca en modo demo: muestra el catálogo de muestra, el asistente, "Necesito un regalo ya" y el armador de cajas con precios, y una franja avisa que todavía no se puede comprar. El carrito, la cuenta y el pago necesitan el backend.
+
+Cuando el backend esté andando, cargá las variables del paso 4 y hacé **Redeploy**: el modo demo se apaga solo. También se puede forzar con `NEXT_PUBLIC_DEMO_MODE=true`.
+
 ## Antes de empezar
 
 1. Creá (o usá) la cuenta de Google nueva.

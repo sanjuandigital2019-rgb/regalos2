@@ -1,0 +1,211 @@
+[
+  {
+    "title": "Chocolate Premium",
+    "handle": "chocolate-premium",
+    "sku": "CHOCO-PREMIUM",
+    "price": 4500,
+    "category": "Chocolates y dulces",
+    "kind": "product",
+    "tags": [
+      "gusto:dulce",
+      "ocasion:cumpleanos",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Tableta de chocolate amargo 70% de cacao, 200 g.",
+    "stock": {
+      "centro": 10,
+      "norte": 5,
+      "sur": 0
+    }
+  },
+  {
+    "title": "Alfajores artesanales x6",
+    "handle": "alfajores-artesanales",
+    "sku": "ALFAJORES-X6",
+    "price": 3800,
+    "category": "Chocolates y dulces",
+    "kind": "product",
+    "tags": [
+      "gusto:dulce",
+      "ocasion:cumpleanos",
+      "para:todos"
+    ],
+    "description": "Seis alfajores de dulce de leche bañados en chocolate.",
+    "stock": {
+      "centro": 15,
+      "norte": 10,
+      "sur": 8
+    }
+  },
+  {
+    "title": "Vino Malbec Reserva",
+    "handle": "vino-malbec-reserva",
+    "sku": "VINO-MALBEC",
+    "price": 12000,
+    "category": "Vinos y bebidas",
+    "kind": "product",
+    "tags": [
+      "gusto:vinos",
+      "ocasion:aniversario",
+      "para:pareja",
+      "para:adultos"
+    ],
+    "description": "Malbec de Mendoza con 12 meses de crianza en roble.",
+    "stock": {
+      "centro": 4,
+      "norte": 0,
+      "sur": 10
+    }
+  },
+  {
+    "title": "Vela aromática de vainilla",
+    "handle": "vela-aromatica-vainilla",
+    "sku": "VELA-VAINILLA",
+    "price": 6000,
+    "category": "Aromas y bienestar",
+    "kind": "product",
+    "tags": [
+      "gusto:bienestar",
+      "ocasion:cumpleanos",
+      "para:pareja",
+      "para:madre"
+    ],
+    "description": "Vela de soja en frasco de vidrio, 40 horas de duración.",
+    "stock": {
+      "centro": 6,
+      "norte": 8,
+      "sur": 3
+    }
+  },
+  {
+    "title": "Suculenta en maceta",
+    "handle": "suculenta-maceta",
+    "sku": "SUCULENTA",
+    "price": 5500,
+    "category": "Plantas",
+    "kind": "product",
+    "tags": [
+      "gusto:plantas",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Suculenta en maceta de cerámica de 10 cm.",
+    "stock": {
+      "centro": 3,
+      "norte": 6,
+      "sur": 0
+    }
+  },
+  {
+    "title": "Taza de cerámica pintada",
+    "handle": "taza-ceramica",
+    "sku": "TAZA-CERAMICA",
+    "price": 7000,
+    "category": "Aromas y bienestar",
+    "kind": "product",
+    "tags": [
+      "gusto:cafe",
+      "ocasion:cumpleanos",
+      "para:amigos"
+    ],
+    "description": "Taza de 350 ml pintada a mano.",
+    "stock": {
+      "centro": 5,
+      "norte": 5,
+      "sur": 2
+    }
+  },
+  {
+    "title": "Globo metalizado",
+    "handle": "globo-metalizado",
+    "sku": "EXTRA-GLOBO",
+    "price": 1200,
+    "category": "Extras",
+    "kind": "extra",
+    "tags": [
+      "ocasion:cumpleanos"
+    ],
+    "description": "Globo metalizado inflado con helio.",
+    "stock": {
+      "centro": 20,
+      "norte": 20,
+      "sur": 20
+    }
+  },
+  {
+    "title": "Moño y papel especial",
+    "handle": "mono-papel-especial",
+    "sku": "EXTRA-MONO",
+    "price": 900,
+    "category": "Extras",
+    "kind": "extra",
+    "tags": [],
+    "description": "Envoltorio con papel de seda y moño de cinta.",
+    "stock": {
+      "centro": 40,
+      "norte": 40,
+      "sur": 40
+    }
+  },
+  {
+    "title": "Tarjeta con mensaje",
+    "handle": "tarjeta-mensaje",
+    "sku": "TARJETA",
+    "price": 800,
+    "category": "Tarjetas",
+    "kind": "card",
+    "tags": [],
+    "description": "Tarjeta impresa con el mensaje que escribas al comprar.",
+    "stock": {
+      "centro": 100,
+      "norte": 100,
+      "sur": 100
+    }
+  },
+  {
+    "title": "Caja de regalo chica",
+    "handle": "caja-regalo-chica",
+    "sku": "CAJA-S",
+    "price": 1800,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 2 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  },
+  {
+    "title": "Caja de regalo mediana",
+    "handle": "caja-regalo-mediana",
+    "sku": "CAJA-M",
+    "price": 2500,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 3 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  },
+  {
+    "title": "Caja de regalo grande",
+    "handle": "caja-regalo-grande",
+    "sku": "CAJA-L",
+    "price": 3500,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 5 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  }
+]
