@@ -101,8 +101,9 @@ const PRODUCTS = ITEMS.map((item) => {
     description: item.description,
     is_giftcard: false,
     status: "published",
-    thumbnail: null,
-    images: [],
+    // Ilustraciones de muestra en public/productos (las mismas que usa la carga inicial del backend)
+    thumbnail: `/productos/${item.handle}.svg`,
+    images: [{ id: `img_demo_${slug(item.handle)}`, url: `/productos/${item.handle}.svg`, rank: 0 }],
     options: [],
     collection_id: isFeatured ? FEATURED_COLLECTION_ID : null,
     collection: isFeatured ? COLLECTIONS[0] : null,

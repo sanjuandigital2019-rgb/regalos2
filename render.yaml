@@ -1,0 +1,49 @@
+# Backend (Medusa: API + admin) en Render, plan gratis.
+# En Render: New + -> Blueprint -> elegir este repo. Pide solo las variables
+# marcadas con "sync: false". Guia completa: docs/prueba-gratis.md
+services:
+  - type: web
+    name: regalos2-api
+    runtime: node
+    plan: free
+    # Misma zona que la base de Supabase (East US - North Virginia)
+    region: virginia
+    branch: main
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --filter @regalos/backend &&
+      pnpm --filter @regalos/backend build &&
+      cd apps/backend/.medusa/server && npm install
+    # En cada arranque: migraciones (la primera vez carga Argentina, puntos y
+    # catalogo de muestra e imprime la clave publica pk_...), despues crea el
+    # usuario del admin si no existe y arranca el servidor.
+    startCommand: >-
+      cd apps/backend/.medusa/server &&
+      npx medusa db:migrate --execute-safe-links --execute-safe-search &&
+      (npx medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD" || true) &&
+      npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      # El plan gratis tiene 512 MB: se limita la memoria de Node para que no lo corten
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=400
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # La tienda en Vercel. CORS del admin y BACKEND_URL salen solos de la URL de Render.
+      - key: STOREFRONT_URL
+        value: https://regalos2-x3y6.vercel.app
+      - key: STORE_CORS
+        value: https://regalos2-x3y6.vercel.app

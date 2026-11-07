@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Alfajores artesanales x6">
+  <title>Alfajores artesanales x6</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#f7efe3"/>
+      <stop offset="1" stop-color="#ead9c0"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="640" rx="230" ry="26" fill="#000" opacity="0.08"/>
+  <rect x="230" y="250" width="340" height="290" rx="18" fill="#d8b98f"/>
+  <rect x="246" y="266" width="308" height="258" rx="12" fill="#fbf7f1"/>
+  <g><ellipse cx="310" cy="340" rx="44" ry="40" fill="#3b2216"/><rect x="266" y="324" width="88" height="14" fill="#e9c27d"/><ellipse cx="310" cy="322" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="298" cy="310" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g><g><ellipse cx="400" cy="340" rx="44" ry="40" fill="#3b2216"/><rect x="356" y="324" width="88" height="14" fill="#e9c27d"/><ellipse cx="400" cy="322" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="388" cy="310" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g><g><ellipse cx="490" cy="340" rx="44" ry="40" fill="#3b2216"/><rect x="446" y="324" width="88" height="14" fill="#e9c27d"/><ellipse cx="490" cy="322" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="478" cy="310" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g><g><ellipse cx="310" cy="450" rx="44" ry="40" fill="#3b2216"/><rect x="266" y="434" width="88" height="14" fill="#e9c27d"/><ellipse cx="310" cy="432" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="298" cy="420" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g><g><ellipse cx="400" cy="450" rx="44" ry="40" fill="#3b2216"/><rect x="356" y="434" width="88" height="14" fill="#e9c27d"/><ellipse cx="400" cy="432" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="388" cy="420" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g><g><ellipse cx="490" cy="450" rx="44" ry="40" fill="#3b2216"/><rect x="446" y="434" width="88" height="14" fill="#e9c27d"/><ellipse cx="490" cy="432" rx="44" ry="38" fill="#4d2c1d"/><ellipse cx="478" cy="420" rx="16" ry="8" fill="#6d4330" opacity="0.8"/></g>
+  <rect x="230" y="510" width="340" height="110" rx="14" fill="#6e1f30"/>
+  <text x="400" y="565" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-style="italic" fill="#fbf7f1">Alfajores</text>
+  <text x="400" y="598" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" letter-spacing="4" fill="#e6cc8a">ARTESANALES · x6</text>
+</svg>

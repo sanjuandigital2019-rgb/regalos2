@@ -4,6 +4,14 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
 const redisUrl = process.env.REDIS_URL
 
+// URL publica del backend. En Render se toma sola de RENDER_EXTERNAL_URL,
+// asi el admin, los CORS y las notificaciones de pago andan sin cargarla.
+const backendUrl = process.env.BACKEND_URL || process.env.RENDER_EXTERNAL_URL
+const storeCors = process.env.STORE_CORS || process.env.STOREFRONT_URL || ""
+const adminCors = process.env.ADMIN_CORS || backendUrl || ""
+const authCors =
+  process.env.AUTH_CORS || [storeCors, adminCors].filter(Boolean).join(",")
+
 // En produccion Redis maneja eventos, workflows y bloqueos; en desarrollo,
 // si no hay REDIS_URL, Medusa usa sus versiones en memoria.
 const redisModules = redisUrl
@@ -46,7 +54,7 @@ const mercadoPagoModules = process.env.MERCADOPAGO_ACCESS_TOKEN
               options: {
                 accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN,
                 webhookSecret: process.env.MERCADOPAGO_WEBHOOK_SECRET,
-                backendUrl: process.env.BACKEND_URL,
+                backendUrl,
                 storefrontUrl: process.env.STOREFRONT_URL,
                 maxInstallments: process.env.MERCADOPAGO_MAX_INSTALLMENTS
                   ? Number(process.env.MERCADOPAGO_MAX_INSTALLMENTS)
@@ -79,6 +87,11 @@ const fileModules = process.env.S3_BUCKET
                 endpoint: process.env.S3_ENDPOINT,
                 // Cloudflare R2 y los buckets con "owner enforced" no aceptan ACL
                 acl: process.env.S3_ACL === "false" ? false : undefined,
+                // Supabase Storage y MinIO piden rutas del tipo endpoint/bucket/archivo
+                additional_client_config:
+                  process.env.S3_FORCE_PATH_STYLE === "true"
+                    ? { forcePathStyle: true }
+                    : undefined,
               },
             },
           ],
@@ -97,9 +110,9 @@ module.exports = defineConfig({
         : {},
     redisUrl,
     http: {
-      storeCors: process.env.STORE_CORS!,
-      adminCors: process.env.ADMIN_CORS!,
-      authCors: process.env.AUTH_CORS!,
+      storeCors,
+      adminCors,
+      authCors,
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
     },

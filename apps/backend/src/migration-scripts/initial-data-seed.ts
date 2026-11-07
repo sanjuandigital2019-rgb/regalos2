@@ -83,6 +83,11 @@ type ProductSeed = {
 // Medusa: 4500 significa $4.500, no centavos.
 const PRODUCTS = catalog as ProductSeed[]
 
+// Las fotos de muestra son ilustraciones que sirve la tienda en /productos/<handle>.svg
+// (apps/storefront/public/productos). Se reemplazan desde el admin por las fotos reales.
+const sampleImageUrl = (handle: string) =>
+  `${(process.env.STOREFRONT_URL ?? "http://localhost:8000").replace(/\/$/, "")}/productos/${handle}.svg`
+
 const BOX_SIZES = [
   { code: "S", sku: "CAJA-S", name: "Chica", max_items: 2, max_extras: 2, sort_order: 1 },
   { code: "M", sku: "CAJA-M", name: "Mediana", max_items: 3, max_extras: 3, sort_order: 2 },
@@ -235,6 +240,8 @@ export default async function initial_data_seed({
         category_ids: [categories.find((c) => c.name === p.category)!.id],
         tag_ids: tags.filter((t) => p.tags.includes(t.value)).map((t) => t.id),
         metadata: { gift_kind: p.kind },
+        thumbnail: sampleImageUrl(p.handle),
+        images: [{ url: sampleImageUrl(p.handle) }],
         options: [{ title: "Presentación", values: ["Única"] }],
         variants: [
           {

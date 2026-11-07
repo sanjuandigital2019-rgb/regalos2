@@ -113,7 +113,12 @@ export async function middleware(request: NextRequest) {
   const cacheIdCookie = request.cookies.get("_medusa_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
 
-  const regionMap = await getRegionMap(cacheId)
+  // Si el backend esta despertando (Render gratis se duerme), se sigue con la
+  // region por defecto en lugar de cortar toda la pagina con un error 500.
+  const regionMap = await getRegionMap(cacheId).catch((error) => {
+    console.error(error)
+    return new Map<string, HttpTypes.StoreRegion>()
+  })
   const countryCode = await getCountryCode(request, regionMap)
 
   // if the country code is available, use it, otherwise use the default region

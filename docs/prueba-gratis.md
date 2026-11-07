@@ -1,154 +1,127 @@
 # Probar la plataforma gratis (Supabase + Render + Vercel)
 
-Guía para publicar una versión de prueba sin pagar, con cuentas nuevas. Es para **probar**, no para vender: los límites gratuitos se detallan al final.
+Guía para dejar la plataforma andando completa (tienda, admin, carrito, compra con pago de prueba, panel de Entregas) sin pagar nada. Es para **probar**, no para vender: los límites gratuitos están al final.
 
 | Pieza | Servicio gratis | Para qué |
 | --- | --- | --- |
-| Base de datos | Supabase | PostgreSQL (500 MB) |
-| API y admin | Render (plan Free) | Backend Medusa |
-| Tienda | Vercel (plan Hobby) | Next.js |
+| Tienda | Vercel (Hobby) | Next.js, ya publicada en https://regalos2-x3y6.vercel.app |
+| API y admin | Render (Free) | Backend Medusa, se configura solo con `render.yaml` |
+| Base de datos | Supabase (Free) | PostgreSQL, 500 MB |
+| Fotos que subas | Supabase Storage (Free) | 1 GB, para que no se borren en cada deploy |
+| Mantenerlo despierto | cron-job.org (gratis) | Una visita cada 10 minutos al backend |
 
-La tienda en Vercel no puede incluir el backend: Medusa es un servidor que tiene que estar siempre encendido, y Vercel solo corre la tienda.
+Vercel no puede correr el backend: Medusa es un servidor que tiene que estar siempre encendido.
 
-## Ver solo la tienda, sin backend (modo demo)
+## Modo demo (lo que se ve hoy)
 
-Para mostrar el diseño antes de tener el backend: en Vercel importá solo `apps/storefront` (botón **Import single project** al lado de *storefront*) y desplegá **sin cargar variables**. Sin `NEXT_PUBLIC_MEDUSA_BACKEND_URL` la tienda arranca en modo demo: muestra el catálogo de muestra, el asistente, "Necesito un regalo ya" y el armador de cajas con precios, y una franja avisa que todavía no se puede comprar. El carrito, la cuenta y el pago necesitan el backend.
-
-Cuando el backend esté andando, cargá las variables del paso 4 y hacé **Redeploy**: el modo demo se apaga solo. También se puede forzar con `NEXT_PUBLIC_DEMO_MODE=true`.
-
-## Antes de empezar
-
-1. Creá (o usá) la cuenta de Google nueva.
-2. El código está en GitHub (`leandroboc/regalos`). Vercel y Render lo leen desde ahí. Si la cuenta nueva de Vercel no es la dueña del repo, hay dos caminos: **(a)** al registrarte en Vercel y Render elegí "Continue with GitHub" e iniciá sesión con la cuenta `leandroboc` (la cuenta de Vercel es nueva, pero el repo se lee con tu GitHub); o **(b)** hacé un fork del repo a la cuenta de GitHub nueva y usá ese.
+Mientras la tienda en Vercel no tenga `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, funciona en **modo demo**: muestra el catálogo de muestra con sus fotos, el asistente, "Necesito un regalo ya" y el armador de cajas con precios, y una franja avisa que todavía no se puede comprar. Cuando cargás las variables del paso 3 y hacés Redeploy, el modo demo se apaga solo. También se puede forzar con `NEXT_PUBLIC_DEMO_MODE=true`.
 
 ## Paso 1 · Supabase (la base de datos)
 
-1. Entrá a https://supabase.com → **Start your project** → registrate con la cuenta de Google nueva.
-2. **New project**. Organización: la que te crea por defecto (plan **Free**).
+1. https://supabase.com → **Start your project** → registrate.
+2. **New project**:
    - Name: `regalos`
-   - Database Password: usá una clave **solo con letras y números** (los símbolos rompen la URL de conexión). Guardala.
-   - Region: **South America (São Paulo)**.
-3. Esperá 1–2 minutos a que se cree.
-4. Arriba, botón **Connect** → pestaña **Connection string** → tipo **URI** → método **Session pooler**. Copiá la URL; se ve así:
+   - Database Password: **solo letras y números** (los símbolos rompen la URL). Guardala.
+   - Region: **East US (North Virginia)**. Tiene que ser la misma zona que Render; si la base queda lejos del servidor, cada página tarda varios segundos.
+3. Cuando termine de crearse: botón **Connect** → **Connection string** → **URI** → método **Session pooler** (puerto 5432). Copiá la URL y reemplazá `[YOUR-PASSWORD]` por tu clave:
 
    ```text
-   postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+   postgresql://postgres.abcdefgh:TuClave123@aws-0-us-east-1.pooler.supabase.com:5432/postgres
    ```
 
-   Reemplazá `[YOUR-PASSWORD]` por tu clave. **Tiene que ser Session pooler (puerto 5432)**: la conexión "Direct" solo anda por IPv6 y Render no la soporta, y "Transaction pooler" (puerto 6543) no sirve para Medusa.
-5. Guardá esa URL: es tu `DATABASE_URL`.
+   No uses "Direct connection" (Render no la soporta) ni "Transaction pooler" (puerto 6543, Medusa no anda con ese).
 
-## Paso 2 · Crear las tablas y tu usuario (desde tu computadora)
+## Paso 2 · Render (el backend), con el Blueprint
 
-Render gratis no tiene consola, así que esto se hace una vez desde tu máquina apuntando a Supabase. Necesitás Node 22 y pnpm (`corepack enable`).
+El repo trae un `render.yaml` con todo armado: cómo se compila, cómo arranca, las migraciones, los datos iniciales y tu usuario del admin.
 
-```bash
-git clone https://github.com/leandroboc/regalos.git
-cd regalos
-pnpm install
-cp apps/backend/.env.template apps/backend/.env
-```
+1. https://render.com → registrate con **GitHub** (la cuenta que tiene el repo `regalos2`).
+2. **New +** → **Blueprint** → elegí el repo `regalos2` → rama `main`.
+3. Render muestra el servicio `regalos2-api` y te pide tres datos:
 
-Editá `apps/backend/.env` y cambiá estas líneas:
-
-```text
-DATABASE_URL=<la URL del Session pooler con tu clave>
-DATABASE_SSL=true
-REDIS_URL=
-JWT_SECRET=<una frase larga al azar>
-COOKIE_SECRET=<otra frase larga al azar>
-```
-
-Después:
-
-```bash
-cd apps/backend
-pnpm exec medusa db:migrate      # crea las tablas y carga Argentina, puntos y catálogo de muestra
-pnpm exec medusa user -e tu@email.com -p <una-contraseña>
-```
-
-La migración imprime **la clave pública de la tienda** (`pk_...`). Copiala; si la perdés, está en el admin: Configuración → Claves de API publicables.
-
-Si querés empezar sin productos ni puntos de muestra, poné `SEED_SAMPLE_DATA=false` antes de migrar.
-
-## Paso 3 · Render (el backend)
-
-1. https://render.com → registrate → **New +** → **Web Service** → conectá GitHub y elegí el repo `regalos`.
-2. Configuración:
-   - **Branch:** `ccr-3412861c-jh27kv` (o `main` cuando lo pases ahí)
-   - **Language:** Node
-   - **Root Directory:** vacío
-   - **Build Command:**
-
-     ```text
-     corepack enable && pnpm install --frozen-lockfile && pnpm --filter @regalos/backend build && cd apps/backend/.medusa/server && npm install
-     ```
-
-   - **Start Command:**
-
-     ```text
-     cd apps/backend/.medusa/server && npm run start
-     ```
-
-   - **Instance Type:** Free
-3. **Environment Variables** (Add):
-
-   | Variable | Valor |
+   | Variable | Qué poner |
    | --- | --- |
-   | `NODE_VERSION` | `22.22.0` |
-   | `DATABASE_URL` | la misma URL del Session pooler |
-   | `DATABASE_SSL` | `true` |
-   | `JWT_SECRET`, `COOKIE_SECRET` | los mismos del paso 2 |
-   | `STORE_CORS` | (se completa en el paso 5) |
-   | `ADMIN_CORS` | (se completa en el paso 5) |
-   | `AUTH_CORS` | (se completa en el paso 5) |
-   | `BACKEND_URL` | (se completa en el paso 5) |
-   | `STOREFRONT_URL` | (se completa en el paso 5) |
+   | `DATABASE_URL` | la URL del paso 1 |
+   | `ADMIN_EMAIL` | el email con el que vas a entrar al admin |
+   | `ADMIN_PASSWORD` | la contraseña del admin |
 
-   No cargues `REDIS_URL` (en la prueba se usa memoria), ni Mercado Pago, Resend ni S3: sin esas variables la tienda usa el pago de prueba de Medusa.
-4. **Create Web Service**. Tarda unos 10 minutos en el primer build. Cuando termina te da una URL como `https://regalos-api.onrender.com`. Entrando a `https://regalos-api.onrender.com/health` tiene que decir `OK`.
+4. **Apply**. El primer deploy tarda 10 a 15 minutos.
+5. Cuando termine, abrí **Logs** y buscá la línea:
 
-## Paso 4 · Vercel (la tienda)
+   ```text
+   Datos iniciales listos. Clave publica de la tienda: pk_...
+   ```
 
-1. https://vercel.com → registrate con la cuenta nueva → **Add New… → Project** → importá el repo `regalos` (permití que Vercel acceda al repo en GitHub).
-2. Configuración:
-   - **Framework Preset:** Next.js
-   - **Root Directory:** `apps/storefront` (dejá tildado "Include source files outside of the Root Directory")
-   - **Branch de producción:** la misma que en Render
-3. **Environment Variables:**
+   Copiá la clave `pk_...`. Si no la encontrás, está en el admin: Configuración → Claves de API publicables.
+6. Probá:
+   - `https://regalos2-api.onrender.com/health` tiene que decir `OK` (la URL exacta está arriba en el servicio).
+   - `https://regalos2-api.onrender.com/app` abre el admin: entrás con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+
+Lo que no tenés que cargar: `JWT_SECRET` y `COOKIE_SECRET` se generan solos, y la URL del backend, el CORS del admin y el de la tienda (https://regalos2-x3y6.vercel.app) ya están resueltos.
+
+## Paso 3 · Conectar la tienda (Vercel)
+
+1. Vercel → proyecto `regalos2` → **Settings → Environment Variables**. Cargá:
 
    | Variable | Valor |
    | --- | --- |
    | `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | la URL de Render, sin `/` al final |
    | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | la clave `pk_...` del paso 2 |
    | `NEXT_PUBLIC_DEFAULT_REGION` | `ar` |
-   | `NEXT_PUBLIC_BASE_URL` | (la URL de Vercel; si no la sabés todavía, ponés una cualquiera y la corregís después) |
+   | `NEXT_PUBLIC_BASE_URL` | `https://regalos2-x3y6.vercel.app` |
 
-4. **Deploy**. Te da una URL como `https://regalos-xxxx.vercel.app`.
+2. **Deployments** → en el último, menú **⋯** → **Redeploy**.
+3. Entrá a la tienda: la franja de demo desapareció y ya podés armar una caja, agregar al carrito y comprar como invitado con el **pago de prueba**. El pedido aparece en el admin y en **Entregas**.
 
-## Paso 5 · Conectar los dos lados
+## Paso 4 · Que no se duerma (cron-job.org)
 
-En Render → tu servicio → **Environment**, completá con la URL de Vercel (`https://regalos-xxxx.vercel.app`) y la de Render (`https://regalos-api.onrender.com`):
+Render gratis apaga el servidor después de 15 minutos sin visitas y tarda cerca de un minuto en despertar; mientras tanto la tienda no carga bien. Para evitarlo:
 
-| Variable | Valor |
-| --- | --- |
-| `STORE_CORS` | URL de Vercel |
-| `ADMIN_CORS` | URL de Render |
-| `AUTH_CORS` | URL de Vercel y URL de Render, separadas por coma |
-| `BACKEND_URL` | URL de Render |
-| `STOREFRONT_URL` | URL de Vercel |
+1. https://cron-job.org → registrate gratis → **Create cronjob**.
+2. URL: `https://regalos2-api.onrender.com/health` (la tuya).
+3. Execution schedule: **cada 10 minutos** → **Create**.
 
-Render redespliega solo. En Vercel, corregí `NEXT_PUBLIC_BASE_URL` con su URL y hacé **Redeploy**.
+Render da 750 horas gratis por mes, alcanza para tenerlo prendido todo el mes.
 
-## Paso 6 · Probar
+## Paso 5 · Fotos que no se borren (Supabase Storage)
 
-- Tienda: la URL de Vercel. Armá una caja y comprá como invitado (pago de prueba).
-- Admin: `https://regalos-api.onrender.com/app` con el usuario del paso 2. Ahí ves el pedido, los puntos, el stock y la sección **Entregas** (también desde el celular).
+Sin esto, las fotos que subas desde el admin se pierden en cada deploy de Render. Las fotos de muestra no tienen ese problema porque las sirve la tienda.
+
+1. Supabase → **Storage** → **New bucket** → nombre `fotos`, tildá **Public bucket** → Create.
+2. **Project Settings → Storage → S3 Connection**: copiá el **Endpoint** y la **Region**. Abajo, **New access key** → copiá el *Access key ID* y el *Secret access key*.
+3. Render → `regalos2-api` → **Environment** → agregá:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `S3_BUCKET` | `fotos` |
+   | `S3_ENDPOINT` | el Endpoint (termina en `/storage/v1/s3`) |
+   | `S3_REGION` | la Region (por ejemplo `us-east-1`) |
+   | `S3_ACCESS_KEY_ID` | el Access key ID |
+   | `S3_SECRET_ACCESS_KEY` | el Secret access key |
+   | `S3_FILE_URL` | `https://<tu-proyecto>.supabase.co/storage/v1/object/public/fotos` |
+   | `S3_FORCE_PATH_STYLE` | `true` |
+   | `S3_ACL` | `false` |
+
+   `<tu-proyecto>` es el código que aparece en el Endpoint. Render redespliega solo.
+
+## Opcional · Emails y Mercado Pago de prueba
+
+- **Emails (Resend, gratis hasta 3.000 por mes):** creá una cuenta en https://resend.com, generá una API key y cargá en Render `RESEND_API_KEY` y `RESEND_FROM=Regalos <onboarding@resend.dev>`. Sin dominio propio, Resend solo manda a tu propio email: alcanza para probar las confirmaciones de pedido y los recordatorios.
+- **Mercado Pago (credenciales de prueba, gratis):** en https://www.mercadopago.com.ar/developers creá una aplicación y copiá el *Access token* de prueba (`TEST-...`). En Render cargá `MERCADOPAGO_ACCESS_TOKEN`. En la aplicación, sección Webhooks, poné `https://regalos2-api.onrender.com/hooks/payment/mercadopago_mercadopago` con el evento Pagos y cargá la clave secreta como `MERCADOPAGO_WEBHOOK_SECRET`. Después, en el admin, agregá Mercado Pago como proveedor de pago de la región Argentina (Configuración → Regiones). Se paga con las tarjetas de prueba de Mercado Pago.
 
 ## Límites gratuitos que tenés que conocer
 
-- **Render Free se duerme** a los 15 minutos sin visitas: la primera carga después tarda cerca de un minuto. Tiene **512 MB de RAM**, que es justo para Medusa: si el build o el arranque muere por memoria (`out of memory`), la salida gratis es otra: Railway da un crédito de prueba de unos 5 USD, suficiente para algunas semanas de prueba, y el procedimiento es el mismo.
-- **Supabase Free pausa el proyecto** tras 1 semana sin actividad (se reactiva con un clic en su panel) y tiene 500 MB de base.
-- **Las fotos que subas al admin se pierden** cuando Render redespliega: en la prueba usá las del catálogo de muestra, o configurá el almacenamiento S3 (Supabase Storage tiene una opción compatible con S3 gratis, y Cloudflare R2 también).
-- **Sin emails ni cobros reales:** Resend y Mercado Pago se agregan después con sus variables (ver el README).
+- **Memoria de Render Free: 512 MB.** Es justo para Medusa. Si en los logs aparece `out of memory` o el servicio se reinicia solo, la salida es Railway (crédito de prueba de unos 5 USD) o pasar Render al plan Starter (7 USD por mes); el `render.yaml` sirve igual.
+- **Supabase Free pausa el proyecto** después de 1 semana sin uso (el cron del paso 4 lo mantiene activo; si se pausa, se reactiva con un clic).
+- **Velocidad:** el plan gratis es más lento que uno pago; para probar alcanza.
 - Esto no reemplaza al despliegue de producción de [despliegue.md](despliegue.md).
+
+## Si algo falla
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| El build de Render falla | En Logs, la primera línea con `error`. Si dice `out of memory`, ver límites. |
+| `/health` no responde | El servicio está arrancando o dormido: esperá un minuto. |
+| La tienda sigue mostrando la franja de demo | Falta `NEXT_PUBLIC_MEDUSA_BACKEND_URL` en Vercel o no hiciste Redeploy. |
+| La tienda da error al cargar | La clave `pk_...` está mal copiada, o el backend está dormido (paso 4). |
+| No podés entrar al admin | Revisá `ADMIN_EMAIL` y `ADMIN_PASSWORD` en Render; el usuario se crea al arrancar. |

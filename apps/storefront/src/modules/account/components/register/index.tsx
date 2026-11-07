@@ -24,8 +24,8 @@ const Register = ({ setCurrentView }: Props) => {
         Creá tu cuenta en Regalos
       </h1>
       <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your Medusa Store Member profile, and get access to an enhanced
-        shopping experience.
+        Guardá tus direcciones, seguí tus pedidos y recibí avisos de las fechas
+        importantes.
       </p>
       {message?.state === "verification_required" && (
         <div
@@ -81,14 +81,14 @@ const Register = ({ setCurrentView }: Props) => {
           data-testid="register-error"
         />
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          By creating an account, you agree to Medusa Store&apos;s{" "}
+          Al crear tu cuenta aceptás la{" "}
           <LocalizedClientLink
             href="/content/privacy-policy"
             className="underline"
           >
             Política de privacidad
           </LocalizedClientLink>{" "}
-          and{" "}
+          y los{" "}
           <LocalizedClientLink
             href="/content/terms-of-use"
             className="underline"
