@@ -3,8 +3,22 @@ import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import "styles/globals.css"
 
+const TITLE = "Regalos | El regalo justo, sin vueltas"
+const DESCRIPTION =
+  "Encontrá, armá y programá regalos con entrega en el día desde el punto más cercano."
+
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Regalos",
+    locale: "es_AR",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {
