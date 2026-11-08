@@ -13,10 +13,11 @@ import { Locale } from "@lib/data/locales"
 
 
 const SideMenuItems = {
-  Home: "/",
-  Store: "/store",
-  Account: "/account",
-  Cart: "/cart",
+  Inicio: "/",
+  Catálogo: "/store",
+  "Armar caja": "/armar-caja",
+  "Mi cuenta": "/account",
+  Carrito: "/cart",
 }
 
 type SideMenuProps = {
@@ -80,7 +81,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                               href={href}
                               className="text-3xl leading-10 hover:text-ui-fg-disabled"
                               onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
+                              data-testid={`${href.replace(/\W+/g, "") || "home"}-link`}
                             >
                               {name}
                             </LocalizedClientLink>
