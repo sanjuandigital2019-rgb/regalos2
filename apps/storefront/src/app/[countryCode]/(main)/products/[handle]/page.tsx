@@ -47,10 +47,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${product.title} | Regalos`,
+    title: `${product.title} | RegalarIA`,
     description: `${product.title}`,
     openGraph: {
-      title: `${product.title} | Regalos`,
+      title: `${product.title} | RegalarIA`,
       description: `${product.title}`,
       images: product.thumbnail ? [product.thumbnail] : [],
     },

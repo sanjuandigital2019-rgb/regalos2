@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
@@ -112,47 +112,49 @@
   }
 }
 
-/* Identidad: papel, tinta, bordo y laton. Se pisan los colores de Medusa UI. */
+/* Identidad RegalarIA: verde profundo, coral calido y papel claro. Se pisan los colores de Medusa UI. */
 :root,
 html[data-mode="light"] {
-  --brand-paper: #f1f2ef;
-  --brand-stone: #e7e9e5;
-  --brand-ink: #14181b;
-  --brand-muted: #586065;
-  --brand-line: #d3d6d1;
-  --brand-wine: #6e1f30;
-  --brand-wine-deep: #561624;
-  --brand-brass: #9a7f3f;
+  --brand-paper: #f5f7f2;
+  --brand-stone: #e9eee6;
+  --brand-ink: #13201a;
+  --brand-muted: #56635c;
+  --brand-line: #d5ddd3;
+  --brand-primary: #1e6b45;
+  --brand-primary-deep: #154f33;
+  --brand-primary-soft: #e3efe5;
+  --brand-accent: #ef7b5a;
+  --brand-accent-deep: #c95a3b;
 
-  --bg-base: #f1f2ef;
-  --bg-base-hover: #e7e9e5;
-  --bg-base-pressed: #dfe1dc;
-  --bg-subtle: #eaebe7;
-  --bg-subtle-hover: #e2e4df;
-  --bg-subtle-pressed: #d9dcd6;
-  --bg-component: #e7e9e5;
-  --bg-component-hover: #dfe1dc;
-  --bg-field: #f7f8f5;
-  --bg-field-hover: #eff0ec;
-  --bg-disabled: #e2e4df;
-  --bg-highlight: #ece4d3;
-  --bg-interactive: #6e1f30;
-  --fg-base: #14181b;
-  --fg-subtle: #586065;
-  --fg-muted: #7b8387;
-  --fg-disabled: #a6acae;
-  --fg-on-color: #f7f8f5;
-  --fg-interactive: #6e1f30;
-  --fg-interactive-hover: #561624;
-  --border-base: #d3d6d1;
-  --border-strong: #b9bdb7;
-  --border-interactive: #6e1f30;
-  --button-neutral: #f1f2ef;
-  --button-neutral-hover: #e7e9e5;
-  --button-neutral-pressed: #dfe1dc;
-  --button-inverted: #14181b;
-  --button-inverted-hover: #2a2f33;
-  --button-inverted-pressed: #3a4045;
+  --bg-base: #f5f7f2;
+  --bg-base-hover: #e9eee6;
+  --bg-base-pressed: #dfe6dc;
+  --bg-subtle: #edf1ea;
+  --bg-subtle-hover: #e4eae1;
+  --bg-subtle-pressed: #dae2d7;
+  --bg-component: #e9eee6;
+  --bg-component-hover: #dfe6dc;
+  --bg-field: #fbfcf9;
+  --bg-field-hover: #f2f5ef;
+  --bg-disabled: #e4e9e1;
+  --bg-highlight: #e3efe5;
+  --bg-interactive: #1e6b45;
+  --fg-base: #13201a;
+  --fg-subtle: #56635c;
+  --fg-muted: #78857e;
+  --fg-disabled: #a5b0aa;
+  --fg-on-color: #fbfcf9;
+  --fg-interactive: #1e6b45;
+  --fg-interactive-hover: #154f33;
+  --border-base: #d5ddd3;
+  --border-strong: #b8c4b8;
+  --border-interactive: #1e6b45;
+  --button-neutral: #f5f7f2;
+  --button-neutral-hover: #e9eee6;
+  --button-neutral-pressed: #dfe6dc;
+  --button-inverted: #13201a;
+  --button-inverted-hover: #24342b;
+  --button-inverted-pressed: #33463b;
 }
 
 html,
@@ -166,17 +168,32 @@ h1,
 h2,
 h3,
 .font-display {
-  font-family: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: Outfit, "Instrument Sans", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
+/* Nombre de la marca: Regalar en tinta, IA en verde */
 .brand-wordmark {
-  font-family: "Bodoni Moda", Didot, Georgia, serif;
-  font-size: 22px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: Outfit, "Instrument Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.02em;
   line-height: 1;
+  color: var(--brand-ink);
+}
+.brand-wordmark b {
+  font-weight: 800;
+  color: var(--brand-primary);
+}
+@media (max-width: 511px) {
+  .brand-wordmark {
+    font-size: 19px;
+  }
+  .brand-wordmark svg {
+    width: 26px;
+    height: 26px;
+  }
 }
 
 .brand-eyebrow {
@@ -184,40 +201,39 @@ h3,
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--brand-brass);
+  color: var(--brand-accent-deep);
 }
 
 .brand-btn,
 .brand-btn-ghost {
   display: inline-flex;
   align-items: center;
-  padding: 12px 24px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  border: 1px solid var(--brand-wine);
+  padding: 12px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1.5px solid var(--brand-primary);
   transition: background-color 0.2s, color 0.2s;
 }
 .brand-btn {
-  background: var(--brand-wine);
-  color: #f7f8f5;
+  background: var(--brand-primary);
+  color: #fbfcf9;
 }
 .brand-btn:hover {
-  background: var(--brand-wine-deep);
+  background: var(--brand-primary-deep);
 }
 .brand-btn-ghost {
-  color: var(--brand-wine);
+  color: var(--brand-primary);
 }
 .brand-btn-ghost:hover {
-  background: var(--brand-wine);
-  color: #f7f8f5;
+  background: var(--brand-primary-soft);
 }
 
-/* Cajas y tarjetas: filetes finos y esquinas rectas, como un empaque */
+/* Formas suaves: tarjetas y campos redondeados, calidos y simples */
 *,
 ::before,
 ::after {
-  --tw-ring-color: var(--brand-brass);
+  --tw-ring-color: var(--brand-primary);
 }
 button,
 input,
@@ -226,22 +242,18 @@ textarea,
 .rounded-rounded,
 .rounded-lg,
 .rounded-md {
-  border-radius: 2px;
+  border-radius: 10px;
 }
 :focus-visible {
-  outline: 2px solid var(--brand-brass);
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
 }
 
 .rounded-large,
-.rounded-rounded,
 .rounded-xl,
 .rounded-2xl {
-  border-radius: 2px;
+  border-radius: 16px;
 }
 .bg-white {
-  background-color: #f7f8f5;
-}
-.brand-wordmark {
-  color: var(--brand-ink);
+  background-color: #fbfcf9;
 }

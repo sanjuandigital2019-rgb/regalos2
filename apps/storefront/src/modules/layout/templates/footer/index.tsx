@@ -3,7 +3,7 @@ import { listCollections } from "@lib/data/collections";
 import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
-import Logo from "@modules/common/components/logo";
+import Logo, { Wordmark } from "@modules/common/components/logo";
 
 export default async function Footer() {
   const { collections } = await listCollections({
@@ -21,7 +21,7 @@ export default async function Footer() {
               className="flex items-center gap-3 text-ui-fg-base brand-wordmark"
             >
               <Logo size={40} />
-              <span>Regalos</span>
+              <Wordmark />
             </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
@@ -113,7 +113,7 @@ export default async function Footer() {
         </div>
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Regalos. Todos los derechos reservados.
+            © {new Date().getFullYear()} RegalarIA. Todos los derechos reservados.
           </Text>
         </div>
       </div>

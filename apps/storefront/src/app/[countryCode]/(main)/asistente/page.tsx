@@ -8,7 +8,7 @@ import { recommendGifts } from "@lib/util/recommend"
 import ProductPreview from "@modules/products/components/product-preview"
 
 export const metadata: Metadata = {
-  title: "Asistente de regalos | Regalos",
+  title: "Asistente de regalos | RegalarIA",
   description: "Contanos para quién es y te sugerimos qué regalar.",
 }
 

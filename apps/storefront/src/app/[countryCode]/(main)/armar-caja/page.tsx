@@ -6,7 +6,7 @@ import { getRegion } from "@lib/data/regions"
 import BoxBuilder from "@modules/gift-box/box-builder"
 
 export const metadata: Metadata = {
-  title: "Armá tu caja | Regalos",
+  title: "Armá tu caja | RegalarIA",
   description: "Elegí el tamaño, los productos, la tarjeta y el mensaje. Calculamos el precio al instante.",
 }
 

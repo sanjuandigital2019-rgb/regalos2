@@ -22,9 +22,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | Regalos"
+    const title = productCategory.name + " | RegalarIA"
 
-    const description = productCategory.description ?? `Regalos de ${productCategory.name}.`
+    const description = productCategory.description ?? `${productCategory.name} en RegalarIA.`
 
     return {
       title,

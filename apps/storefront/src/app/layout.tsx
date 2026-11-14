@@ -3,7 +3,7 @@ import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import "styles/globals.css"
 
-const TITLE = "Regalos | El regalo justo, sin vueltas"
+const TITLE = "RegalarIA | Regalar bien, sin complicaciones"
 const DESCRIPTION =
   "Encontrá, armá y programá regalos con entrega en el día desde el punto más cercano."
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    siteName: "Regalos",
+    siteName: "RegalarIA",
     locale: "es_AR",
     type: "website",
   },

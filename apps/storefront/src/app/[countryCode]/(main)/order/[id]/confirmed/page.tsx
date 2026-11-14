@@ -7,7 +7,7 @@ type Props = {
   params: Promise<{ id: string }>
 }
 export const metadata: Metadata = {
-  title: "Pedido confirmado | Regalos",
+  title: "Pedido confirmado | RegalarIA",
   description: "Tu compra se realizó con éxito",
 }
 

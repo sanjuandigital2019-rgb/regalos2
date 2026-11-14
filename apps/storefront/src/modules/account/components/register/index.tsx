@@ -21,7 +21,7 @@ const Register = ({ setCurrentView }: Props) => {
       data-testid="register-page"
     >
       <h1 className="text-large-semi uppercase mb-6">
-        Creá tu cuenta en Regalos
+        Creá tu cuenta en RegalarIA
       </h1>
       <p className="text-center text-base-regular text-ui-fg-base mb-4">
         Guardá tus direcciones, seguí tus pedidos y recibí avisos de las fechas

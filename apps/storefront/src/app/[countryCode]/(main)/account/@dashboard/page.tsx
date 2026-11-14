@@ -6,7 +6,7 @@ import { retrieveCustomer } from "@lib/data/customer"
 import { listOrders } from "@lib/data/orders"
 
 export const metadata: Metadata = {
-  title: "Mi cuenta | Regalos",
+  title: "Mi cuenta | RegalarIA",
   description: "Resumen de tu actividad.",
 }
 

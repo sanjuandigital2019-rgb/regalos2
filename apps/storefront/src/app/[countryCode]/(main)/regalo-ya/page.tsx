@@ -7,7 +7,7 @@ import { inStock, isGiftable, priceOf } from "@lib/util/recommend"
 import ProductPreview from "@modules/products/components/product-preview"
 
 export const metadata: Metadata = {
-  title: "Necesito un regalo ya | Regalos",
+  title: "Necesito un regalo ya | RegalarIA",
   description: "Lo que tiene stock ahora, ordenado por precio.",
 }
 

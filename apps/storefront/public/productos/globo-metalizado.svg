@@ -13,9 +13,9 @@
   </defs>
   <rect width="800" height="800" fill="url(#bg)"/>
   <ellipse cx="400" cy="640" rx="230" ry="26" fill="#000" opacity="0.08"/>
-  <defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d68b"/><stop offset="0.5" stop-color="#c9a24a"/><stop offset="1" stop-color="#a8802f"/></linearGradient></defs>
+  <defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d68b"/><stop offset="0.5" stop-color="#ef7b5a"/><stop offset="1" stop-color="#a8802f"/></linearGradient></defs>
   <path d="M400 560 C 250 450, 200 360, 230 280 C 260 200, 360 190, 400 260 C 440 190, 540 200, 570 280 C 600 360, 550 450, 400 560 Z" fill="url(#foil)"/>
   <path d="M290 270 C 300 240, 330 230, 352 240" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
   <path d="M392 558 L 408 558 L 400 576 Z" fill="#a8802f"/>
-  <path d="M400 576 C 380 620, 430 650, 400 700" fill="none" stroke="#6e1f30" stroke-width="4"/>
+  <path d="M400 576 C 380 620, 430 650, 400 700" fill="none" stroke="#1e6b45" stroke-width="4"/>
 </svg>

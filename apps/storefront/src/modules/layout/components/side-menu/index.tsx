@@ -128,7 +128,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         />
                       </div>
                       <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Regalos. Todos los derechos
+                        © {new Date().getFullYear()} RegalarIA. Todos los derechos
                         reservados.
                       </Text>
                     </div>

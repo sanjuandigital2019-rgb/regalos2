@@ -8,7 +8,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
-import Logo from "@modules/common/components/logo"
+import Logo, { Wordmark } from "@modules/common/components/logo"
 
 export default async function Nav() {
   const [regions, locales, currentLocale] = await Promise.all([
@@ -30,11 +30,11 @@ export default async function Nav() {
           <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="flex items-center gap-3 hover:text-ui-fg-base brand-wordmark"
+              className="flex items-center gap-2 small:gap-3 hover:text-ui-fg-base brand-wordmark whitespace-nowrap"
               data-testid="nav-store-link"
             >
               <Logo size={34} />
-              <span>Regalos</span>
+              <Wordmark />
             </LocalizedClientLink>
           </div>
 

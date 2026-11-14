@@ -6,7 +6,7 @@ import { getRegion } from "@lib/data/regions"
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
-  title: "Catálogo | Regalos",
+  title: "Catálogo | RegalarIA",
   description: "Explorá todos los regalos, con filtros por ocasión, para quién y gustos.",
 }
 

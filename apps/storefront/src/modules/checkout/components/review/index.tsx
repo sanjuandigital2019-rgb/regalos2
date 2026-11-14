@@ -42,7 +42,7 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
                 Al confirmar el pedido aceptás los términos de uso y de venta, la
                 política de cambios y devoluciones y la política de privacidad
-                de Regalos.
+                de RegalarIA.
               </Text>
             </div>
           </div>

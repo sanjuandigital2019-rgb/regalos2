@@ -5,7 +5,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
-  title: "Carrito | Regalos",
+  title: "Carrito | RegalarIA",
   description: "Revisá tu carrito",
 }
 

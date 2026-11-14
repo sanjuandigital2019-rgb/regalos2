@@ -7,7 +7,7 @@ import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
 
 export const metadata: Metadata = {
-  title: "Regalos | Tu asistente de regalos",
+  title: "RegalarIA | Regalar bien, sin complicaciones",
   description:
     "Encontrá, armá y programá regalos con entrega en el día desde el punto más cercano.",
 }

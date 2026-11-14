@@ -8,7 +8,7 @@ import PersonasForm from "@modules/account/components/personas-form"
 import DeleteRecipientButton from "@modules/account/components/personas-form/delete-button"
 
 export const metadata: Metadata = {
-  title: "Personas y fechas | Regalos",
+  title: "Personas y fechas | RegalarIA",
   description: "Guardá a quienes querés y te avisamos antes de cada fecha.",
 }
 

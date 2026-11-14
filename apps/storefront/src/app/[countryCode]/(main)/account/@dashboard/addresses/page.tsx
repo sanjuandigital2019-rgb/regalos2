@@ -7,7 +7,7 @@ import { getRegion } from "@lib/data/regions"
 import { retrieveCustomer } from "@lib/data/customer"
 
 export const metadata: Metadata = {
-  title: "Direcciones | Regalos",
+  title: "Direcciones | RegalarIA",
   description: "Tus direcciones de entrega",
 }
 
