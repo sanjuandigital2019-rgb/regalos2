@@ -9,6 +9,7 @@ import { DEMO_MESSAGE, DEMO_MODE } from "@lib/demo"
 import { BoxQuote, BoxSize, BuilderProduct } from "@lib/util/gift-box"
 import { convertToLocale } from "@lib/util/money"
 import { Button, Heading, Text } from "@modules/common/components/ui"
+import DedicationAssistant from "./dedication-assistant"
 
 type Props = {
   sizes: BoxSize[]
@@ -213,6 +214,13 @@ const BoxBuilder = ({ sizes, products, currencyCode }: Props) => {
           {hasCard && (
             <section className="flex flex-col gap-y-2" data-testid="builder-message">
               <Heading level="h2" className="text-xl-semi">5. Mensaje</Heading>
+              <DedicationAssistant
+                maxLength={size.max_message_length}
+                items={products
+                  .filter((p) => p.kind === "product" && (quantities[p.variant_id] ?? 0) > 0)
+                  .map((p) => p.title)}
+                onUse={(text) => setMessage(text.slice(0, size.max_message_length))}
+              />
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}

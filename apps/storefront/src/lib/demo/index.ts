@@ -467,6 +467,18 @@ export async function demoFetch<T>(
   if (method === "POST" && path === "/store/search") {
     return respond(searchResults(init?.body))
   }
+  if (method === "POST" && path === "/store/gifting/dedication") {
+    // En la demo no se llama a ninguna IA: se devuelve un mensaje de ejemplo según el tono
+    const { tone, max_length } = (init?.body ?? {}) as { tone?: string; max_length?: number }
+    const samples: Record<string, string> = {
+      carinoso: "Gracias por estar siempre. Este regalo es chiquito comparado con todo lo que significás para mí. Te quiero mucho.",
+      divertido: "Otro año más y seguís igual de genial. Dicen que la edad es solo un número; acá va el regalo para festejar el tuyo.",
+      emotivo: "Hay personas que hacen todo más lindo con solo estar. Vos sos una de ellas. Gracias por tanto, de corazón.",
+      formal: "Con agradecimiento por su confianza y su trabajo compartido. Esperamos que disfrute este obsequio.",
+    }
+    const text = samples[tone ?? "carinoso"] ?? samples.carinoso
+    return respond({ message: text.slice(0, max_length ?? 300) })
+  }
   if (method === "POST" && path === "/store/gifting/box/quote") {
     return respond({ quote: quoteBox(init?.body as BoxBody) })
   }
@@ -536,6 +548,9 @@ export async function demoFetch<T>(
         })),
       },
     })
+  }
+  if (path === "/store/gifting/dedication") {
+    return respond({ enabled: true })
   }
   if (path === "/store/gifting/vocabulary") {
     return respond(VOCABULARY)
