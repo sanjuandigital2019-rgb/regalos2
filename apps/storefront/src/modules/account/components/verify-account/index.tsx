@@ -59,8 +59,8 @@ const VerifyAccount = () => {
       {state === "error" && (
         <>
           <p className="text-base-regular text-ui-fg-base">
-            This verification link is invalid or has expired. Sign in to receive
-            a new verification email.
+            El link de verificación no es válido o venció. Ingresá para recibir
+            uno nuevo por email.
           </p>
           <LocalizedClientLink href="/account">
             <Button variant="secondary">Ir a ingresar</Button>

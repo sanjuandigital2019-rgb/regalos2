@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import GiftPaths from "@modules/home/components/gift-paths"
 import Hero from "@modules/home/components/hero"
+import WhatIs from "@modules/home/components/what-is"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
 
@@ -33,6 +34,7 @@ export default async function Home(props: {
     <>
       <Hero />
       <GiftPaths />
+      <WhatIs />
       {collections.length > 0 && (
         <div className="py-12">
           <ul className="flex flex-col gap-x-6">

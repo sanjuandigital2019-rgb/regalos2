@@ -109,6 +109,28 @@ Sin esto, las fotos que subas desde el admin se pierden en cada deploy de Render
 - **Emails (Resend, gratis hasta 3.000 por mes):** creá una cuenta en https://resend.com, generá una API key y cargá en Render `RESEND_API_KEY` y `RESEND_FROM=Regalos <onboarding@resend.dev>`. Sin dominio propio, Resend solo manda a tu propio email: alcanza para probar las confirmaciones de pedido y los recordatorios.
 - **Mercado Pago (credenciales de prueba, gratis):** en https://www.mercadopago.com.ar/developers creá una aplicación y copiá el *Access token* de prueba (`TEST-...`). En Render cargá `MERCADOPAGO_ACCESS_TOKEN`. En la aplicación, sección Webhooks, poné `https://regalos2-api.onrender.com/hooks/payment/mercadopago_mercadopago` con el evento Pagos y cargá la clave secreta como `MERCADOPAGO_WEBHOOK_SECRET`. Después, en el admin, agregá Mercado Pago como proveedor de pago de la región Argentina (Configuración → Regiones). Se paga con las tarjetas de prueba de Mercado Pago.
 
+## Opcional · Ingreso con Google
+
+Para que los clientes entren con su cuenta de Google (sin contraseña):
+
+1. https://console.cloud.google.com → creá un proyecto → **APIs y servicios → Pantalla de consentimiento de OAuth** (tipo Externo, completá el nombre y tu email).
+2. **Credenciales → Crear credenciales → ID de cliente de OAuth** → tipo *Aplicación web*.
+3. En **URIs de redireccionamiento autorizados** poné: `https://regalos2-x3y6.vercel.app/ar/auth/google/callback` (la URL de tu tienda más `/ar/auth/google/callback`).
+4. Copiá el *ID de cliente* y el *Secreto* y cargalos en Render como `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Render redespliega solo y aparece el botón **Continuar con Google**.
+
+Es gratis. Mientras la pantalla de consentimiento esté en modo "Prueba", solo pueden entrar los emails que agregues como usuarios de prueba; para abrirlo a todos hay que publicarla desde esa misma pantalla.
+
+## Opcional · Dedicatorias y consejos con IA
+
+Con una clave de la IA, el armador de cajas ofrece escribir la dedicatoria y el asistente explica por qué recomienda cada regalo. Sin clave, esos botones no aparecen y todo lo demás funciona igual.
+
+1. Creá una cuenta en https://platform.claude.com y generá una clave de API.
+2. Cargá crédito de a poco (por ejemplo 5 dólares), sin débito automático: es la forma de que el gasto tenga tope.
+3. En Render agregá `ANTHROPIC_API_KEY` con esa clave (la clave la cargás vos en Render, no se comparte por chat ni se sube a GitHub).
+4. Opcional: `DEDICATION_MODEL=claude-haiku-5-5` para gastar unas 40 veces menos, y `DEDICATION_MAX_PER_HOUR` para cambiar el tope de usos por hora (300 por defecto).
+
+Cada uso cuesta del orden de un centavo de dólar con el modelo por defecto (estimación sin medir). Hay límites por visitante y un tope total por hora.
+
 ## Límites gratuitos que tenés que conocer
 
 - **Memoria de Render Free: 512 MB.** Es justo para Medusa. Si en los logs aparece `out of memory` o el servicio se reinicia solo, la salida es Railway (crédito de prueba de unos 5 USD) o pasar Render al plan Starter (7 USD por mes); el `render.yaml` sirve igual.

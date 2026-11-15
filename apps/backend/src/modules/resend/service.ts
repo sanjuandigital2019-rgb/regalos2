@@ -1,6 +1,15 @@
 import { Logger, ProviderSendNotificationDTO, ProviderSendNotificationResultsDTO } from "@medusajs/framework/types"
 import { AbstractNotificationProviderService, MedusaError } from "@medusajs/framework/utils"
-import { OrderEmailData, ReminderEmailData, renderGiftReminder, renderOrderPlaced } from "./templates"
+import {
+  DeliveredEmailData,
+  OrderEmailData,
+  ReminderEmailData,
+  renderGiftReminder,
+  renderOrderDelivered,
+  renderOrderPlaced,
+  renderOrderThanks,
+  ThanksEmailData,
+} from "./templates"
 
 export type ResendOptions = {
   apiKey: string
@@ -33,6 +42,10 @@ class ResendNotificationProviderService extends AbstractNotificationProviderServ
       email = renderOrderPlaced(notification.data as unknown as OrderEmailData)
     } else if (notification.template === "gift-reminder") {
       email = renderGiftReminder(notification.data as unknown as ReminderEmailData)
+    } else if (notification.template === "order-delivered") {
+      email = renderOrderDelivered(notification.data as unknown as DeliveredEmailData)
+    } else if (notification.template === "order-thanks") {
+      email = renderOrderThanks(notification.data as unknown as ThanksEmailData)
     } else {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, `Plantilla de email desconocida: ${notification.template}`)
     }

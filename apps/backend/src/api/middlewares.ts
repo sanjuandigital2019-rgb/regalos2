@@ -16,7 +16,7 @@ import {
 } from "./admin/stock/validators"
 import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveries/validators"
 import { StoreCreateRecipient } from "./store/customers/me/recipients/validators"
-import { StoreBoxQuote, StoreDedication } from "./store/gifting/validators"
+import { StoreAdvice, StoreBoxQuote, StoreDedication } from "./store/gifting/validators"
 import { StoreQuoteDelivery } from "./store/delivery/validators"
 
 export default defineMiddlewares({
@@ -47,6 +47,11 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/store/delivery/quote",
       middlewares: [validateAndTransformBody(StoreQuoteDelivery)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/gifting/advice",
+      middlewares: [validateAndTransformBody(StoreAdvice)],
     },
     {
       method: ["POST"],

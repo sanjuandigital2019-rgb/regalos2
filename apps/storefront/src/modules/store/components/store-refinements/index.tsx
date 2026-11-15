@@ -39,7 +39,7 @@ const StoreRefinements = ({
       <SortProducts currencyCode={currencyCode} />
       <CurrentRefinements currencyCode={currencyCode} vocabulary={vocabulary} />
       <GiftRefinements vocabulary={vocabulary} />
-      <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Categoría" />
+      <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Tipo de regalo" />
       <PriceRange currencyCode={currencyCode} />
       <OptionRefinements />
       <OnSaleToggle currencyCode={currencyCode} />

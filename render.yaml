@@ -50,3 +50,8 @@ services:
       # Dedicatorias con IA (opcional). Sin clave, la tienda no muestra el boton.
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Ingreso con Google (opcional). Sin estas dos, la tienda no muestra el boton.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

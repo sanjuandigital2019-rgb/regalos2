@@ -57,7 +57,7 @@ export function renderOrderPlaced(data: OrderEmailData): Email {
 <p>${escapeHtml(greeting)}, recibimos tu pedido <strong>#${escapeHtml(String(data.display_id))}</strong> y ya lo estamos preparando.</p>
 <table style="width:100%;border-collapse:collapse;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb">${rows}</table>
 <p style="text-align:right"><strong>Total: ${money(data.total, data.currency_code)}</strong>${
-    data.shipping_total !== undefined ? `<br><span style="color:#6b7280">Incluye envío ${money(data.shipping_total, data.currency_code)} e IVA</span>` : ""
+    data.shipping_total !== undefined ? `<br><span style="color:#6b7280">Incluye envío ${money(data.shipping_total, data.currency_code)}</span>` : ""
   }</p>
 ${delivery}${link}
 </body></html>`
@@ -95,8 +95,79 @@ export function renderGiftReminder(data: ReminderEmailData): Email {
 <h2 style="font-weight:500">${escapeHtml(name ? `Hola ${name}` : "Hola")}</h2>
 <p>${escapeHtml(data.label)} de <strong>${escapeHtml(data.recipient_name)}</strong> ${escapeHtml(when)}.</p>
 <p>Todavía estás a tiempo de elegir un regalo.</p>${
-    link ? `<p><a href="${escapeHtml(link)}" style="color:#6e1f30">Ver sugerencias</a></p>` : ""
+    link ? `<p><a href="${escapeHtml(link)}" style="color:#1e6b45">Ver sugerencias</a></p>` : ""
   }</div>`
   const text = `${name ? `Hola ${name}` : "Hola"}. ${data.label} de ${data.recipient_name} ${when}.${link ? ` Mirá sugerencias en ${link}` : ""}`
   return { subject, html, text }
+}
+
+
+const wrap = (inner: string) => `<!doctype html><html lang="es"><body style="margin:0;background:#f5f7f2;font-family:Arial,sans-serif;color:#13201a">
+<div style="max-width:540px;margin:0 auto;padding:24px 16px">
+<p style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 16px">Regalar<span style="color:#1e6b45">IA</span></p>
+<div style="background:#ffffff;border-radius:16px;padding:24px">${inner}</div>
+<p style="font-size:12px;color:#56635c;text-align:center;margin-top:16px">Regalar bien, sin complicaciones.</p>
+</div></body></html>`
+
+const button = (url: string, label: string) =>
+  `<p style="margin:20px 0 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#1e6b45;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px">${escapeHtml(label)}</a></p>`
+
+export type DeliveredEmailData = {
+  display_id: number | string
+  customer_name?: string | null
+  recipient_name?: string | null
+  storefront_url?: string
+}
+
+/** Avisa al comprador que su regalo llegó a destino. */
+export function renderOrderDelivered(data: DeliveredEmailData): Email {
+  const name = data.customer_name?.trim()
+  const hello = name ? `Hola ${name}` : "Hola"
+  const who = data.recipient_name?.trim()
+  const line = who
+    ? `Tu regalo para ${who} ya llegó a destino.`
+    : "Tu regalo ya llegó a destino."
+  const html = wrap(
+    `<h1 style="font-size:22px;margin:0 0 12px">¡Tu regalo llegó!</h1>
+<p>${escapeHtml(hello)}. ${escapeHtml(line)} Es el pedido <strong>#${escapeHtml(String(data.display_id))}</strong>.</p>
+<p>Si te dejó la persona que lo recibió con una sonrisa, ya cumplimos.</p>${
+      data.storefront_url ? button(`${data.storefront_url}/ar`, "Volver a RegalarIA") : ""
+    }`
+  )
+  const text = `${hello}. ${line} Es el pedido #${data.display_id}.`
+  return { subject: `Tu regalo llegó (pedido #${data.display_id})`, html, text }
+}
+
+export type ThanksEmailData = {
+  display_id: number | string
+  customer_name?: string | null
+  /** Es su primera compra: se suma la bienvenida a RegalarIA */
+  welcome?: boolean
+  storefront_url?: string
+}
+
+/** Agradecimiento por la compra, 24 horas después. En la primera compra incluye la bienvenida. */
+export function renderOrderThanks(data: ThanksEmailData): Email {
+  const name = data.customer_name?.trim()
+  const hello = name ? `Hola ${name}` : "Hola"
+  const welcome = data.welcome
+    ? `<div style="background:#e3efe5;border-radius:12px;padding:16px;margin:16px 0">
+<p style="margin:0 0 4px;font-weight:700">¡Bienvenido a RegalarIA!</p>
+<p style="margin:0">Es tu primera compra con nosotros. Cuando quieras otro regalo, contanos para quién es y te ayudamos a elegir, sin complicaciones.</p></div>`
+    : ""
+  const html = wrap(
+    `<h1 style="font-size:22px;margin:0 0 12px">Gracias por tu compra</h1>
+<p>${escapeHtml(hello)}. Gracias por elegirnos para tu pedido <strong>#${escapeHtml(String(data.display_id))}</strong>. Nos alegra haber sido parte de tu regalo.</p>${welcome}
+<p>Si querés, guardá a las personas importantes y sus fechas en tu cuenta, y te avisamos antes de cada cumpleaños.</p>${
+      data.storefront_url ? button(`${data.storefront_url}/ar/asistente`, "Buscar otro regalo") : ""
+    }`
+  )
+  const text = [
+    `${hello}. Gracias por tu compra (pedido #${data.display_id}).`,
+    data.welcome ? "¡Bienvenido a RegalarIA! Es tu primera compra con nosotros." : "",
+    data.storefront_url ? `Buscá otro regalo en ${data.storefront_url}/ar/asistente` : "",
+  ]
+    .filter(Boolean)
+    .join("\n")
+  return { subject: data.welcome ? "Gracias por tu compra y bienvenido a RegalarIA" : "Gracias por tu compra", html, text }
 }

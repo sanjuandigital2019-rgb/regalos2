@@ -7,12 +7,25 @@
 export type GiftTagOption = { value: string; label: string }
 
 export type GiftTagGroup = {
-  key: "ocasion" | "para" | "gusto" | "edad"
+  key: "intencion" | "ocasion" | "para" | "genero" | "gusto" | "edad"
   label: string
   options: GiftTagOption[]
 }
 
 export const GIFT_TAG_GROUPS: GiftTagGroup[] = [
+  {
+    key: "intencion",
+    label: "Intención",
+    options: [
+      { value: "sorprender", label: "Sorprender" },
+      { value: "conmover", label: "Conmover" },
+      { value: "alegrar", label: "Alegrar" },
+      { value: "acompanar", label: "Acompañar" },
+      { value: "agradecer", label: "Agradecer" },
+      { value: "celebrar", label: "Celebrar" },
+      { value: "consentir", label: "Consentir" },
+    ],
+  },
   {
     key: "ocasion",
     label: "Ocasión",
@@ -46,8 +59,17 @@ export const GIFT_TAG_GROUPS: GiftTagGroup[] = [
     ],
   },
   {
+    key: "genero",
+    label: "Género",
+    options: [
+      { value: "femenino", label: "Femenino" },
+      { value: "masculino", label: "Masculino" },
+      { value: "sin-genero", label: "Sin distinción" },
+    ],
+  },
+  {
     key: "gusto",
-    label: "Gustos",
+    label: "Intereses",
     options: [
       { value: "dulce", label: "Dulce" },
       { value: "vinos", label: "Vinos y bebidas" },

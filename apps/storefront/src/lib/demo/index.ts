@@ -169,6 +169,19 @@ const BOX_SIZES = [
 const VOCABULARY = {
   groups: [
     {
+      key: "intencion",
+      label: "Intención",
+      options: [
+        { value: "sorprender", label: "Sorprender" },
+        { value: "conmover", label: "Conmover" },
+        { value: "alegrar", label: "Alegrar" },
+        { value: "acompanar", label: "Acompañar" },
+        { value: "agradecer", label: "Agradecer" },
+        { value: "celebrar", label: "Celebrar" },
+        { value: "consentir", label: "Consentir" },
+      ],
+    },
+    {
       key: "ocasion",
       label: "Ocasión",
       options: [
@@ -201,8 +214,17 @@ const VOCABULARY = {
       ],
     },
     {
+      key: "genero",
+      label: "Género",
+      options: [
+        { value: "femenino", label: "Femenino" },
+        { value: "masculino", label: "Masculino" },
+        { value: "sin-genero", label: "Sin distinción" },
+      ],
+    },
+    {
       key: "gusto",
-      label: "Gustos",
+      label: "Intereses",
       options: [
         { value: "dulce", label: "Dulce" },
         { value: "vinos", label: "Vinos y bebidas" },
@@ -343,11 +365,11 @@ function matches(doc: Record<string, unknown>, filter: unknown): boolean {
 
 type SearchQuery = {
   filters?: unknown
-  facets?: { field: string; type: string }[]
+  search_options?: { facets?: { field: string; type: string }[] }
   pagination?: { take?: number; skip?: number }
 }
 
-function facetsFor(docs: Record<string, unknown>[], requested: SearchQuery["facets"]) {
+function facetsFor(docs: Record<string, unknown>[], requested: { field: string; type: string }[] | undefined) {
   const facets: Record<string, unknown> = {}
   for (const { field, type } of requested ?? []) {
     if (type === "stats") {
@@ -381,7 +403,7 @@ function searchResults(body: unknown) {
       const skip = q?.pagination?.skip ?? 0
       return {
         hits: found.slice(skip, skip + take).map((document) => ({ id: document.id, document })),
-        facets: facetsFor(found, q?.facets),
+        facets: facetsFor(found, q?.search_options?.facets),
         metadata: { count: found.length, skip, take },
       }
     }),
@@ -467,6 +489,18 @@ export async function demoFetch<T>(
   if (method === "POST" && path === "/store/search") {
     return respond(searchResults(init?.body))
   }
+  if (method === "POST" && path === "/store/gifting/advice") {
+    // En la demo no se llama a ninguna IA: se recomiendan los primeros con una razón de ejemplo
+    const { candidates } = (init?.body ?? {}) as { candidates?: { handle: string }[] }
+    const reasons = [
+      "Un detalle que se disfruta enseguida y combina con lo que contaste.",
+      "Es un regalo que acompaña y se queda en casa mucho tiempo.",
+      "Lindo para sorprender sin pasarte del presupuesto.",
+    ]
+    return respond({
+      picks: (candidates ?? []).slice(0, 3).map((c, i) => ({ handle: c.handle, reason: reasons[i] })),
+    })
+  }
   if (method === "POST" && path === "/store/gifting/dedication") {
     // En la demo no se llama a ninguna IA: se devuelve un mensaje de ejemplo según el tono
     const { tone, max_length } = (init?.body ?? {}) as { tone?: string; max_length?: number }
@@ -548,6 +582,9 @@ export async function demoFetch<T>(
         })),
       },
     })
+  }
+  if (path === "/store/features") {
+    return respond({ google_login: false, ai: true })
   }
   if (path === "/store/gifting/dedication") {
     return respond({ enabled: true })

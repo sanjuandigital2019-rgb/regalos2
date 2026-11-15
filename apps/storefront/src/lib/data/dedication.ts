@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { clientIpHeaders } from "@lib/util/client-ip"
 
 export type DedicationTone = "carinoso" | "divertido" | "emotivo" | "formal"
 
@@ -34,6 +35,7 @@ export async function suggestDedication(input: {
         items: input.items.slice(0, 12),
         max_length: Math.min(300, Math.max(60, input.max_length)),
       },
+      headers: await clientIpHeaders(),
       cache: "no-store",
     })
     return { message }

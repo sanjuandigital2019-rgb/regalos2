@@ -1,4 +1,4 @@
-import { loadEnv, defineConfig } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, loadEnv, defineConfig, Modules } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
@@ -33,6 +33,34 @@ const redisModules = redisUrl
               id: "locking-redis",
               is_default: true,
               options: { redisUrl },
+            },
+          ],
+        },
+      },
+    ]
+  : []
+
+// Ingreso con Google: se activa con las credenciales de la app de Google. Google vuelve a la
+// tienda (no al backend), por eso callbackUrl es una direccion de la tienda.
+const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+const authModules = googleEnabled
+  ? [
+      {
+        resolve: "@medusajs/medusa/auth",
+        dependencies: [Modules.CACHE, ContainerRegistrationKeys.LOGGER],
+        options: {
+          providers: [
+            { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+            {
+              resolve: "@medusajs/medusa/auth-google",
+              id: "google",
+              options: {
+                clientId: process.env.GOOGLE_CLIENT_ID,
+                clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+                callbackUrl:
+                  process.env.GOOGLE_CALLBACK_URL ||
+                  `${(process.env.STOREFRONT_URL || "http://localhost:8000").replace(/\/$/, "")}/ar/auth/google/callback`,
+              },
             },
           ],
         },
@@ -119,6 +147,7 @@ module.exports = defineConfig({
   },
   modules: [
     ...redisModules,
+    ...authModules,
     ...mercadoPagoModules,
     ...fileModules,
     {

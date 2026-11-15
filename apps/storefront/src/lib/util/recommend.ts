@@ -5,6 +5,8 @@ import { getProductPrice } from "@lib/util/get-product-price"
 export type GiftAnswers = {
   para?: string
   ocasion?: string
+  intencion?: string
+  genero?: string
   gustos: string[]
   presupuesto?: number
 }
@@ -46,6 +48,8 @@ export function recommendGifts(
     let score = 0
     if (answers.para && (tags.has(`para:${answers.para}`) || tags.has("para:todos"))) score += 2
     if (answers.ocasion && tags.has(`ocasion:${answers.ocasion}`)) score += 3
+    if (answers.intencion && tags.has(`intencion:${answers.intencion}`)) score += 3
+    if (answers.genero && (tags.has(`genero:${answers.genero}`) || tags.has("genero:sin-genero"))) score += 1
     for (const gusto of answers.gustos) {
       if (tags.has(`gusto:${gusto}`)) score += 2
     }

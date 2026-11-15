@@ -3,6 +3,7 @@
 import { useActionState } from "react"
 import Input from "@modules/common/components/input"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
+import GoogleButton from "@modules/account/components/google-button"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -27,12 +28,13 @@ const Register = ({ setCurrentView }: Props) => {
         Guardá tus direcciones, seguí tus pedidos y recibí avisos de las fechas
         importantes.
       </p>
+      <GoogleButton />
       {message?.state === "verification_required" && (
         <div
           className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
           data-testid="register-verification-message"
         >
-          We sent a verification link to <strong>{message.email}</strong>.
+          Te mandamos un link de verificación a <strong>{message.email}</strong>.
           Revisá tu casilla para verificar tu email y después ingresá.
         </div>
       )}
@@ -102,7 +104,7 @@ const Register = ({ setCurrentView }: Props) => {
         </SubmitButton>
       </form>
       <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
+        ¿Ya tenés cuenta?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
           className="underline"

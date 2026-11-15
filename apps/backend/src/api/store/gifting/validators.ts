@@ -14,3 +14,29 @@ export const StoreDedication = z.object({
   max_length: z.number().int().min(60).max(300),
 })
 export type StoreDedicationType = z.infer<typeof StoreDedication>
+
+const short = (max: number) => z.string().trim().max(max).nullish()
+
+export const StoreAdvice = z.object({
+  answers: z.object({
+    para: short(60),
+    ocasion: short(60),
+    intencion: short(60),
+    genero: short(60),
+    gustos: z.array(z.string().trim().max(60)).max(10).optional(),
+    presupuesto: z.number().positive().max(10_000_000).nullish(),
+    notas: short(300),
+  }),
+  candidates: z
+    .array(
+      z.object({
+        handle: z.string().trim().min(1).max(120),
+        title: z.string().trim().min(1).max(120),
+        description: short(240),
+        price: z.number().nonnegative(),
+      })
+    )
+    .min(1)
+    .max(12),
+})
+export type StoreAdviceType = z.infer<typeof StoreAdvice>

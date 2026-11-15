@@ -1,17 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { dedicationsEnabled, writeDedication } from "../../../../lib/dedication-ai"
-import { RateLimiter } from "../../../../modules/gifting/dedication"
+import { allowAiCall } from "../../../../lib/ai-limits"
 import { StoreDedicationType } from "../validators"
-
-// Cada llamada cuesta dinero: se limita por visitante y, como tope de gasto, en total
-const perVisitor = new RateLimiter([
-  { windowMs: 60_000, max: 4 },
-  { windowMs: 3_600_000, max: 20 },
-])
-const overall = new RateLimiter([{ windowMs: 3_600_000, max: Number(process.env.DEDICATION_MAX_PER_HOUR ?? 300) }])
-
-const visitor = (req: MedusaRequest) =>
-  (req.headers["x-forwarded-for"]?.toString().split(",")[0] ?? req.ip ?? "desconocido").trim()
 
 /** GET /store/gifting/dedication: dice si la tienda puede escribir dedicatorias con IA. */
 export async function GET(_req: MedusaRequest, res: MedusaResponse) {
@@ -23,7 +13,7 @@ export async function POST(req: MedusaRequest<StoreDedicationType>, res: MedusaR
   if (!dedicationsEnabled()) {
     return res.status(503).json({ message: "Las dedicatorias con IA no están disponibles." })
   }
-  if (!perVisitor.take(visitor(req)) || !overall.take("global")) {
+  if (!allowAiCall(req)) {
     return res.status(429).json({ message: "Pediste varias dedicatorias seguidas. Esperá un momento y probá de nuevo." })
   }
 
