@@ -51,8 +51,3 @@ services:
       # Sin clave, la tienda no muestra esos botones. DeepSeek es la opcion recomendada.
       - key: DEEPSEEK_API_KEY
         sync: false
-      # Ingreso con Google (opcional). Sin estas dos, la tienda no muestra el boton.
-      - key: GOOGLE_CLIENT_ID
-        sync: false
-      - key: GOOGLE_CLIENT_SECRET
-        sync: false
