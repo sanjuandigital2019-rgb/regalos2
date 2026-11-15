@@ -1,4 +1,4 @@
-# Regalos — plataforma asistente de regalos
+# RegalarIA — plataforma asistente de regalos
 
 Tienda online con lógica de asistente: ayuda a encontrar, armar, programar y entregar regalos desde una red de puntos aliados que guardan stock de la empresa.
 
