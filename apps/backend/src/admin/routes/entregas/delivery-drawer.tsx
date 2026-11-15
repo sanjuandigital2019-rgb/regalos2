@@ -14,6 +14,7 @@ import {
   windowText,
 } from "../../lib/deliveries"
 import { errorMessage, sdk } from "../../lib/sdk"
+import { GiftQr } from "./gift-qr"
 import { Delivery, DeliveryStatus } from "../../lib/types"
 
 const formatDateTime = (iso: string) =>
@@ -162,6 +163,10 @@ export const DeliveryDrawer = ({ delivery, onClose }: Props) => {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          <Section title="QR del regalo">
+            <GiftQr deliveryId={delivery.id} orderNumber={delivery.order_display_id} />
           </Section>
 
           {editable && (

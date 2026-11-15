@@ -519,6 +519,24 @@ export async function demoFetch<T>(
   if (path === "/store/product-options") {
     return respond({ product_options: [], count: 0 })
   }
+  if (path.startsWith("/store/gifts/")) {
+    // Regalo de ejemplo para ver la pagina del QR sin backend: /ar/regalo/demo
+    if (path.split("/").pop() !== "demo") throw demoError(path, 404)
+    return respond({
+      gift: {
+        message: "Feliz cumple, mamá. Gracias por cuidarnos siempre. Te quiero mucho.",
+        box: { title: "Caja de regalo mediana" },
+        items: PRODUCTS.filter((p) =>
+          ["chocolate-premium", "vela-aromatica-vainilla", "taza-ceramica"].includes(p.handle)
+        ).map((p) => ({
+          title: p.title,
+          quantity: 1,
+          thumbnail: p.thumbnail,
+          handle: p.handle,
+        })),
+      },
+    })
+  }
   if (path === "/store/gifting/vocabulary") {
     return respond(VOCABULARY)
   }
