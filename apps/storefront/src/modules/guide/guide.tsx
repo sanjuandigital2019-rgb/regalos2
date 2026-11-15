@@ -3,7 +3,9 @@
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { getFeatures } from "@lib/data/google-auth"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Chat from "./chat"
 import Chispa from "./chispa"
 
 const STORAGE_KEY = "regalaria-guia"
@@ -77,11 +79,23 @@ const Guide = () => {
   const path = "/" + pathname.split("/").slice(2).filter(Boolean).join("/")
   const tip = tipFor(path)
   const [open, setOpen] = useState(false)
+  const [chatting, setChatting] = useState(false)
+  const [aiOn, setAiOn] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const close = useCallback(() => {
     setOpen(false)
+    setChatting(false)
     if (timer.current) clearTimeout(timer.current)
+  }, [])
+
+  // El chat solo se ofrece si la tienda tiene la IA activada
+  useEffect(() => {
+    let alive = true
+    getFeatures().then((f) => alive && setAiOn(f.ai))
+    return () => {
+      alive = false
+    }
   }, [])
 
   // Se ofrece sola una única vez en cada pantalla, y nunca si ya dijo que no
@@ -107,7 +121,15 @@ const Guide = () => {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2" data-testid="guide">
-      {open && (
+      {chatting && (
+        <Chat
+          onClose={() => {
+            setChatting(false)
+            setOpen(false)
+          }}
+        />
+      )}
+      {open && !chatting && (
         <div
           role="dialog"
           aria-label={tip.title}
@@ -140,6 +162,18 @@ const Guide = () => {
               ))}
             </ul>
           )}
+          {aiOn && (
+            <button
+              type="button"
+              onClick={() => {
+                if (timer.current) clearTimeout(timer.current)
+                setChatting(true)
+              }}
+              className="mt-3 w-full rounded-full bg-[var(--brand-primary)] px-4 py-2 text-small-regular font-semibold text-white"
+            >
+              Preguntarle algo a Chispa
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -154,9 +188,15 @@ const Guide = () => {
       )}
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-label={open ? "Cerrar la ayuda de Chispa" : "Pedir ayuda a Chispa"}
+        onClick={() => {
+          if (chatting) {
+            close()
+          } else {
+            setOpen((value) => !value)
+          }
+        }}
+        aria-expanded={open || chatting}
+        aria-label={open || chatting ? "Cerrar la ayuda de Chispa" : "Pedir ayuda a Chispa"}
         className="rounded-full bg-white p-1.5 shadow-lg ring-1 ring-black/5 transition-transform hover:scale-105"
       >
         <Chispa size={48} />

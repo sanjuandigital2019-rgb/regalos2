@@ -120,16 +120,19 @@ Para que los clientes entren con su cuenta de Google (sin contraseña):
 
 Es gratis. Mientras la pantalla de consentimiento esté en modo "Prueba", solo pueden entrar los emails que agregues como usuarios de prueba; para abrirlo a todos hay que publicarla desde esa misma pantalla.
 
-## Opcional · Dedicatorias y consejos con IA
+## Opcional · Inteligencia artificial (DeepSeek)
 
-Con una clave de la IA, el armador de cajas ofrece escribir la dedicatoria y el asistente explica por qué recomienda cada regalo. Sin clave, esos botones no aparecen y todo lo demás funciona igual.
+Con una clave de IA, la tienda suma tres cosas: el chat de **Chispa** (responde dudas de la tienda y ayuda a elegir, con el catálogo y el stock de ese momento), la **dedicatoria** en el armador de cajas y el **consejo** del asistente de regalos. Sin clave, esos botones no aparecen y todo lo demás funciona igual.
 
-1. Creá una cuenta en https://platform.claude.com y generá una clave de API.
-2. Cargá crédito de a poco (por ejemplo 5 dólares), sin débito automático: es la forma de que el gasto tenga tope.
-3. En Render agregá `ANTHROPIC_API_KEY` con esa clave (la clave la cargás vos en Render, no se comparte por chat ni se sube a GitHub).
-4. Opcional: `DEDICATION_MODEL=claude-haiku-5-5` para gastar unas 40 veces menos, y `DEDICATION_MAX_PER_HOUR` para cambiar el tope de usos por hora (300 por defecto).
+1. Entrá a https://platform.deepseek.com → **API keys** → creá una clave **nueva para este proyecto**. Aunque ya uses otra clave para otro sistema, conviene una aparte: así ves cuánto gasta cada uno y, si alguna se filtra, la revocás sin romper el otro.
+2. En Render agregá `DEEPSEEK_API_KEY` con esa clave. La cargás vos en Render: no se comparte por chat ni se sube a GitHub.
+3. Render redespliega solo. Probá abrir a Chispa en la tienda y tocar «Preguntarle algo a Chispa».
 
-Cada uso cuesta del orden de un centavo de dólar con el modelo por defecto (estimación sin medir). Hay límites por visitante y un tope total por hora.
+Opcionales: `DEEPSEEK_MODEL` (por defecto `deepseek-flash`, el más barato; `deepseek-v4-pro` es más capaz) y `AI_MAX_PER_HOUR` (tope de usos por hora entre todos los visitantes, 1000 por defecto). También se puede usar Claude cargando `ANTHROPIC_API_KEY` en lugar de la de DeepSeek.
+
+Costo: según la lista de precios de DeepSeek, `deepseek-flash` cuesta unos 0,15 a 0,30 dólares por millón de tokens (fragmentos de texto) de entrada y 0,60 a 1,20 de salida. Una respuesta del chat o una dedicatoria queda muy por debajo de un centavo. Hay límites por visitante y un tope total por hora.
+
+Privacidad: lo que el cliente escribe en el chat o cuenta para la dedicatoria se envía al servicio de IA para generar la respuesta. Conviene decirlo en la política de privacidad de la tienda.
 
 ## Límites gratuitos que tenés que conocer
 

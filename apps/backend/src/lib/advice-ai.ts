@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk"
-import { MedusaError } from "@medusajs/framework/utils"
 import {
   ADVICE_SCHEMA,
   ADVICE_SYSTEM,
@@ -9,59 +7,39 @@ import {
   buildAdvicePrompt,
   sanitizePicks,
 } from "../modules/gifting/advice"
+import { llmComplete } from "./llm"
 
-/** Mismo modelo que las dedicatorias (DEDICATION_MODEL). */
-const model = () => process.env.DEDICATION_MODEL || "claude-opus-5-5"
-const supportsServerFallback = (name: string) => /^(claude-opus-5|claude-fable|claude-sonnet-5-5)/.test(name)
-
-let client: Anthropic | null = null
-const getClient = () => (client ??= new Anthropic({ timeout: 30_000, maxRetries: 1 }))
-
-// Si alguien actualiza la pagina, no se vuelve a pagar por la misma consulta
+// Si alguien actualiza la página, no se vuelve a pagar por la misma consulta
 const memo = new Map<string, { at: number; picks: AdvicePick[] }>()
 const MEMO_MS = 10 * 60_000
 
+/** De los regalos que ya cumplen, la IA elige los mejores y explica por qué. */
 export async function adviseGifts(answers: AdviceAnswers, candidates: AdviceCandidate[]): Promise<AdvicePick[]> {
   const prompt = buildAdvicePrompt(answers, candidates)
-  const name = model()
-  const key = `${name}:${prompt}`
-  const hit = memo.get(key)
+  const hit = memo.get(prompt)
   if (hit && Date.now() - hit.at < MEMO_MS) {
     return hit.picks
   }
 
-  let response
-  try {
-    response = await getClient().beta.messages.create({
-      model: name,
-      max_tokens: 2000,
-      system: ADVICE_SYSTEM,
-      output_config: { effort: "low", format: { type: "json_schema", schema: ADVICE_SCHEMA as unknown as Record<string, unknown> } },
-      messages: [{ role: "user", content: prompt }],
-      ...(supportsServerFallback(name)
-        ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
-        : {}),
-    })
-  } catch {
-    throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "No pudimos armar el consejo ahora.")
-  }
-
-  if (response.stop_reason === "refusal") {
+  const result = await llmComplete({
+    system: ADVICE_SYSTEM,
+    messages: [{ role: "user", content: prompt }],
+    maxTokens: 1200,
+    json: { schema: ADVICE_SCHEMA as unknown as Record<string, unknown> },
+  })
+  if (result.refused) {
     return []
   }
-  const text = response.content
-    .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === "text")
-    .map((block) => block.text)
-    .join("")
   let parsed: unknown = null
   try {
-    parsed = JSON.parse(text)
+    parsed = JSON.parse(result.text)
   } catch {
+    // DeepSeek devuelve el texto en blanco si el JSON salió mal: se muestra sin consejo
     return []
   }
   const picks = sanitizePicks(parsed, candidates)
 
   if (memo.size > 200) memo.clear()
-  memo.set(key, { at: Date.now(), picks })
+  memo.set(prompt, { at: Date.now(), picks })
   return picks
 }

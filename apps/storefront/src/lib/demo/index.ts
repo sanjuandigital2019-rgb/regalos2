@@ -489,6 +489,21 @@ export async function demoFetch<T>(
   if (method === "POST" && path === "/store/search") {
     return respond(searchResults(init?.body))
   }
+  if (method === "POST" && path === "/store/gifting/chat") {
+    // En la demo no se llama a ninguna IA: se responde con un texto de ejemplo
+    const turns = ((init?.body ?? {}) as { messages?: { role: string; content: string }[] }).messages ?? []
+    const last = (turns[turns.length - 1]?.content ?? "").toLowerCase()
+    const pick = (handle: string) => PRODUCTS.find((p) => p.handle === handle)
+    const cards = ["vela-aromatica-vainilla", "chocolate-premium"].flatMap((h) => {
+      const p = pick(h)
+      return p ? [{ handle: p.handle, title: p.title, price: p.variants[0].calculated_price.calculated_amount }] : []
+    })
+    return respond(
+      /mam|madre|cumple|regalo/.test(last)
+        ? { reply: "Esto es una demostración, pero en la tienda real te sugeriría algo según lo que me cuentes. Por ejemplo, estos dos suelen gustar.", products: cards }
+        : { reply: "Esto es una demostración: con la IA conectada te respondo cualquier duda de la tienda. Probá contándome para quién es el regalo.", products: [] }
+    )
+  }
   if (method === "POST" && path === "/store/gifting/advice") {
     // En la demo no se llama a ninguna IA: se recomiendan los primeros con una razón de ejemplo
     const { candidates } = (init?.body ?? {}) as { candidates?: { handle: string }[] }

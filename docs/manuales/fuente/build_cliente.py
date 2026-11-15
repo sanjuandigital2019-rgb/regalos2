@@ -71,6 +71,7 @@ section("cliente", "Lo que ve y hace el cliente",
             ("Los tres caminos de entrada", "<b>Necesito un regalo ya:</b> muestra solo lo que tiene stock ahora, del más barato al más caro, con tope de presupuesto. <b>Soy nuevo y quiero ayuda:</b> el asistente pregunta para quién es, la ocasión, los gustos y el presupuesto, y sugiere regalos con stock. <b>Quiero explorar:</b> el catálogo completo."),
             ("Catálogo con filtros", "Búsqueda y filtros por intención (sorprender, conmover, alegrar, acompañar, agradecer, celebrar, consentir), ocasión, destinatario, edad, género, intereses, tipo de regalo y precio. Un producto puede tener varias etiquetas. Los filtros salen de las etiquetas que la administración le carga a cada producto. Para ver solo lo que hay con stock ahora está el camino «Necesito un regalo ya»."),
             ("Chispa, la guía", "Una mascota en la esquina que acompaña sin insistir: se presenta sola una vez en la portada y en el armador de cajas, se va sola a los segundos, y si el cliente dice «no, gracias» no vuelve a aparecer sola. Queda quieta por si la quiere llamar."),
+            ("Chat con Chispa", "El cliente puede conversar con Chispa: le pregunta cómo funciona la tienda o para quién es el regalo, y Chispa responde con lo que sabe de RegalarIA y con el catálogo y el stock de ese momento, mostrando tarjetas de los regalos que recomienda. Si le preguntan algo que no sabe (devoluciones, facturación, cobertura), lo dice en vez de inventarlo. Nunca nombra un producto que no exista."),
             ("Cajas personalizadas", "El cliente elige el tamaño (chica, mediana o grande), los productos, los extras (por ejemplo un globo) y escribe el mensaje de la tarjeta, o pide ayuda a la IA (ver abajo). Cada tamaño tiene su máximo de productos, extras y largo del mensaje. El precio se calcula solo y el sistema no deja agregar algo sin stock ni pasarse del límite."),
             ("Carrito y compra", "Las cajas se ven agrupadas con su contenido y el mensaje. Se puede comprar como invitado o con cuenta. Se elige el día, la franja e instrucciones como «Timbre 4B»; todo eso viaja al Guardián."),
             ("Pago", "Mercado Pago: el cliente paga allá y vuelve a la tienda; el pedido solo se confirma con un pago aprobado por el monto exacto. Llega un email de confirmación con el mensaje de la tarjeta."),
@@ -149,7 +150,7 @@ section("estado", "Qué está listo y qué falta",
             ["Aviso de «llegó tu regalo», agradecimiento a las 24 h y bienvenida", PILL["conectar"], "Están hechos; salen al conectar Resend."],
             ["Personas, fechas y recordatorios", PILL["ok"], "Los emails salen al conectar Resend."],
             ["Asistente de regalos y «Necesito un regalo ya»", PILL["ok"], "Ordena por coincidencia de etiquetas."],
-            ["La IA ayuda a elegir y a escribir la dedicatoria", PILL["conectar"], "Está hecho; falta cargar la clave de la IA. Cada uso cuesta del orden de un centavo de dólar, y hay límites de uso."],
+            ["La IA ayuda a elegir, a escribir la dedicatoria y conversa (Chispa)", PILL["conectar"], "Está hecho con DeepSeek; falta cargar la clave. Cada uso cuesta mucho menos de un centavo de dólar, y hay límites de uso."],
             ["Mascota guía que acompaña sin insistir", PILL["ok"], "Se llama Chispa."],
             ["QR físico con la dedicatoria y página del destinatario sin precios", PILL["ok"], "Falta probarlo con un pedido real."],
             ["Filtros de intención y género", PILL["ok"], ""],
@@ -170,7 +171,7 @@ section("estado", "Qué está listo y qué falta",
 section("pedimos", "Lo que necesitamos de tu parte",
         "Para dejar la plataforma lista para vender, hace falta cargar los datos reales del negocio.",
         '<ul class="list">'
-        "<li><b>Cuentas de servicios:</b> Google (ingreso con Google), la IA (dedicatorias y asistente), Resend (emails) y Mercado Pago.</li>"
+        "<li><b>Cuentas de servicios:</b> Google (ingreso con Google), DeepSeek (la IA: chat, dedicatorias y asistente), Resend (emails) y Mercado Pago.</li>"
         "<li><b>Marca y productos:</b> logo, colores, fotos y textos de cada producto, con su precio y las etiquetas (ocasión, para quién, gustos).</li>"
         "<li><b>Puntos aliados:</b> dirección, horarios, cuántos pedidos puede preparar cada uno y su stock inicial.</li>"
         "<li><b>Tarifas de envío:</b> costo base, costo por kilómetro y recargos por domingo, noche y feriados.</li>"

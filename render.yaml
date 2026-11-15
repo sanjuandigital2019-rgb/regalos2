@@ -47,8 +47,9 @@ services:
         value: https://regalos2-x3y6.vercel.app
       - key: STORE_CORS
         value: https://regalos2-x3y6.vercel.app
-      # Dedicatorias con IA (opcional). Sin clave, la tienda no muestra el boton.
-      - key: ANTHROPIC_API_KEY
+      # Inteligencia artificial (opcional): dedicatorias, consejos y el chat de Chispa.
+      # Sin clave, la tienda no muestra esos botones. DeepSeek es la opcion recomendada.
+      - key: DEEPSEEK_API_KEY
         sync: false
       # Ingreso con Google (opcional). Sin estas dos, la tienda no muestra el boton.
       - key: GOOGLE_CLIENT_ID

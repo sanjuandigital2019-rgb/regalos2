@@ -40,3 +40,16 @@ export const StoreAdvice = z.object({
     .max(12),
 })
 export type StoreAdviceType = z.infer<typeof StoreAdvice>
+
+export const StoreChat = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().max(1500),
+      })
+    )
+    .min(1)
+    .max(30),
+})
+export type StoreChatType = z.infer<typeof StoreChat>
