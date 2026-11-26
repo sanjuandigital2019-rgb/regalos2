@@ -15,12 +15,12 @@
   <ellipse cx="400" cy="640" rx="230" ry="26" fill="#000" opacity="0.08"/>
   <rect x="250.0" y="380" width="300" height="240" rx="10" fill="#d8b98f"/>
   <rect x="250.0" y="380" width="300" height="28.799999999999997" fill="#c4a174" opacity="0.6"/>
-  <rect x="382" y="380" width="36" height="240" fill="#1e6b45"/>
+  <rect x="382" y="380" width="36" height="240" fill="#4e023f"/>
   <rect x="238.0" y="326" width="324" height="60" rx="10" fill="#c4a174"/>
-  <rect x="382" y="326" width="36" height="60" fill="#154f33"/>
-  <path d="M400 330 C 330 256, 270 316, 400 330 Z" fill="#1e6b45"/>
-  <path d="M400 330 C 470 256, 530 316, 400 330 Z" fill="#1e6b45"/>
-  <path d="M400 332 l -40 70 l 18 -4 l 10 16 Z" fill="#154f33"/>
-  <path d="M400 332 l 40 70 l -18 -4 l -10 16 Z" fill="#154f33"/>
-  <circle cx="400" cy="330" r="16" fill="#ef7b5a"/>
+  <rect x="382" y="326" width="36" height="60" fill="#36012b"/>
+  <path d="M400 330 C 330 256, 270 316, 400 330 Z" fill="#4e023f"/>
+  <path d="M400 330 C 470 256, 530 316, 400 330 Z" fill="#4e023f"/>
+  <path d="M400 332 l -40 70 l 18 -4 l 10 16 Z" fill="#36012b"/>
+  <path d="M400 332 l 40 70 l -18 -4 l -10 16 Z" fill="#36012b"/>
+  <circle cx="400" cy="330" r="16" fill="#fec203"/>
 </svg>

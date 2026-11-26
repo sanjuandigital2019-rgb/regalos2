@@ -19,8 +19,8 @@
   </g>
   <g transform="rotate(5 400 360)">
   <rect x="260" y="200" width="290" height="360" rx="12" fill="#fbf7f1" stroke="#e2d8c8" stroke-width="4"/>
-  <path d="M405 330 C 380 290, 330 300, 340 345 C 350 385, 405 410, 405 410 C 405 410, 460 385, 470 345 C 480 300, 430 290, 405 330 Z" fill="#1e6b45"/>
-  <text x="405" y="470" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-style="italic" fill="#1e6b45">Para vos</text>
-  <rect x="320" y="495" width="170" height="4" rx="2" fill="#ef7b5a"/>
+  <path d="M405 330 C 380 290, 330 300, 340 345 C 350 385, 405 410, 405 410 C 405 410, 460 385, 470 345 C 480 300, 430 290, 405 330 Z" fill="#4e023f"/>
+  <text x="405" y="470" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-style="italic" fill="#4e023f">Para vos</text>
+  <rect x="320" y="495" width="170" height="4" rx="2" fill="#fec203"/>
   </g>
 </svg>
