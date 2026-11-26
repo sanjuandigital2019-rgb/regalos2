@@ -3,12 +3,16 @@ const path = require("path")
 module.exports = {
   darkMode: "class",
   presets: [require("@medusajs/ui-preset")],
-  content: [
-    "./src/app/**/*.{js,ts,jsx,tsx}",
-    "./src/pages/**/*.{js,ts,jsx,tsx}",
-    "./src/components/**/*.{js,ts,jsx,tsx}",
-    "./src/modules/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: {
+    // Rutas desde esta carpeta, para que funcione aunque el servidor arranque desde otra
+    relative: true,
+    files: [
+      "./src/app/**/*.{js,ts,jsx,tsx}",
+      "./src/pages/**/*.{js,ts,jsx,tsx}",
+      "./src/components/**/*.{js,ts,jsx,tsx}",
+      "./src/modules/**/*.{js,ts,jsx,tsx}",
+    ],
+  },
   theme: {
     extend: {
       transitionProperty: {

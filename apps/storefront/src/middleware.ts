@@ -148,6 +148,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
+    // La imagen al compartir, los iconos y los logos se sirven sin el pais en la ruta
+    "/((?!api|_next/static|_next/image|favicon.ico|opengraph-image|twitter-image|icon.svg|apple-icon.png|brand/|productos/|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
   ],
 }

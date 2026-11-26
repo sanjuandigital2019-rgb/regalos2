@@ -3,7 +3,7 @@ import { listCollections } from "@lib/data/collections";
 import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
-import Logo, { Wordmark } from "@modules/common/components/logo";
+import { BrandLogo } from "@modules/common/components/logo";
 
 export default async function Footer() {
   const { collections } = await listCollections({
@@ -12,22 +12,21 @@ export default async function Footer() {
   const productCategories = await listCategories();
 
   return (
-    <footer className="border-t border-ui-border-base w-full">
+    <footer className="brand-plum brand-footer w-full">
       <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              className="flex items-center gap-3 text-ui-fg-base brand-wordmark"
-            >
-              <Logo size={40} />
-              <Wordmark />
+        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-20 small:py-28">
+          <div className="flex flex-col gap-4 max-w-xs">
+            <LocalizedClientLink href="/" className="hover:opacity-90 transition-opacity">
+              <BrandLogo height={48} tone="marfil" />
             </LocalizedClientLink>
+            <p className="text-sm leading-relaxed text-[rgba(245,230,210,0.7)]">
+              Regalar bien, sin complicaciones. Elegimos, armamos y llevamos tu regalo a la puerta.
+            </p>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
             {productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
+                <span className="brand-footer-title">
                   Categorías
                 </span>
                 <ul
@@ -85,7 +84,7 @@ export default async function Footer() {
             )}
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
+                <span className="brand-footer-title">
                   Colecciones
                 </span>
                 <ul
@@ -111,7 +110,7 @@ export default async function Footer() {
             )}
           </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
+        <div className="flex w-full py-8 mb-4 justify-between border-t border-[rgba(245,230,210,0.15)] text-[rgba(245,230,210,0.6)]">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} RegalarIA. Todos los derechos reservados.
           </Text>

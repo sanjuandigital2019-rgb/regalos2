@@ -112,49 +112,50 @@
   }
 }
 
-/* Identidad RegalarIA: verde profundo, coral calido y papel claro. Se pisan los colores de Medusa UI. */
+/* Identidad RegalarIA: ciruela #4E023F, marfil #F5E6D2 y amarillo #FEC203. Se pisan los colores de Medusa UI. */
 :root,
 html[data-mode="light"] {
-  --brand-paper: #f5f7f2;
-  --brand-stone: #e9eee6;
-  --brand-ink: #13201a;
-  --brand-muted: #56635c;
-  --brand-line: #d5ddd3;
-  --brand-primary: #1e6b45;
-  --brand-primary-deep: #154f33;
-  --brand-primary-soft: #e3efe5;
-  --brand-accent: #ef7b5a;
-  --brand-accent-deep: #c95a3b;
+  --brand-paper: #fbf6ee;
+  --brand-stone: #f5e6d2;
+  --brand-ink: #2b0a24;
+  --brand-muted: #6d5466;
+  --brand-line: #eadbc8;
+  --brand-primary: #4e023f;
+  --brand-primary-deep: #36012b;
+  --brand-primary-soft: #f3e4ec;
+  --brand-accent: #fec203;
+  --brand-accent-deep: #e0a800;
+  --brand-ivory: #f5e6d2;
 
-  --bg-base: #f5f7f2;
-  --bg-base-hover: #e9eee6;
-  --bg-base-pressed: #dfe6dc;
-  --bg-subtle: #edf1ea;
-  --bg-subtle-hover: #e4eae1;
-  --bg-subtle-pressed: #dae2d7;
-  --bg-component: #e9eee6;
-  --bg-component-hover: #dfe6dc;
-  --bg-field: #fbfcf9;
-  --bg-field-hover: #f2f5ef;
-  --bg-disabled: #e4e9e1;
-  --bg-highlight: #e3efe5;
-  --bg-interactive: #1e6b45;
-  --fg-base: #13201a;
-  --fg-subtle: #56635c;
-  --fg-muted: #78857e;
-  --fg-disabled: #a5b0aa;
-  --fg-on-color: #fbfcf9;
-  --fg-interactive: #1e6b45;
-  --fg-interactive-hover: #154f33;
-  --border-base: #d5ddd3;
-  --border-strong: #b8c4b8;
-  --border-interactive: #1e6b45;
-  --button-neutral: #f5f7f2;
-  --button-neutral-hover: #e9eee6;
-  --button-neutral-pressed: #dfe6dc;
-  --button-inverted: #13201a;
-  --button-inverted-hover: #24342b;
-  --button-inverted-pressed: #33463b;
+  --bg-base: #fbf6ee;
+  --bg-base-hover: #f5ecdf;
+  --bg-base-pressed: #efe2d1;
+  --bg-subtle: #f7efe3;
+  --bg-subtle-hover: #f1e6d7;
+  --bg-subtle-pressed: #eadcc9;
+  --bg-component: #f5ecdf;
+  --bg-component-hover: #efe2d1;
+  --bg-field: #fffcf7;
+  --bg-field-hover: #faf3e9;
+  --bg-disabled: #efe6da;
+  --bg-highlight: #f3e4ec;
+  --bg-interactive: #4e023f;
+  --fg-base: #2b0a24;
+  --fg-subtle: #6d5466;
+  --fg-muted: #8f7a88;
+  --fg-disabled: #bcaeb6;
+  --fg-on-color: #fbf6ee;
+  --fg-interactive: #4e023f;
+  --fg-interactive-hover: #36012b;
+  --border-base: #eadbc8;
+  --border-strong: #d7c3ad;
+  --border-interactive: #4e023f;
+  --button-neutral: #fbf6ee;
+  --button-neutral-hover: #f5ecdf;
+  --button-neutral-pressed: #efe2d1;
+  --button-inverted: #4e023f;
+  --button-inverted-hover: #36012b;
+  --button-inverted-pressed: #2b0122;
 }
 
 html,
@@ -197,11 +198,22 @@ h3,
 }
 
 .brand-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--brand-accent-deep);
+  color: var(--brand-primary);
+}
+.brand-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--brand-accent);
+  flex: none;
 }
 
 .brand-btn,
@@ -228,6 +240,60 @@ h3,
 .brand-btn-ghost:hover {
   background: var(--brand-primary-soft);
 }
+/* Botón amarillo: el llamado principal sobre fondo ciruela */
+.brand-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--brand-accent);
+  color: var(--brand-primary);
+  box-shadow: 0 10px 30px -12px rgba(254, 194, 3, 0.7);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.brand-btn-accent:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px -12px rgba(254, 194, 3, 0.85);
+}
+/* Botón con borde marfil, sobre fondo ciruela */
+.brand-btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1.5px solid rgba(245, 230, 210, 0.5);
+  color: var(--brand-ivory);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.brand-btn-ivory:hover {
+  background: rgba(245, 230, 210, 0.1);
+  border-color: var(--brand-ivory);
+}
+
+/* Fondo ciruela con un brillo suave y una trama de puntos, para la portada y el pie */
+.brand-plum {
+  background-color: var(--brand-primary);
+  background-image: radial-gradient(circle at 85% 20%, rgba(254, 194, 3, 0.16), transparent 42%),
+    radial-gradient(circle at 10% 110%, rgba(245, 230, 210, 0.1), transparent 45%),
+    radial-gradient(rgba(245, 230, 210, 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+  color: var(--brand-ivory);
+}
+@keyframes brand-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.brand-float {
+  animation: brand-float 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-float { animation: none; }
+}
 
 /* Formas suaves: tarjetas y campos redondeados, calidos y simples */
 *,
@@ -245,7 +311,7 @@ textarea,
   border-radius: 10px;
 }
 :focus-visible {
-  outline: 2px solid var(--brand-accent);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 
@@ -255,5 +321,29 @@ textarea,
   border-radius: 16px;
 }
 .bg-white {
-  background-color: #fbfcf9;
+  background-color: #fffcf7;
+}
+
+/* Barra de arriba y pie en ciruela: textos y enlaces en marfil */
+.brand-nav a:hover,
+.brand-nav button:hover {
+  color: var(--brand-ivory);
+}
+.brand-nav > div > div > button,
+.brand-nav > div > button {
+  color: inherit;
+}
+.brand-footer .text-ui-fg-subtle,
+.brand-footer .txt-ui-fg-base {
+  color: rgba(245, 230, 210, 0.75);
+}
+.brand-footer-title {
+  font-weight: 700;
+  color: var(--brand-accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.brand-footer a:hover {
+  color: var(--brand-ivory);
 }

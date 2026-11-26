@@ -1,13 +1,12 @@
 import { ImageResponse } from "next/og"
 
+import { LOGO_HORIZONTAL_MARFIL, svgDataUri } from "./brand-svg"
+
 export const OG_SIZE = { width: 1200, height: 630 }
 
-const GREEN = "#1e6b45"
-const GREEN_SOFT = "#e3efe5"
-const CORAL = "#ef7b5a"
-const PAPER = "#f5f7f2"
-const INK = "#13201a"
-const MUTED = "#56635c"
+const PLUM = "#4E023F"
+const IVORY = "#F5E6D2"
+const YELLOW = "#FEC203"
 
 /** Trae Outfit de Google Fonts; si no se puede, la imagen usa la letra por defecto. */
 async function loadOutfit(weight: number): Promise<ArrayBuffer | null> {
@@ -22,7 +21,7 @@ async function loadOutfit(weight: number): Promise<ArrayBuffer | null> {
   }
 }
 
-/** Imagen que se ve al compartir el link: el moño con la chispa, el nombre y el eslogan. */
+/** Imagen que se ve al compartir el link: el logo sobre ciruela y el eslogan. */
 export async function renderShareImage() {
   const [regular, bold] = await Promise.all([loadOutfit(500), loadOutfit(700)])
   const fonts = [
@@ -37,78 +36,31 @@ export async function renderShareImage() {
           width: "100%",
           height: "100%",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: PAPER,
-          padding: 64,
+          background: PLUM,
+          backgroundImage: `radial-gradient(circle at 85% 15%, rgba(254,194,3,0.22), transparent 45%)`,
           fontFamily: "Outfit",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 64 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 360,
-              height: 360,
-              borderRadius: 64,
-              background: GREEN_SOFT,
-            }}
-          >
-            <svg width="290" height="290" viewBox="0 0 64 64">
-              <g
-                fill="none"
-                stroke={GREEN}
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M32 33 C 23 13, 7 14, 8 27 C 9 39, 23 40, 32 33 Z" />
-                <path d="M32 33 C 41 13, 57 14, 56 27 C 55 39, 41 40, 32 33 Z" />
-                <path d="M29 38 L 23 56" />
-                <path d="M35 38 L 41 56" />
-              </g>
-              <path
-                d="M32 21 C 33.2 28.5, 35 30.5, 42.5 32 C 35 33.5, 33.2 35.5, 32 43 C 30.8 35.5, 29 33.5, 21.5 32 C 29 30.5, 30.8 28.5, 32 21 Z"
-                fill={CORAL}
-                stroke={GREEN_SOFT}
-                strokeWidth="3"
-              />
-            </svg>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 600 }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 104,
-                fontWeight: 700,
-                letterSpacing: -3,
-                lineHeight: 1,
-                color: INK,
-              }}
-            >
-              <span>Regalar</span>
-              <span style={{ color: GREEN }}>IA</span>
-            </div>
-            <div
-              style={{
-                fontSize: 50,
-                fontWeight: 500,
-                lineHeight: 1.15,
-                color: INK,
-                marginTop: 30,
-                display: "flex",
-                flexWrap: "wrap",
-              }}
-            >
-              <span>Regalar bien,&nbsp;</span>
-              <span style={{ color: GREEN }}>sin complicaciones.</span>
-            </div>
-            <div style={{ fontSize: 30, fontWeight: 500, color: MUTED, marginTop: 26 }}>
-              Regalos con inteligencia.
-            </div>
-          </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={svgDataUri(LOGO_HORIZONTAL_MARFIL)} width={760} height={240} alt="" />
+        <div
+          style={{
+            display: "flex",
+            fontSize: 54,
+            fontWeight: 700,
+            letterSpacing: -1,
+            color: IVORY,
+            marginTop: 44,
+          }}
+        >
+          <span>Regalar bien,&nbsp;</span>
+          <span style={{ color: YELLOW }}>sin complicaciones.</span>
+        </div>
+        <div style={{ fontSize: 28, fontWeight: 500, color: IVORY, opacity: 0.7, marginTop: 18 }}>
+          Regalos con inteligencia.
         </div>
       </div>
     ),

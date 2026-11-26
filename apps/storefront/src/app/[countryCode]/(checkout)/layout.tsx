@@ -1,6 +1,6 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
-import { Wordmark } from "@modules/common/components/logo"
+import { BrandLogo } from "@modules/common/components/logo"
 
 export default function CheckoutLayout({
   children,
@@ -26,10 +26,10 @@ export default function CheckoutLayout({
           </LocalizedClientLink>
           <LocalizedClientLink
             href="/"
-            className="brand-wordmark hover:opacity-80"
+            className="hover:opacity-80"
             data-testid="store-link"
           >
-            <Wordmark />
+            <BrandLogo height={32} className="h-7 w-auto small:h-8" />
           </LocalizedClientLink>
           <div className="flex-1 basis-0" />
         </nav>
