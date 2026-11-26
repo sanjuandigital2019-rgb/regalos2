@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "storefront-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "-p", "8000"],
+      "cwd": "apps/storefront",
+      "port": 8000
+    }
+  ]
+}
