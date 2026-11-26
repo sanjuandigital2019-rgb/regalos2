@@ -240,11 +240,14 @@ const VOCABULARY = {
       key: "edad",
       label: "Edad",
       options: [
-        { value: "0-12", label: "Hasta 12 años" },
+        { value: "0-2", label: "0 a 2 años" },
+        { value: "3-5", label: "3 a 5 años" },
+        { value: "6-12", label: "6 a 12 años" },
         { value: "13-17", label: "13 a 17 años" },
-        { value: "18-29", label: "18 a 29 años" },
-        { value: "30-49", label: "30 a 49 años" },
-        { value: "50+", label: "50 años o más" },
+        { value: "18-25", label: "18 a 25 años" },
+        { value: "26-40", label: "26 a 40 años" },
+        { value: "41-59", label: "41 a 59 años" },
+        { value: "60+", label: "60 años o más" },
       ],
     },
   ],
@@ -304,6 +307,7 @@ const SEARCH_DOCUMENTS = PRODUCTS.filter((p) => p.metadata.gift_kind === "produc
       category: p.categories.map((c) => c.name),
       labels: p.tags.map((t) => t.value),
       option_values: [] as string[],
+      in_stock: p.variants.some((v) => (v.inventory_quantity ?? 0) > 0),
       [`min_price_${CURRENCY}`]: amount,
       [`max_price_${CURRENCY}`]: amount,
       [`original_price_${CURRENCY}`]: amount,
@@ -518,7 +522,12 @@ export async function demoFetch<T>(
   }
   if (method === "POST" && path === "/store/gifting/dedication") {
     // En la demo no se llama a ninguna IA: se devuelve un mensaje de ejemplo según el tono
-    const { tone, max_length } = (init?.body ?? {}) as { tone?: string; max_length?: number }
+    const { tone, max_length, draft } = (init?.body ?? {}) as { tone?: string; max_length?: number; draft?: string | null }
+    if (draft) {
+      // Mejora de ejemplo: mayúscula inicial y punto final
+      const fixed = draft.trim().replace(/^./, (c) => c.toUpperCase()).replace(/([^.!?])$/, "$1.")
+      return respond({ message: `${fixed} Con todo mi cariño.`.slice(0, max_length ?? 300) })
+    }
     const samples: Record<string, string> = {
       carinoso: "Gracias por estar siempre. Este regalo es chiquito comparado con todo lo que significás para mí. Te quiero mucho.",
       divertido: "Otro año más y seguís igual de genial. Dicen que la edad es solo un número; acá va el regalo para festejar el tuyo.",
@@ -599,7 +608,7 @@ export async function demoFetch<T>(
     })
   }
   if (path === "/store/features") {
-    return respond({ google_login: false, ai: true })
+    return respond({ google_login: false, ai: true, min_single_price: 10000, account_required: true })
   }
   if (path === "/store/gifting/dedication") {
     return respond({ enabled: true })

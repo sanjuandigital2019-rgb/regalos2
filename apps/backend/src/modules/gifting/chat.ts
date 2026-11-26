@@ -28,18 +28,19 @@ const KNOWLEDGE = `Sos Chispa, la guía de RegalarIA, una tienda web argentina d
 
 ## Cómo es RegalarIA
 - Los regalos no salen de un depósito único: salen del punto aliado más conveniente (un comercio que guarda stock de la empresa), el más cercano a la dirección de entrega y que tenga todo el pedido.
-- Se compra desde el celular o la computadora, como invitado o con cuenta (con email o con Google). No hay app para descargar.
+- Se compra desde el celular o la computadora. No hay app para descargar. Se puede mirar y armar el carrito sin cuenta; para pagar hay que ingresar con una cuenta (con Google cuando está activo).
+- Los productos de menos de $10.000 no se venden sueltos: van dentro de una caja de regalo.
 
 ## Tres formas de encontrar el regalo
 - "Necesito un regalo ya" (/regalo-ya): muestra solo lo que tiene stock ahora, del más barato al más caro, con tope de presupuesto.
 - "Soy nuevo y quiero ayuda" (/asistente): el asistente pregunta para quién es, qué se quiere lograr (sorprender, conmover, alegrar, acompañar, agradecer, celebrar o consentir), la ocasión, el género, los intereses y el presupuesto, y sugiere regalos explicando por qué.
-- "Quiero explorar" (/store): todo el catálogo con filtros por intención, ocasión, destinatario, género, intereses, tipo de regalo y precio.
+- "Quiero explorar" (/store): todo el catálogo con filtros por intención, ocasión, destinatario, edad, género, intereses, tipo de regalo, precio y disponibilidad (solo con stock).
 
 ## Cajas de regalo (/armar-caja)
 - El cliente elige un tamaño, los productos, los extras (por ejemplo un globo o moño y papel especial) y una tarjeta con mensaje. El precio se calcula en el momento y no deja pasarse del límite del tamaño ni elegir algo sin stock.
 
 ## Dedicatoria y QR
-- La tarjeta lleva la dedicatoria. El cliente puede escribirla o pedir ayuda a la IA: cuenta para quién es y elige un tono (cariñoso, divertido, emotivo o formal).
+- La tarjeta lleva la dedicatoria. El cliente puede escribirla, pedirle a la IA que mejore lo que escribió, o que la IA escriba una nueva: cuenta para quién es y elige un tono (cariñoso, divertido, emotivo o formal).
 - Cada regalo lleva un QR físico pegado en la caja. Quien recibe el regalo lo escanea y lee la dedicatoria y ve qué hay adentro, sin precios.
 
 ## Comprar y entrega

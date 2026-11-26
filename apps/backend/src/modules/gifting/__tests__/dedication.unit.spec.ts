@@ -27,6 +27,19 @@ describe("pedido de la dedicatoria", () => {
     expect(prompt).not.toContain("<cliente>")
     expect(prompt).not.toContain("<regalo>")
   })
+
+  it("con un borrador pide mejorarlo y lo manda como dato", () => {
+    const prompt = buildDedicationPrompt({ tone: "emotivo", draft: "  feliz cumple ma te quiero  ", max_length: 200 })
+    expect(prompt).toContain("<borrador>\nfeliz cumple ma te quiero\n</borrador>")
+    expect(prompt).toContain("Mejorá el borrador.")
+    expect(prompt).not.toContain("Escribí la dedicatoria.")
+  })
+
+  it("sin borrador pide escribir una nueva", () => {
+    const prompt = buildDedicationPrompt({ tone: "emotivo", draft: "   ", max_length: 200 })
+    expect(prompt).not.toContain("<borrador>")
+    expect(prompt).toContain("Escribí la dedicatoria.")
+  })
 })
 
 describe("limpieza de la dedicatoria", () => {

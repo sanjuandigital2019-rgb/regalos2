@@ -9,6 +9,7 @@ import { convertToLocale } from "@lib/util/money"
 import { giftTagChipLabel } from "./gift-refinements"
 import {
   CATEGORY_ATTRIBUTE,
+  IN_STOCK_ATTRIBUTE,
   LABELS_ATTRIBUTE,
   OPTION_VALUES_ATTRIBUTE,
 } from "./attributes"
@@ -37,6 +38,10 @@ function refinementLabel(
       : `${String(value).slice(0, separator)}: ${String(value).slice(
           separator + 1
         )}`
+  }
+
+  if (attribute === IN_STOCK_ATTRIBUTE) {
+    return "Con stock ahora"
   }
 
   if (attribute === priceAttribute("on_sale", currencyCode)) {

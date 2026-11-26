@@ -17,6 +17,8 @@ type MobileActionsProps = {
   options: Record<string, string | undefined>
   updateOptions: (title: string, value: string) => void
   inStock?: boolean
+  /** El producto solo se vende dentro de una caja */
+  onlyInBox?: boolean
   handleAddToCart: () => void
   isAdding?: boolean
   show: boolean
@@ -29,6 +31,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   options,
   updateOptions,
   inStock,
+  onlyInBox,
   handleAddToCart,
   isAdding,
   show,
@@ -123,7 +126,9 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 isLoading={isAdding}
                 data-testid="mobile-cart-button"
               >
-                {!variant
+                {onlyInBox
+                  ? "Solo dentro de una caja"
+                  : !variant
                   ? "Elegí una opción"
                   : !inStock
                   ? "Sin stock"

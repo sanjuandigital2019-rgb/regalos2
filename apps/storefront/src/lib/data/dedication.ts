@@ -24,6 +24,8 @@ export async function suggestDedication(input: {
   tone: DedicationTone
   about: string
   items: string[]
+  /** Lo que ya escribio el cliente: si viene, la IA lo mejora */
+  draft?: string
   max_length: number
 }): Promise<DedicationResult> {
   try {
@@ -33,6 +35,7 @@ export async function suggestDedication(input: {
         tone: input.tone,
         about: input.about.trim() || null,
         items: input.items.slice(0, 12),
+        draft: input.draft?.trim().slice(0, 300) || null,
         max_length: Math.min(300, Math.max(60, input.max_length)),
       },
       headers: await clientIpHeaders(),

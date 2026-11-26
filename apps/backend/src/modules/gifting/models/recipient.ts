@@ -10,7 +10,7 @@ const Recipient = model.define("recipient", {
   name: model.text().searchable(),
   // Pareja, madre, amigo, companero de trabajo...
   relationship: model.text().nullable(),
-  // Rango de edad aproximado: "0-12", "13-17", "18-29", "30-49", "50+"
+  // Rango de edad aproximado, el mismo del filtro "edad" (vocabulary.ts): "0-2", "3-5", ..., "60+"
   age_range: model.text().nullable(),
   // Gustos como etiquetas: ["chocolate", "vinos", "plantas"]
   interests: model.array().default([]),

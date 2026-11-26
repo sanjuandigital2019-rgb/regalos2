@@ -13,11 +13,14 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
+  /** Debajo de este precio el producto solo se vende dentro de una caja (0 = sin mínimo) */
+  minSinglePrice?: number
 }
 
 const optionsAsKeymap = (
@@ -32,6 +35,7 @@ const optionsAsKeymap = (
 export default function ProductActions({
   product,
   disabled,
+  minSinglePrice = 0,
 }: ProductActionsProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -118,6 +122,13 @@ export default function ProductActions({
     return false
   }, [selectedVariant])
 
+  // Lo que cuesta menos que el mínimo solo se compra dentro de una caja de regalo
+  const onlyInBox = useMemo(() => {
+    if (!minSinglePrice || product.metadata?.gift_kind === "box") return false
+    const price = (selectedVariant ?? product.variants?.[0])?.calculated_price?.calculated_amount
+    return typeof price === "number" && price < minSinglePrice
+  }, [minSinglePrice, product, selectedVariant])
+
   const actionsRef = useRef<HTMLDivElement>(null)
 
   const inView = useIntersection(actionsRef, "0px")
@@ -177,6 +188,7 @@ export default function ProductActions({
         <Button
           onClick={handleAddToCart}
           disabled={
+            onlyInBox ||
             !inStock ||
             !selectedVariant ||
             !!disabled ||
@@ -188,12 +200,22 @@ export default function ProductActions({
           isLoading={isAdding}
           data-testid="add-product-button"
         >
-          {!selectedVariant
+          {onlyInBox
+            ? "Solo dentro de una caja"
+            : !selectedVariant
             ? "Elegí una opción"
             : !inStock || !isValidVariant
             ? "Sin stock"
             : "Agregar al carrito"}
         </Button>
+        {onlyInBox && (
+          <p className="text-small-regular text-ui-fg-subtle" data-testid="only-in-box">
+            Los productos de menos de ${minSinglePrice.toLocaleString("es-AR")} van dentro de una caja de regalo.{" "}
+            <LocalizedClientLink href="/armar-caja" className="text-ui-fg-interactive underline">
+              Armá una caja
+            </LocalizedClientLink>
+          </p>
+        )}
         {error && (
           <p
             className="text-small-regular text-ui-fg-error"
@@ -208,7 +230,8 @@ export default function ProductActions({
           variant={selectedVariant}
           options={options}
           updateOptions={setOptionValue}
-          inStock={inStock}
+          inStock={inStock && !onlyInBox}
+          onlyInBox={onlyInBox}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           show={!inView}

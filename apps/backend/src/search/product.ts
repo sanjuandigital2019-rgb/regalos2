@@ -9,6 +9,7 @@ import {
 import { ProductOptionRow, toOptionValues } from "./helpers/option-values";
 import { loadPricing, priceFields, toProductPricing } from "./helpers/pricing";
 import { resolveProductIds } from "./helpers/resolve-product-ids";
+import { productInStock, STOCK_GRAPH_FIELDS, StockVariant } from "./helpers/stock";
 
 const PRODUCT_GRAPH_FIELDS = [
   "id",
@@ -23,6 +24,7 @@ const PRODUCT_GRAPH_FIELDS = [
   "tags.value",
   "options.title",
   "options.values.value",
+  ...STOCK_GRAPH_FIELDS,
 ];
 
 type ProductRow = {
@@ -38,6 +40,7 @@ type ProductRow = {
   categories?: ({ name?: string | null } | null)[] | null;
   tags?: ({ value?: string | null } | null)[] | null;
   options?: ProductOptionRow[] | null;
+  variants?: StockVariant[] | null;
 };
 
 const productFields = search.define({
@@ -60,6 +63,8 @@ const productFields = search.define({
     .filterable()
     .facetable()
     .retrievable(),
+  // "Solo con stock" en el catalogo
+  in_stock: search.boolean().filterable().facetable().retrievable(),
   ...priceFields,
 });
 
@@ -93,6 +98,7 @@ function toDocument(
     category,
     labels,
     option_values: toOptionValues(product.options),
+    in_stock: productInStock(product.variants),
     ...toProductPricing(pricing),
   };
 }
@@ -145,6 +151,13 @@ const PRODUCT_EVENTS = [
   "product-category.updated",
   "product-category.deleted",
   "sales-channel.deleted",
+  // Stock: cambia si hay unidades libres para "Solo con stock"
+  "inventory.inventory-level.created",
+  "inventory.inventory-level.updated",
+  "inventory.inventory-level.deleted",
+  "inventory.reservation-item.created",
+  "inventory.reservation-item.updated",
+  "inventory.reservation-item.deleted",
 ];
 
 export default defineSearchIndex({

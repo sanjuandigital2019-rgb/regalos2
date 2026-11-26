@@ -19,6 +19,7 @@ export default async function PersonasPage() {
   if (!customer) notFound()
   const [recipients, vocabulary] = await Promise.all([listRecipients(), getGiftVocabulary()])
   const tastes = vocabulary.groups.find((g) => g.key === "gusto")?.options ?? []
+  const ages = vocabulary.groups.find((g) => g.key === "edad")?.options ?? []
 
   return (
     <div className="w-full flex flex-col gap-10" data-testid="people-page">
@@ -49,7 +50,7 @@ export default async function PersonasPage() {
         </ul>
       )}
 
-      <PersonasForm tastes={tastes} />
+      <PersonasForm tastes={tastes} ages={ages} />
     </div>
   )
 }

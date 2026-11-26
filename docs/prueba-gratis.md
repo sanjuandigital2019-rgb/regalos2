@@ -71,7 +71,7 @@ Lo que no tenés que cargar: `JWT_SECRET` y `COOKIE_SECRET` se generan solos, y 
    | `NEXT_PUBLIC_BASE_URL` | `https://regalos2-x3y6.vercel.app` |
 
 2. **Deployments** → en el último, menú **⋯** → **Redeploy**.
-3. Entrá a la tienda: la franja de demo desapareció y ya podés armar una caja, agregar al carrito y comprar como invitado con el **pago de prueba**. El pedido aparece en el admin y en **Entregas**.
+3. Entrá a la tienda: la franja de demo desapareció y ya podés armar una caja, agregar al carrito, ingresar con tu cuenta (o crear una con tu email) y comprar con el **pago de prueba**. El pedido aparece en el admin y en **Entregas**.
 
 ## Paso 4 · Que no se duerma (cron-job.org)
 

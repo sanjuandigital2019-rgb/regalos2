@@ -14,8 +14,15 @@ const GoogleG = () => (
   </svg>
 )
 
+type Props = {
+  /** Ruta de la tienda a la que volver después de ingresar (por defecto, la cuenta) */
+  returnTo?: string
+  /** Sin la línea «o con tu email», cuando Google es la única forma de ingresar */
+  only?: boolean
+}
+
 /** «Continuar con Google»: aparece solo si el backend tiene el ingreso con Google activado. */
-const GoogleButton = () => {
+const GoogleButton = ({ returnTo, only = false }: Props) => {
   const [enabled, setEnabled] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -36,7 +43,7 @@ const GoogleButton = () => {
   const go = () => {
     setError(null)
     startTransition(async () => {
-      const result = await startGoogleLogin()
+      const result = await startGoogleLogin(returnTo)
       if ("url" in result) {
         window.location.href = result.url
       } else {
@@ -61,10 +68,12 @@ const GoogleButton = () => {
           {error ?? "No pudimos ingresar con Google. Probá de nuevo."}
         </p>
       )}
-      <div className="flex items-center gap-3 text-small-regular text-ui-fg-muted" aria-hidden>
-        <span className="h-px flex-1 bg-ui-border-base" />o con tu email
-        <span className="h-px flex-1 bg-ui-border-base" />
-      </div>
+      {!only && (
+        <div className="flex items-center gap-3 text-small-regular text-ui-fg-muted" aria-hidden>
+          <span className="h-px flex-1 bg-ui-border-base" />o con tu email
+          <span className="h-px flex-1 bg-ui-border-base" />
+        </div>
+      )}
     </div>
   )
 }

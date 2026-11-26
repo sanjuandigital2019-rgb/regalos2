@@ -22,6 +22,7 @@ export async function POST(req: MedusaRequest<StoreDedicationType>, res: MedusaR
     tone: body.tone,
     about: body.about,
     items: body.items ?? [],
+    draft: body.draft,
     max_length: body.max_length,
   })
   res.setHeader("Cache-Control", "no-store")

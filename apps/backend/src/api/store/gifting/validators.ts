@@ -11,6 +11,8 @@ export const StoreDedication = z.object({
   tone: z.enum(["carinoso", "divertido", "emotivo", "formal"]),
   about: z.string().trim().max(300).nullish(),
   items: z.array(z.string().trim().min(1).max(80)).max(12).nullish(),
+  /** Si viene, la IA mejora este texto en lugar de escribir uno nuevo. */
+  draft: z.string().trim().max(300).nullish(),
   max_length: z.number().int().min(60).max(300),
 })
 export type StoreDedicationType = z.infer<typeof StoreDedication>

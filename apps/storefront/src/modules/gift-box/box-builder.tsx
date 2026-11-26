@@ -219,6 +219,7 @@ const BoxBuilder = ({ sizes, products, currencyCode }: Props) => {
                 items={products
                   .filter((p) => p.kind === "product" && (quantities[p.variant_id] ?? 0) > 0)
                   .map((p) => p.title)}
+                current={message}
                 onUse={(text) => setMessage(text.slice(0, size.max_message_length))}
               />
               <textarea

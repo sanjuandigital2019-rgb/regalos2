@@ -58,6 +58,7 @@ export async function createRecipientAction(
       body: {
         name,
         relationship: String(formData.get("relationship") ?? "").trim() || null,
+        age_range: String(formData.get("age_range") ?? "") || null,
         interests: formData.getAll("gusto").map(String),
         dates: [
           {
@@ -65,7 +66,9 @@ export async function createRecipientAction(
             label: KIND_LABELS[kind],
             month,
             day,
-            remind_days_before: Number(formData.get("remind")) || 7,
+            remind_days_before: [3, 7, 14].includes(Number(formData.get("remind")))
+              ? Number(formData.get("remind"))
+              : 7,
           },
         ],
       },

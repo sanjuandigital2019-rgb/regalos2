@@ -57,7 +57,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         "title": "Checkout",
-        "text": "Dirección, entrega, envío, pago y revisión. Se puede comprar como invitado o con cuenta. En Entrega el cliente elige el día, la franja horaria (mañana, tarde o noche) y deja instrucciones para quien entrega; todo eso pasa al pedido y a la ficha del Guardián.",
+        "text": "Dirección, entrega, envío, pago y revisión. Se puede mirar y armar el carrito sin cuenta; para pagar hay que ingresar (con Google cuando está activo). Los productos de menos de $10.000 solo se venden dentro de una caja. En Entrega el cliente elige el día, la franja horaria (mañana, tarde o noche) y deja instrucciones para quien entrega; todo eso pasa al pedido y a la ficha del Guardián.",
         "status": "ok"
       },
       {

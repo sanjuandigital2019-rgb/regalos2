@@ -2,23 +2,55 @@
 
 import { sdk } from "@lib/config"
 import { revalidateTag } from "next/cache"
+import { cookies } from "next/headers"
 import { getCacheTag, setAuthToken } from "./cookies"
 import { transferCart } from "./customer"
 
-export type Features = { google_login: boolean; ai: boolean }
+export type Features = {
+  google_login: boolean
+  ai: boolean
+  /** Precio mínimo para comprar un producto suelto; 0 = sin mínimo */
+  min_single_price?: number
+  /** Para pagar hay que ingresar con una cuenta */
+  account_required?: boolean
+}
+
+const RETURN_COOKIE = "_regalaria_after_google"
+
+/** Solo rutas internas de la tienda: nunca otro sitio. */
+const safePath = (path: string | undefined | null) =>
+  path && /^\/[a-z0-9/_-]*$/i.test(path) && !path.startsWith("//") ? path : null
+
+/** A dónde volver después del ingreso con Google (por ejemplo, al pago). Se usa una sola vez. */
+export async function takeGoogleReturnPath(): Promise<string | null> {
+  const jar = await cookies()
+  const path = safePath(jar.get(RETURN_COOKIE)?.value)
+  jar.delete(RETURN_COOKIE)
+  return path
+}
 
 /** Qué opciones opcionales tiene activas el backend (ingreso con Google, IA). */
 export async function getFeatures(): Promise<Features> {
   try {
     return await sdk.client.fetch<Features>("/store/features", { cache: "no-store" })
   } catch {
-    return { google_login: false, ai: false }
+    return { google_login: false, ai: false, min_single_price: 0, account_required: false }
   }
 }
 
 /** Pide a Google la dirección a la que mandar al cliente para que elija su cuenta. */
-export async function startGoogleLogin(): Promise<{ url: string } | { error: string }> {
+export async function startGoogleLogin(returnTo?: string): Promise<{ url: string } | { error: string }> {
   try {
+    const path = safePath(returnTo)
+    if (path) {
+      ;(await cookies()).set(RETURN_COOKIE, path, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 60 * 15,
+        path: "/",
+      })
+    }
     const result = await sdk.auth.login("customer", "google", {})
     if (typeof result === "object" && result !== null && "location" in result) {
       return { url: result.location as string }

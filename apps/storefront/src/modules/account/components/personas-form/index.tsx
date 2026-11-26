@@ -7,7 +7,9 @@ import { createRecipientAction } from "@lib/data/recipients"
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 const field = "border border-ui-border-base bg-ui-bg-field p-3 w-full"
 
-export default function PersonasForm({ tastes }: { tastes: { value: string; label: string }[] }) {
+type Option = { value: string; label: string }
+
+export default function PersonasForm({ tastes, ages }: { tastes: Option[]; ages: Option[] }) {
   const [error, formAction, pending] = useActionState(createRecipientAction, null)
 
   return (
@@ -22,6 +24,17 @@ export default function PersonasForm({ tastes }: { tastes: { value: string; labe
           <span className="text-small-regular text-ui-fg-subtle">Quién es para vos (opcional)</span>
           <input name="relationship" maxLength={60} placeholder="Mamá, pareja, amiga..." className={field} />
         </label>
+        {ages.length > 0 && (
+          <label className="flex flex-col gap-1">
+            <span className="text-small-regular text-ui-fg-subtle">Edad (opcional)</span>
+            <select name="age_range" defaultValue="" className={field}>
+              <option value="">Prefiero no decirla</option>
+              {ages.map((age) => (
+                <option key={age.value} value={age.value}>{age.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex flex-col gap-1">
           <span className="text-small-regular text-ui-fg-subtle">Fecha</span>
           <select name="kind" className={field}>

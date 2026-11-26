@@ -18,9 +18,23 @@ import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveri
 import { StoreCreateRecipient } from "./store/customers/me/recipients/validators"
 import { StoreAdvice, StoreBoxQuote, StoreChat, StoreDedication } from "./store/gifting/validators"
 import { StoreQuoteDelivery } from "./store/delivery/validators"
+import { requireAccountToComplete } from "./store/carts/middlewares/require-account"
+import { enforceSingleItemMinimum } from "./store/carts/middlewares/single-item-minimum"
 
 export default defineMiddlewares({
   routes: [
+    // Lo que cuesta menos que el minimo solo se vende dentro de una caja
+    {
+      method: ["POST"],
+      matcher: "/store/carts/:id/line-items",
+      middlewares: [enforceSingleItemMinimum],
+    },
+    // Para pagar hace falta haber ingresado con una cuenta
+    {
+      method: ["POST"],
+      matcher: "/store/carts/:id/complete",
+      middlewares: [requireAccountToComplete],
+    },
     // The product index declares filterable `status` and `sales_channel_ids`, so
     // the route narrows it to published products in the key's sales channels.
     {

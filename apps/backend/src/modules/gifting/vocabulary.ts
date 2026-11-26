@@ -85,11 +85,14 @@ export const GIFT_TAG_GROUPS: GiftTagGroup[] = [
     key: "edad",
     label: "Edad",
     options: [
-      { value: "0-12", label: "Hasta 12 años" },
+      { value: "0-2", label: "0 a 2 años" },
+      { value: "3-5", label: "3 a 5 años" },
+      { value: "6-12", label: "6 a 12 años" },
       { value: "13-17", label: "13 a 17 años" },
-      { value: "18-29", label: "18 a 29 años" },
-      { value: "30-49", label: "30 a 49 años" },
-      { value: "50+", label: "50 años o más" },
+      { value: "18-25", label: "18 a 25 años" },
+      { value: "26-40", label: "26 a 40 años" },
+      { value: "41-59", label: "41 a 59 años" },
+      { value: "60+", label: "60 años o más" },
     ],
   },
 ]
