@@ -16,8 +16,9 @@ type Tip = { title: string; text: string; links?: { href: string; label: string 
 /** Lo que Chispa dice según la pantalla. Solo se ofrece sola donde ayuda a decidir. */
 function tipFor(path: string): Tip {
   if (path === "/") {
+    // En el inicio la bienvenida la da Chispita (modules/experience/welcome), no este globito
     return {
-      auto: true,
+      auto: false,
       title: "¡Hola! Soy Chispa",
       text: "Te muestro tres formas de encontrar tu regalo. Elegí la que te quede más cómoda:",
       links: [
@@ -118,6 +119,11 @@ const Guide = () => {
       if (timer.current) clearTimeout(timer.current)
     }
   }, [path, tip.auto])
+
+  // La experiencia y el panel tienen su propia Chispita
+  if (path.startsWith("/experiencia") || path.startsWith("/panel")) {
+    return null
+  }
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2" data-testid="guide">

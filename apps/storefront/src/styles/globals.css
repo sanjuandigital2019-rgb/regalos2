@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Pinyon+Script&family=Homemade+Apple&family=IM+Fell+English:ital@0;1&display=swap");
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
@@ -346,4 +346,224 @@ textarea,
 }
 .brand-footer a:hover {
   color: var(--brand-ivory);
+}
+
+/* ---------- Experiencia premium ---------- */
+.font-serif-xp {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+.font-script-pinyon {
+  font-family: "Pinyon Script", "Brush Script MT", cursive;
+}
+.font-script-apple {
+  font-family: "Homemade Apple", "Segoe Script", cursive;
+}
+.font-fell {
+  font-family: "IM Fell English", Georgia, serif;
+}
+.xp-theatre {
+  background-color: #2a0322;
+  background-image: radial-gradient(1200px 600px at 50% -10%, rgba(254, 194, 3, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(179, 71, 127, 0.28), transparent 60%),
+    radial-gradient(700px 500px at 0% 80%, rgba(78, 2, 63, 0.9), transparent 70%);
+  color: var(--brand-ivory);
+}
+.xp-glass {
+  background: rgba(251, 241, 228, 0.06);
+  border: 1px solid rgba(245, 230, 210, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.xp-gold-text {
+  background: linear-gradient(100deg, #fff1bf 0%, #fec203 35%, #e0a800 55%, #fff1bf 75%, #fec203 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xp-shine 6s linear infinite;
+}
+@keyframes xp-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+.xp-eq {
+  animation: xp-eq 1s ease-in-out infinite alternate;
+}
+@keyframes xp-eq {
+  0% {
+    height: 4px;
+  }
+  100% {
+    height: 16px;
+  }
+}
+.xp-loader {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid rgba(254, 194, 3, 0.2);
+  border-top-color: #fec203;
+  animation: xp-spin 0.9s linear infinite;
+}
+@keyframes xp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.xp-float {
+  animation: xp-float 5s ease-in-out infinite;
+}
+@keyframes xp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+.xp-rise {
+  animation: xp-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes xp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.xp-fade {
+  animation: xp-fade 0.6s ease both;
+}
+@keyframes xp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.xp-pop {
+  animation: xp-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes xp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Letra que aparece como tinta fresca */
+.xp-ink {
+  display: inline-block;
+  animation: xp-ink 0.55s ease-out both;
+}
+@keyframes xp-ink {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(2px) scale(1.08);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0.3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.xp-paper {
+  background-color: #f6ecd9;
+  background-image: radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.7), transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(170, 120, 60, 0.18), transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(150, 100, 50, 0.16), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(120, 80, 40, 0.035) 0 1px, transparent 1px 34px);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.55), inset 0 0 80px rgba(150, 100, 40, 0.22);
+  color: #3a1c10;
+}
+.xp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: #3a1c10;
+  animation: xp-blink 1s steps(2) infinite;
+}
+@keyframes xp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.xp-banner-art img {
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.28));
+}
+.xp-marquee {
+  animation: xp-marquee 40s linear infinite;
+}
+@keyframes xp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-float,
+  .xp-gold-text,
+  .xp-marquee,
+  .xp-eq {
+    animation: none;
+  }
+}
+.xp-dust {
+  opacity: 0;
+  animation-name: xp-dust;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes xp-dust {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-110vh);
+  }
+}
+.xp-confetti {
+  animation: xp-confetti 3.2s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes xp-confetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.2;
+  }
+}
+@keyframes xp-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
 }

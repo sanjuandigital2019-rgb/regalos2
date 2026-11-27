@@ -41,18 +41,18 @@ export default async function Nav() {
             <Search />
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/armar-caja"
+                className="rounded-full bg-[var(--brand-accent)] px-4 py-2 font-semibold text-[var(--brand-primary)] hover:!text-[var(--brand-primary)] hover:brightness-105"
+                href="/experiencia"
                 data-testid="nav-box-link"
               >
-                Armar caja
+                Armá tu regalo
               </LocalizedClientLink>
               <LocalizedClientLink
                 className="hover:text-ui-fg-base"
-                href="/account"
+                href="/mi-regalaria"
                 data-testid="nav-account-link"
               >
-                Mi cuenta
+                Mi RegalarIA
               </LocalizedClientLink>
             </div>
             <Suspense

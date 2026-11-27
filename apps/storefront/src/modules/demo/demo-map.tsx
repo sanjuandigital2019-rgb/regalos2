@@ -39,7 +39,7 @@ function loadLeaflet(): Promise<Leaflet> {
 export type MapMarker = {
   id: string
   pos: LatLng
-  kind: "point" | "home" | "moto" | "pick"
+  kind: "point" | "home" | "moto" | "pick" | "gift"
   label?: string
   active?: boolean
 }
@@ -52,6 +52,9 @@ const ICONS: Record<MapMarker["kind"], (active?: boolean) => string> = {
   home: () =>
     `<div style="width:34px;height:34px;border-radius:999px;background:#fec203;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -4px rgba(43,10,36,.5);border:2px solid #4e023f">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4e023f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>`,
+  gift: () =>
+    `<div style="width:42px;height:42px;border-radius:14px;background:#fec203;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 7px rgba(254,194,3,.3),0 10px 18px -4px rgba(43,10,36,.6);border:2px solid #4e023f">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4e023f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg></div>`,
   moto: () =>
     `<div style="width:40px;height:40px;border-radius:999px;background:#4e023f;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(254,194,3,.35),0 8px 16px -4px rgba(43,10,36,.6);border:2px solid #fec203">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fec203" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h5l3-6h-4l-2-3H8M14 6h3l1.5 5"/></svg></div>`,
@@ -128,7 +131,7 @@ export default function DemoMap({ markers, path, progress, onMapClick, onMarkerC
         iconSize: [36, 36],
         iconAnchor: [18, 18],
       })
-      const marker = L.marker([mk.pos.lat, mk.pos.lng], { icon, zIndexOffset: mk.kind === "moto" ? 1000 : 0 }).addTo(g)
+      const marker = L.marker([mk.pos.lat, mk.pos.lng], { icon, zIndexOffset: mk.kind === "moto" || mk.kind === "gift" ? 1000 : 0 }).addTo(g)
       if (mk.label) marker.bindTooltip(mk.label, { direction: "top", offset: [0, -18] })
       marker.on("click", () => handlers.current.onMarkerClick?.(mk.id))
     }
@@ -138,7 +141,7 @@ export default function DemoMap({ markers, path, progress, onMapClick, onMarkerC
   useEffect(() => {
     if (!L || !map.current) return
     // Con recorrido se encuadra el viaje (punto que sale y destino); si no, todos los puntos
-    const focus = path && path.length > 1 ? markers.filter((m) => m.kind === "home" || m.active) : markers.filter((m) => m.kind !== "moto")
+    const focus = path && path.length > 1 ? markers.filter((m) => m.kind === "home" || m.active) : markers.filter((m) => m.kind !== "moto" && m.kind !== "gift")
     const pts = [...focus.map((m) => [m.pos.lat, m.pos.lng]), ...(path ?? []).map((p) => [p.lat, p.lng])]
     if (pts.length >= 2) map.current.fitBounds(pts, { padding: [36, 36], maxZoom: 15 })
     else if (pts.length === 1) map.current.setView(pts[0], 14)

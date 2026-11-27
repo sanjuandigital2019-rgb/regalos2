@@ -1,0 +1,234 @@
+"use client"
+
+import { useEffect, useState } from "react"
+
+import { improveLetter, Tone, writeLetter } from "./ai"
+import { audienceById, giftByHandle } from "./catalog"
+import { giftUrl, qrDataUrl } from "./gift-link"
+import { LETTER_FONTS, LetterPaper, useHandwriting, useRecorder, WaxSeal } from "./letter"
+import { useSound } from "./sound"
+import { useXp } from "./state"
+import { ChispitaSays, GoldButton } from "./ui"
+
+const TONES: { id: Tone; name: string }[] = [
+  { id: "emotiva", name: "Emotiva" },
+  { id: "divertida", name: "Divertida" },
+  { id: "corta", name: "Corta" },
+]
+
+const input =
+  "w-full rounded-2xl border border-[rgba(245,230,210,0.18)] bg-[rgba(245,230,210,0.06)] px-4 py-3 text-[15px] text-[var(--brand-ivory)] placeholder:text-[rgba(245,230,210,0.4)] outline-none focus:border-[var(--brand-accent)]"
+
+export default function StepDedicatoria() {
+  const { s, set, next, combo } = useXp()
+  const sound = useSound()
+  const L = s.letter
+  const setL = (patch: Partial<typeof L>) => set({ letter: { ...L, ...patch } })
+  const [tone, setTone] = useState<Tone>("emotiva")
+  const [thinking, setThinking] = useState<"" | "escribir" | "mejorar">("")
+  const [note, setNote] = useState("")
+  const [qr, setQr] = useState<string | null>(null)
+  const [sealing, setSealing] = useState(false)
+  const hand = useHandwriting(() => sound.play("write"))
+  const rec = useRecorder(60)
+  const shown = hand.value ?? L.text
+
+  // El QR se rehace cuando cambia el mensaje (con una pausa, para no recalcular en cada letra)
+  useEffect(() => {
+    const id = setTimeout(async () => {
+      const url = await giftUrl({ t: L.to, f: L.from, m: L.text, ft: L.font, i: s.items, b: s.box, fi: s.finish, r: s.ribbon, a: L.audioSeconds ? Math.round(L.audioSeconds) : undefined })
+      setQr(await qrDataUrl(url))
+    }, 500)
+    return () => clearTimeout(id)
+  }, [L.to, L.from, L.text, L.font, L.audioSeconds, s.items, s.box, s.finish, s.ribbon])
+
+  // Cuando termina de grabar, el audio queda en la carta
+  useEffect(() => {
+    if (rec.state === "done" && rec.url) set({ letter: { ...L, audioUrl: rec.url, audioSeconds: rec.seconds } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rec.state, rec.url])
+
+  async function aiWrite() {
+    setThinking("escribir")
+    setNote("")
+    const occasion = combo ? `regalo ${audienceById(combo.audience).name.toLowerCase()}` : s.forMe ? "un autoregalo" : undefined
+    const r = await writeLetter({ to: L.to, from: L.from, tone, items: s.items.map((h) => giftByHandle(h)?.short ?? h), occasion })
+    setThinking("")
+    if (!r.ai) setNote("Te la escribí con mis frases de siempre: la IA no respondió ahora.")
+    hand.write(r.text, (t) => setL({ text: t }))
+  }
+
+  async function aiImprove(from?: string) {
+    const base = (from ?? L.text).trim()
+    if (!base) return
+    setThinking("mejorar")
+    setNote("")
+    const r = await improveLetter({ text: base, to: L.to, tone })
+    setThinking("")
+    if (!r.ai) setNote("La ordené un poquito: la IA no respondió ahora.")
+    hand.write(r.text, (t) => setL({ text: t }))
+  }
+
+  async function seal() {
+    setSealing(true)
+    sound.play("seal")
+    await new Promise((r) => setTimeout(r, 1500))
+    next()
+  }
+
+  const chispa = rec.state === "recording"
+    ? "Te escucho… hablá tranquilo, como si estuvieras frente a esa persona."
+    : L.text
+      ? "¡Qué lindo queda a mano! Si querés, lo mejoro, o le sumás un audio con tu voz. El QR de la tarjeta abre esta carta."
+      : "Escribí lo que le querés decir y mirá cómo aparece a mano. Si no te salen las palabras, te la escribo yo, o grabá un audio."
+
+  return (
+    <div className="grid gap-8 pb-10 small:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] small:items-start">
+      <div className={`relative transition-all duration-700 ${sealing ? "scale-[0.82] opacity-0 [transform:perspective(900px)_rotateX(70deg)_scale(0.6)]" : ""}`}>
+        <LetterPaper to={L.to} from={L.from} text={shown} font={L.font} caret={hand.writing} audioSeconds={L.audioSeconds} qr={qr} />
+      </div>
+      {sealing && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+          <div className="xp-pop flex flex-col items-center gap-4">
+            <WaxSeal size={150} className="drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)]" />
+            <p className="font-serif-xp text-3xl italic text-[var(--brand-ivory)]">Carta sellada</p>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-5">
+        <ChispitaSays text={chispa} />
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">
+            Para
+            <input className={input} value={L.to} maxLength={40} placeholder="Nombre" onChange={(e) => setL({ to: e.target.value })} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">
+            De
+            <input className={input} value={L.from} maxLength={40} placeholder="Tu nombre" onChange={(e) => setL({ from: e.target.value })} />
+          </label>
+        </div>
+        <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">
+          Tu mensaje
+          <textarea
+            className={`${input} min-h-[130px] resize-y normal-case tracking-normal`}
+            value={shown}
+            maxLength={600}
+            disabled={hand.writing}
+            placeholder="Escribí acá…"
+            onChange={(e) => {
+              sound.play("write")
+              setL({ text: e.target.value })
+            }}
+          />
+          <span className="self-end text-[11px] normal-case tracking-normal text-[rgba(245,230,210,0.45)]">{shown.length} / 600</span>
+        </label>
+
+        <div className="flex flex-col gap-3 rounded-[24px] xp-glass p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Chispita te ayuda</span>
+            <div className="flex gap-1.5">
+              {TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTone(t.id)}
+                  aria-pressed={tone === t.id}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${tone === t.id ? "bg-[var(--brand-ivory)] text-[var(--brand-primary)]" : "text-[rgba(245,230,210,0.7)] ring-1 ring-[rgba(245,230,210,0.2)]"}`}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <GoldButton variant="ghost" onClick={() => aiImprove()} disabled={!L.text.trim() || !!thinking || hand.writing}>
+              {thinking === "mejorar" ? "Mejorando…" : "✨ Mejorala"}
+            </GoldButton>
+            <GoldButton variant="ghost" onClick={aiWrite} disabled={!!thinking || hand.writing}>
+              {thinking === "escribir" ? "Escribiendo…" : "✍ Escribímela"}
+            </GoldButton>
+          </div>
+          {note && <p className="text-xs text-[rgba(245,230,210,0.6)]">{note}</p>}
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-[24px] xp-glass p-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Mensaje de voz</span>
+          {rec.state === "recording" ? (
+            <div className="flex items-center gap-4">
+              <button type="button" onClick={rec.stop} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e2553f] shadow-[0_0_0_6px_rgba(226,85,63,0.25)]" aria-label="Terminar la grabación">
+                <span className="h-4 w-4 rounded-sm bg-white" />
+              </button>
+              <div className="flex h-10 flex-1 items-center gap-[3px]" aria-hidden>
+                {rec.levels.map((v, i) => (
+                  <span key={i} className="flex-1 rounded-full bg-[var(--brand-accent)]" style={{ height: `${Math.round(v * 100)}%` }} />
+                ))}
+              </div>
+              <span className="w-12 text-right font-mono text-sm">0:{String(Math.floor(rec.seconds)).padStart(2, "0")}</span>
+            </div>
+          ) : L.audioUrl ? (
+            <div className="flex flex-col gap-3">
+              <audio src={L.audioUrl} controls className="w-full" />
+              {rec.transcript && (
+                <div className="rounded-2xl bg-[rgba(245,230,210,0.06)] p-3 text-sm italic text-[rgba(245,230,210,0.85)]">“{rec.transcript}”</div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {rec.transcript && (
+                  <GoldButton variant="ivory" className="!min-h-[40px] !px-4 !text-sm" onClick={() => aiImprove(rec.transcript)} disabled={!!thinking || hand.writing}>
+                    Pasalo a la carta, Chispita
+                  </GoldButton>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    rec.discard()
+                    setL({ audioUrl: null, audioSeconds: 0 })
+                  }}
+                  className="text-sm font-semibold text-[rgba(245,230,210,0.7)] hover:text-[var(--brand-ivory)]"
+                >
+                  Borrar y grabar otro
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <button type="button" onClick={rec.start} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[#3a0230] transition hover:scale-105" aria-label="Grabar un mensaje de voz">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+              <p className="text-sm text-[rgba(245,230,210,0.75)]">
+                {rec.state === "denied" ? "No pudimos usar el micrófono. Revisá el permiso del navegador." : "Grabá hasta un minuto con tu voz. Se escucha al escanear el QR, y si querés Chispita lo pasa a la carta."}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Letra</span>
+          {LETTER_FONTS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setL({ font: f.id })}
+              aria-pressed={L.font === f.id}
+              className={`rounded-full px-4 py-1.5 text-lg ${f.className} ${L.font === f.id ? "bg-[var(--brand-ivory)] text-[var(--brand-primary)]" : "text-[rgba(245,230,210,0.85)] ring-1 ring-[rgba(245,230,210,0.2)]"}`}
+            >
+              {f.name}
+            </button>
+          ))}
+        </div>
+
+        <GoldButton onClick={seal} disabled={(!L.text.trim() && !L.audioUrl) || hand.writing || sealing}>
+          Sellar la carta y seguir <span aria-hidden>→</span>
+        </GoldButton>
+        {!L.text.trim() && !L.audioUrl && (
+          <button type="button" onClick={next} className="-mt-2 text-sm font-semibold text-[rgba(245,230,210,0.6)] hover:text-[var(--brand-ivory)]">
+            Seguir sin dedicatoria
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

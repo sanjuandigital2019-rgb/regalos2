@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Set de arte con crayones">
+  <title>Set de arte con crayones</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#fff6d6"/>
+      <stop offset="1" stop-color="#ffe08a"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="640" rx="230" ry="26" fill="#000" opacity="0.08"/>
+  <rect x="190" y="300" width="420" height="300" rx="26" fill="#fec203"/>
+  <rect x="190" y="300" width="420" height="80" rx="26" fill="#e2553f"/>
+  <rect x="190" y="350" width="420" height="30" fill="#e2553f"/>
+  <text x="400" y="352" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" letter-spacing="6" fill="#fff">ARTE</text>
+  <g stroke-linecap="round" stroke-width="34">
+    <line x1="250" y1="290" x2="250" y2="170" stroke="#4f8fc0"/><line x1="315" y1="290" x2="315" y2="150" stroke="#5f8f5a"/>
+    <line x1="380" y1="290" x2="380" y2="180" stroke="#4e023f"/><line x1="445" y1="290" x2="445" y2="140" stroke="#ff7aa2"/>
+    <line x1="510" y1="290" x2="510" y2="175" stroke="#f08a24"/><line x1="560" y1="290" x2="560" y2="200" stroke="#2b0a24"/>
+  </g>
+  <circle cx="300" cy="480" r="40" fill="#4f8fc0"/><circle cx="400" cy="480" r="40" fill="#ff7aa2"/><circle cx="500" cy="480" r="40" fill="#5f8f5a"/>
+  <rect x="210" y="320" width="26" height="260" rx="12" fill="url(#shine)"/>
+</svg>

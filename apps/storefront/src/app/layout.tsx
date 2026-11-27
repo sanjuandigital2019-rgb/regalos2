@@ -1,6 +1,8 @@
 import { DEMO_MESSAGE, DEMO_MODE } from "@lib/demo"
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
+
+import { SoundProvider } from "@modules/experience/sound"
 import "styles/globals.css"
 
 const TITLE = "RegalarIA | Regalar bien, sin complicaciones"
@@ -33,7 +35,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
             {DEMO_MESSAGE}. Los productos y precios son de muestra.
           </div>
         )}
-        <main className="relative">{props.children}</main>
+        <SoundProvider>
+          <main className="relative">{props.children}</main>
+        </SoundProvider>
       </body>
     </html>
   )

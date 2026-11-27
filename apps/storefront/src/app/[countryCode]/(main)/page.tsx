@@ -1,8 +1,10 @@
 import { Metadata } from "next"
 
+import Welcome from "@modules/experience/welcome"
+import ComboGrid from "@modules/home/components/combo-grid"
+import ComboHero from "@modules/home/components/combo-hero"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import GiftPaths from "@modules/home/components/gift-paths"
-import Hero from "@modules/home/components/hero"
 import WhatIs from "@modules/home/components/what-is"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
@@ -32,7 +34,9 @@ export default async function Home(props: {
 
   return (
     <>
-      <Hero />
+      <Welcome />
+      <ComboHero />
+      <ComboGrid />
       <GiftPaths />
       <WhatIs />
       {collections.length > 0 && (
