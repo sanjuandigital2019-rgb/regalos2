@@ -102,7 +102,7 @@ export default function StepPago() {
             <span className="flex-1 text-[15px]">
               Caja {boxByCode(s.box).name.toLowerCase()} {finishById(s.finish).name.toLowerCase()}, moño {ribbonById(s.ribbon).name.toLowerCase()}
             </span>
-            <span className="text-[15px] text-[rgba(245,230,210,0.8)]">{money(totals.box)}</span>
+            <span className="text-[15px] text-[rgba(245,230,210,0.8)]">Incluida</span>
           </li>
         </ul>
         {(s.letter.text || s.letter.audioUrl) && (

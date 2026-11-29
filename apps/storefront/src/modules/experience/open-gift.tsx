@@ -62,7 +62,7 @@ export default function OpenGift({ data }: { data: string }) {
   const valid = (v: string, list: string[]) => list.includes(v)
   const config = {
     box: (valid(gift.b, ["S", "M", "L"]) ? gift.b : "M") as BoxCode,
-    finish: (valid(gift.fi, ["ciruela", "marfil", "kraft"]) ? gift.fi : "ciruela") as FinishId,
+    finish: (valid(gift.fi, ["ciruela", "marfil"]) ? gift.fi : "ciruela") as FinishId,
     ribbon: (valid(gift.r, ["dorado", "ciruela", "natural"]) ? gift.r : "dorado") as RibbonId,
     filling: "#c8a46e",
   }

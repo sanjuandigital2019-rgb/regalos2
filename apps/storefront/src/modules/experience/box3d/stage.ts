@@ -222,46 +222,84 @@ export class GiftStage {
     this.scene.add(this.dust)
   }
 
-  /** Mano con guante blanco de mago, puño dorado y manga ciruela que baja desde arriba */
+  /**
+   * Mano realista: palma, nudillos, cuatro dedos de tres falanges con uñas, pulgar oponible,
+   * muñeca y el puño de una camisa ciruela con gemelo dorado. Toma el regalo de arriba,
+   * con los dedos de un lado y el pulgar del otro.
+   */
   private buildHand() {
-    const glove = mat("#fbf7f1", { rough: 0.62, sheen: 1 })
-    const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+    const skin = mat("#e7b08a", { rough: 0.48, sheen: 0.55, clear: 0.08 })
+    skin.sheenColor = new THREE.Color("#ffd9c4")
+    const skinDark = mat("#d99b76", { rough: 0.5, sheen: 0.4 })
+    const nail = mat("#f6d7cf", { rough: 0.18, clear: 1 })
+    const add = (parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
       const mesh = new THREE.Mesh(geo, m)
       mesh.position.set(x, y, z)
       mesh.castShadow = true
-      this.hand.add(mesh)
+      parent.add(mesh)
       return mesh
     }
-    add(new RoundedBoxGeometry(0.34, 0.36, 0.14, 4, 0.065), glove, 0, 0, 0)
-    const fingers = [-0.12, -0.04, 0.04, 0.12]
-    fingers.forEach((x, i) => {
-      const len = i === 0 || i === 3 ? 0.15 : 0.19
-      const f = add(new THREE.CapsuleGeometry(0.043, len, 6, 14), glove, x, -0.2 - len / 2, -0.015)
-      f.rotation.x = -0.28
-      f.rotation.z = x * -0.6
-    })
-    const thumb = add(new THREE.CapsuleGeometry(0.045, 0.14, 6, 14), glove, 0.2, -0.08, -0.03)
-    thumb.rotation.z = 0.85
-    thumb.rotation.x = -0.25
-    // Costuras del guante
-    for (const x of [-0.07, 0, 0.07]) {
-      add(new THREE.CapsuleGeometry(0.006, 0.17, 4, 6), mat("#e9dfcf", { rough: 0.7 }), x, 0.04, 0.072)
+    // Palma: un poco más ancha abajo, con el dorso redondeado
+    const palm = add(this.hand, new RoundedBoxGeometry(0.3, 0.3, 0.12, 6, 0.055), skin, 0, -0.02, 0)
+    palm.scale.set(1, 1, 0.95)
+    add(this.hand, new THREE.SphereGeometry(0.075, 24, 18), skin, -0.08, -0.05, 0.035).scale.set(1, 1.5, 0.6) // eminencia del meñique
+    add(this.hand, new THREE.SphereGeometry(0.08, 24, 18), skin, 0.09, 0.0, 0.04).scale.set(1, 1.4, 0.7) // base del pulgar
+
+    // Dedos: [x, largo de cada falange, radio, curvatura]
+    const FINGERS: [number, number[], number][] = [
+      [-0.108, [0.085, 0.06, 0.05], 0.026],
+      [-0.036, [0.1, 0.07, 0.056], 0.03],
+      [0.036, [0.108, 0.074, 0.058], 0.031],
+      [0.104, [0.098, 0.068, 0.054], 0.03],
+    ]
+    for (const [x, lens, r] of FINGERS) {
+      add(this.hand, new THREE.SphereGeometry(r * 1.08, 16, 12), skinDark, x, -0.165, -0.012) // nudillo
+      let joint: THREE.Object3D = new THREE.Group()
+      joint.position.set(x, -0.165, 0)
+      joint.rotation.x = -0.18
+      joint.rotation.z = x * -0.5
+      this.hand.add(joint)
+      lens.forEach((len, i) => {
+        const rr = r * (1 - i * 0.1)
+        const seg = add(joint, new THREE.CapsuleGeometry(rr, len, 6, 14), skin, 0, -len / 2, 0)
+        seg.scale.set(1, 1, 0.9)
+        if (i === lens.length - 1) {
+          const n = add(joint, new THREE.SphereGeometry(rr * 0.85, 14, 10), nail, 0, -len * 0.72, -rr * 0.55)
+          n.scale.set(0.95, 1.25, 0.35)
+        }
+        const next = new THREE.Group()
+        next.position.y = -len - rr * 0.4
+        next.rotation.x = -0.32 - i * 0.12
+        joint.add(next)
+        joint = next
+      })
     }
-    add(new THREE.CylinderGeometry(0.2, 0.18, 0.15, 40), glove, 0, 0.25, 0)
-    const band = add(new THREE.TorusGeometry(0.2, 0.025, 12, 48), mat("#e4b43a", { rough: 0.25, metal: 0.9 }), 0, 0.33, 0)
-    band.rotation.x = Math.PI / 2
-    // Puño acampanado, como los guantes de mago
-    add(new THREE.CylinderGeometry(0.25, 0.2, 0.12, 40, 1, true), glove, 0, 0.39, 0)
-    const lip = add(new THREE.TorusGeometry(0.25, 0.02, 12, 48), mat("#e4b43a", { rough: 0.25, metal: 0.9 }), 0, 0.45, 0)
-    lip.rotation.x = Math.PI / 2
-    // Estela de brillitos que sigue a la mano
-    const trailGeo = new THREE.BufferGeometry()
-    const tp = new Float32Array(24 * 3)
-    for (let i = 0; i < 24; i++) tp.set([(Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.6, (Math.random() - 0.5) * 0.5], i * 3)
-    trailGeo.setAttribute("position", new THREE.BufferAttribute(tp, 3))
-    const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ size: 0.09, map: this.dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: "#ffe08a" }))
-    trail.userData.trail = true
-    this.hand.add(trail)
+    // Pulgar: sale del costado, baja y se cierra hacia los dedos
+    let t: THREE.Object3D = new THREE.Group()
+    t.position.set(0.13, -0.04, 0.05)
+    t.rotation.set(0.35, 0, 0.55)
+    this.hand.add(t)
+    ;[0.08, 0.065].forEach((len, i) => {
+      add(t, new THREE.CapsuleGeometry(0.034 - i * 0.003, len, 6, 14), skin, 0, -len / 2, 0)
+      if (i === 1) {
+        const n = add(t, new THREE.SphereGeometry(0.028, 14, 10), nail, 0, -len * 0.7, 0.022)
+        n.scale.set(0.95, 1.25, 0.35)
+      }
+      const next = new THREE.Group()
+      next.position.y = -len - 0.012
+      next.rotation.set(-0.25, 0, -0.45)
+      t.add(next)
+      t = next
+    })
+    // Muñeca y puño de camisa con gemelo
+    add(this.hand, new THREE.CylinderGeometry(0.105, 0.13, 0.2, 32), skin, 0, 0.22, 0)
+    const shirt = mat("#4e023f", { rough: 0.78, sheen: 0.9 })
+    shirt.sheenColor = new THREE.Color("#c77fb0")
+    add(this.hand, new THREE.CylinderGeometry(0.158, 0.15, 0.17, 40), mat("#fbf6ee", { rough: 0.7, sheen: 0.5 }), 0, 0.37, 0)
+    add(this.hand, new THREE.CylinderGeometry(0.165, 0.165, 0.025, 40), mat("#efe2cd", { rough: 0.7 }), 0, 0.29, 0)
+    const cuff = add(this.hand, new THREE.SphereGeometry(0.03, 16, 12), mat("#e4b43a", { rough: 0.2, metal: 0.95 }), 0, 0.37, 0.158)
+    cuff.scale.set(1, 1, 0.5)
+    add(this.hand, new THREE.CylinderGeometry(0.19, 0.165, 3.1, 40), shirt, 0, 2.0, 0)
     this.hand.visible = false
     this.hand.rotation.x = 0.12
     this.hand.scale.setScalar(1.35)
@@ -298,7 +336,7 @@ export class GiftStage {
     const [w, h, d] = box.size
     this.dims = { w, h, d }
 
-    const outer = mat(finish.color, { rough: finish.id === "kraft" ? 0.85 : 0.5, sheen: 0.12, clear: finish.id === "ciruela" ? 0.25 : 0.05 })
+    const outer = mat(finish.color, { rough: 0.5, sheen: 0.12, clear: finish.id === "ciruela" ? 0.25 : 0.05 })
     const inner = mat(finish.inner, { rough: 0.75, sheen: 0.4 })
     const mk = (geo: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], x: number, y: number, z: number, parent: THREE.Object3D) => {
       const mesh = new THREE.Mesh(geo, m)
@@ -320,7 +358,7 @@ export class GiftStage {
     const ld = d + LID_GAP * 2
     const rx = lw * 0.2
     const rz = ld * 0.16
-    const top = mat(finish.color, { rough: finish.id === "kraft" ? 0.85 : 0.45, sheen: 0.12, clear: finish.id === "ciruela" ? 0.35 : 0.08 })
+    const top = mat(finish.color, { rough: 0.45, sheen: 0.12, clear: finish.id === "ciruela" ? 0.35 : 0.08 })
     top.map = lidTexture(finish, lw, ld, { u: 0.5 - 0.2 - 0.06, v: 0.5 + 0.16 + 0.04 })
     top.color = new THREE.Color("#ffffff")
     mk(new THREE.BoxGeometry(lw, WALL, ld), [outer, outer, top, inner, outer, outer], 0, LID_H - WALL / 2, 0, this.lid)
@@ -472,9 +510,6 @@ export class GiftStage {
     this.view.yaw += (this.view.targetYaw - this.view.yaw) * 0.08
     this.world.rotation.y = this.view.yaw
     if (this.lidOpen && !this.tweens.length) this.lid.position.y += Math.sin(t * 1.6) * 0.0009
-    if (this.hand.visible) {
-      for (const c of this.hand.children) if (c.userData.trail) c.rotation.y += dt * 2.5
-    }
     for (const m of this.slotMarkers) {
       ;(m.material as THREE.MeshBasicMaterial).opacity = 0.5 + Math.sin(t * 4) * 0.35
     }
@@ -685,12 +720,146 @@ export class GiftStage {
       item.position.set(s.x, WALL + 0.05, s.z)
       item.scale.setScalar(0.001)
       this.base.add(item)
+      this.placed.push(item)
       items.push(item)
     })
     for (const it of items) {
       this.events.onSound?.("place")
       await this.tween(0.45, (k) => it.scale.setScalar(Math.max(0.001, k)), ease.back)
     }
+  }
+
+  /** Sobre de la carta: papel marfil, solapa, "Para ..." en letra a mano y sello de lacre */
+  private async envelopeTexture(to: string) {
+    try {
+      await document.fonts.load('80px "Pinyon Script"')
+    } catch {}
+    const W = 1024
+    const H = 680
+    const c = document.createElement("canvas")
+    c.width = W
+    c.height = H
+    const g = c.getContext("2d")!
+    const grd = g.createLinearGradient(0, 0, W, H)
+    grd.addColorStop(0, "#fbf3e3")
+    grd.addColorStop(1, "#efdfc2")
+    g.fillStyle = grd
+    g.fillRect(0, 0, W, H)
+    const img = g.getImageData(0, 0, W, H)
+    for (let i = 0; i < img.data.length; i += 4) {
+      const n = (Math.random() - 0.5) * 9
+      img.data[i] += n
+      img.data[i + 1] += n
+      img.data[i + 2] += n
+    }
+    g.putImageData(img, 0, 0)
+    // Solapa
+    g.fillStyle = "rgba(120,80,40,0.08)"
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(W / 2, H * 0.52)
+    g.lineTo(W, 0)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = "rgba(120,80,40,0.35)"
+    g.lineWidth = 3
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(W / 2, H * 0.52)
+    g.lineTo(W, 0)
+    g.stroke()
+    g.strokeStyle = "rgba(184,134,11,0.6)"
+    g.lineWidth = 4
+    g.strokeRect(22, 22, W - 44, H - 44)
+    // Sello de lacre
+    const cx = W / 2
+    const cy = H * 0.52
+    const seal = g.createRadialGradient(cx - 20, cy - 25, 5, cx, cy, 80)
+    seal.addColorStop(0, "#a3227f")
+    seal.addColorStop(0.6, "#6a0d56")
+    seal.addColorStop(1, "#3a0230")
+    g.fillStyle = seal
+    g.beginPath()
+    for (let i = 0; i <= 24; i++) {
+      const a = (i / 24) * Math.PI * 2
+      const r = 74 + (i % 2 ? 6 : -2)
+      g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+    }
+    g.fill()
+    g.strokeStyle = "rgba(254,194,3,0.7)"
+    g.lineWidth = 4
+    g.beginPath()
+    g.arc(cx, cy, 50, 0, Math.PI * 2)
+    g.stroke()
+    g.fillStyle = "#fec203"
+    g.font = '86px "Pinyon Script", cursive'
+    g.textAlign = "center"
+    g.fillText("R", cx, cy + 28)
+    // Para quién
+    g.fillStyle = "#3a1c10"
+    g.font = '96px "Pinyon Script", cursive'
+    g.fillText(to.trim() ? `Para ${to.trim().slice(0, 22)}` : "Para vos", W / 2, H * 0.86)
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = 8
+    return tex
+  }
+
+  /** La mano trae la carta en su sobre y la deja arriba de los regalos, inclinada para que se lea */
+  async insertLetter(to: string) {
+    const tex = await this.envelopeTexture(to)
+    const { h, w } = this.dims
+    const EW = Math.min(1.0, w * 0.5)
+    const EH = EW * (680 / 1024)
+    const paper = mat("#f3e6cf", { rough: 0.8, sheen: 0.4 })
+    const front = mat("#ffffff", { rough: 0.75, sheen: 0.3 })
+    front.map = tex
+    const env = new THREE.Mesh(new THREE.BoxGeometry(EW, EH, 0.012), [paper, paper, paper, paper, front, paper])
+    env.castShadow = true
+    const HS = this.hand.scale.x
+    const GRIP = 0.36 * HS
+    // Se toma del borde de arriba: el sobre cuelga de los dedos
+    env.scale.setScalar(1 / HS)
+    env.position.set(0, -0.36 - EH / 2 / HS + 0.03, 0.02)
+    env.rotation.x = -this.hand.rotation.x
+    this.hand.add(env)
+    this.hand.visible = true
+
+    const top = this.placed.reduce((m, it) => Math.max(m, (it.userData.height as number) ?? 0), 0)
+    const restY = Math.min(WALL + 0.05 + top + 0.03, h - 0.07)
+    const from = new THREE.Vector3(1.8, h + 3.3, 1.2)
+    const hover = new THREE.Vector3(0, h + 0.5 + EH + GRIP, 0.05)
+    const down = new THREE.Vector3(0, restY + EH * 0.55 + GRIP, 0.05)
+    this.hand.position.copy(from)
+    this.hand.rotation.z = 0.3
+    await this.tween(0.8, (k) => {
+      this.hand.position.lerpVectors(from, hover, k)
+      this.hand.position.y += Math.sin(k * Math.PI) * 0.3
+      this.hand.rotation.z = lerp(0.3, 0, k)
+    })
+    // La cámara se acerca para que se vea bien el sobre
+    const z0 = this.view.zoom
+    const e0 = this.view.elev
+    void this.tween(0.9, (k) => {
+      this.view.zoom = lerp(z0, 0.8, k)
+      this.view.elev = lerp(e0, 0.95, k)
+    })
+    await this.wait(0.25)
+    await this.tween(0.6, (k) => this.hand.position.lerpVectors(hover, down, k))
+    this.base.attach(env)
+    this.events.onSound?.("place")
+    const p0 = env.position.clone()
+    const r0 = env.rotation.x
+    const exit = new THREE.Vector3(-2.2, h + 3.4, 0.6)
+    void this.tween(0.55, (k) => this.hand.position.lerpVectors(down, exit, ease.in(k)), ease.linear).then(() => (this.hand.visible = false))
+    // El sobre se apoya despacito, casi acostado, mirando hacia adelante
+    await this.tween(0.7, (k) => {
+      env.position.y = lerp(p0.y, restY, k)
+      env.position.z = lerp(p0.z, 0.05, k)
+      env.rotation.x = lerp(r0, -Math.PI / 2 + 0.35, k)
+    }, ease.out)
+    this.events.onSound?.("sparkle")
+    await this.wait(1.2)
   }
 
   async close() {
@@ -702,12 +871,13 @@ export class GiftStage {
     const p0 = this.lid.position.clone()
     const r0 = this.lid.rotation.x
     const e0 = this.view.elev
+    const zc = this.view.zoom
     await this.tween(1.0, (k) => {
       this.lid.position.y = lerp(p0.y, y1 + 0.35, k)
       this.lid.position.z = lerp(p0.z, 0, k)
       this.lid.rotation.x = lerp(r0, 0, k)
       this.view.elev = lerp(e0, 0.42, k)
-      this.view.zoom = lerp(1.22, 1, k)
+      this.view.zoom = lerp(zc, 1, k)
     })
     await this.tween(0.32, (k) => (this.lid.position.y = lerp(y1 + 0.35, y1, k)), ease.in)
     this.lidOpen = false

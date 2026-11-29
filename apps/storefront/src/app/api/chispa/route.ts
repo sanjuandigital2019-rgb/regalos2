@@ -31,12 +31,18 @@ const TONES: Record<string, string> = {
   formal: "cordial y respetuoso, para alguien del trabajo",
 }
 
+const CATEGORIES: Record<string, string> = {
+  amor: "para la pareja o alguien que ama: romántico",
+  amistad: "para una amistad: cercano y cálido",
+  trabajo: "para alguien del trabajo (colega, jefe, cliente): cordial, sin confianzas excesivas ni romance",
+}
+
 const LETTER_RULES = `Escribís dedicatorias para tarjetas de regalo de RegalarIA, una tienda de regalos de San Juan, Argentina.
 Reglas:
 - Español rioplatense con voseo (vos, tenés, querés). Nada de tú.
 - No asumas el género de nadie: evitá palabras como querido/querida, amigo/amiga; usá el nombre o fórmulas neutras.
 - Entre 25 y 70 palabras, salvo que el tono pida algo breve.
-- Sin emojis, sin hashtags, sin comillas, sin título ni firma (la firma la agrega la tarjeta).
+- Sin emojis, sin hashtags, sin comillas, sin título ni firma: no pongas el nombre de quien la manda al final (la firma la agrega la tarjeta).
 - No inventes datos personales que no te dieron.
 - Devolvé solo el texto de la dedicatoria.`
 
@@ -83,12 +89,13 @@ export async function POST(req: NextRequest) {
     const to = clip(body.to, 60)
     const from = clip(body.from, 60)
     const occasion = clip(body.occasion, 80)
+    const category = CATEGORIES[clip(body.category, 20)]
     const items = Array.isArray(body.items) ? body.items.slice(0, 6).map((x) => clip(x, 60)).filter(Boolean) : []
     const text = clip(body.text, 1200)
     const user =
       task === "mejorar"
-        ? `Mejorá esta dedicatoria manteniendo lo que la persona quiso decir y sus palabras importantes. Tono: ${tone}.${to ? ` Es para ${to}.` : ""}\n\nTexto original:\n${text}`
-        : `Escribí una dedicatoria. Tono: ${tone}.${to ? ` Es para ${to}.` : ""}${from ? ` La manda ${from}.` : ""}${occasion ? ` Ocasión: ${occasion}.` : ""}${items.length ? ` En la caja va: ${items.join(", ")} (podés mencionarlo sutilmente o no).` : ""}`
+        ? `Mejorá esta dedicatoria manteniendo lo que la persona quiso decir y sus palabras importantes. Tono: ${tone}.${category ? ` Tipo de mensaje: ${category}.` : ""}${to ? ` Es para ${to}.` : ""}\n\nTexto original:\n${text}`
+        : `Escribí una dedicatoria. Tono: ${tone}.${category ? ` Tipo de mensaje: ${category}.` : ""}${to ? ` Es para ${to}.` : ""}${from ? ` La manda ${from}.` : ""}${occasion ? ` Ocasión: ${occasion}.` : ""}${items.length ? ` En la caja va: ${items.join(", ")} (podés mencionarlo sutilmente o no).` : ""}`
     const out = await deepseek(LETTER_RULES, user, 260)
     if (!out) return NextResponse.json({ fallback: true })
     return NextResponse.json({ text: out.replace(/^["«]|["»]$/g, "") })

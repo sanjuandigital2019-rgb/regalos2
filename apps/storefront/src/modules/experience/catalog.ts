@@ -101,20 +101,21 @@ export const COMBOS: Combo[] = [
   { id: "ninos-dulce", name: "Tarde de juegos", audience: "ninos", description: "Rompecabezas de madera y chocolate.", items: ["rompecabezas", "chocolate-premium"], box: "S", finish: "marfil", ribbon: "dorado" },
   { id: "mujer-spa", name: "Ritual de calma", audience: "mujer", description: "Vela, jabones artesanales y té en hebras.", items: ["vela-aromatica-vainilla", "jabones-artesanales", "te-en-hebras"], box: "M", finish: "ciruela", ribbon: "dorado", badge: "Favorito" },
   { id: "mujer-verde", name: "Rincón verde", audience: "mujer", description: "Suculenta, taza pintada y chocolate.", items: ["suculenta-maceta", "taza-ceramica", "chocolate-premium"], box: "M", finish: "marfil", ribbon: "ciruela" },
-  { id: "hombre-mate", name: "Mateada de domingo", audience: "hombre", description: "Mate con bombilla, café de especialidad y alfajores.", items: ["set-mate", "cafe-especialidad", "alfajores-artesanales"], box: "M", finish: "kraft", ribbon: "ciruela", badge: "Nuevo" },
+  { id: "hombre-mate", name: "Mateada de domingo", audience: "hombre", description: "Mate con bombilla, café de especialidad y alfajores.", items: ["set-mate", "cafe-especialidad", "alfajores-artesanales"], box: "M", finish: "marfil", ribbon: "ciruela", badge: "Nuevo" },
   { id: "hombre-clasico", name: "Caballero", audience: "hombre", description: "Billetera de cuero y un Malbec Reserva.", items: ["billetera-cuero", "vino-malbec-reserva"], box: "M", finish: "ciruela", ribbon: "dorado" },
   { id: "adultos-brindis", name: "Brindis para dos", audience: "adultos", description: "Malbec Reserva, picada y chocolate.", items: ["vino-malbec-reserva", "tabla-quesos", "chocolate-premium"], box: "L", finish: "ciruela", ribbon: "dorado", badge: "Premium" },
-  { id: "adultos-cafe", name: "Sobremesa", audience: "adultos", description: "Taza pintada, café y alfajores.", items: ["taza-ceramica", "cafe-especialidad", "alfajores-artesanales"], box: "M", finish: "kraft", ribbon: "natural" },
+  { id: "adultos-cafe", name: "Sobremesa", audience: "adultos", description: "Taza pintada, café y alfajores.", items: ["taza-ceramica", "cafe-especialidad", "alfajores-artesanales"], box: "M", finish: "marfil", ribbon: "natural" },
   { id: "vos-pausa", name: "Mi pausa", audience: "para-vos", description: "Sales de baño, vela y un libro de relatos.", items: ["sales-de-bano", "vela-aromatica-vainilla", "libro-relatos"], box: "M", finish: "marfil", ribbon: "dorado", badge: "Autoregalo" },
   { id: "vos-dulce", name: "Dulce capricho", audience: "para-vos", description: "Chocolate, té en hebras y jabones.", items: ["chocolate-premium", "te-en-hebras", "jabones-artesanales"], box: "M", finish: "ciruela", ribbon: "natural" },
 ]
 
 export const comboById = (id: string) => COMBOS.find((c) => c.id === id)
 
+/** La caja va incluida en el precio: no se cobra ni se muestra aparte (pedido de los dueños) */
 export const BOXES = [
-  { code: "S", name: "Chica", slots: 2, capacity: 2, price: 1800, size: [1.7, 0.78, 1.25] },
-  { code: "M", name: "Mediana", slots: 3, capacity: 3, price: 2500, size: [2.35, 0.86, 1.4] },
-  { code: "L", name: "Grande", slots: 5, capacity: 5, price: 3500, size: [2.6, 0.92, 2.05] },
+  { code: "S", name: "Chica", slots: 2, capacity: 2, price: 0, size: [1.7, 0.78, 1.25] },
+  { code: "M", name: "Mediana", slots: 3, capacity: 3, price: 0, size: [2.35, 0.86, 1.4] },
+  { code: "L", name: "Grande", slots: 5, capacity: 5, price: 0, size: [2.6, 0.92, 2.05] },
 ] as const
 export type BoxCode = (typeof BOXES)[number]["code"]
 export const boxByCode = (code: BoxCode) => BOXES.find((b) => b.code === code)!
@@ -122,7 +123,6 @@ export const boxByCode = (code: BoxCode) => BOXES.find((b) => b.code === code)!
 export const FINISHES = [
   { id: "ciruela", name: "Ciruela", color: "#4e023f", inner: "#f5e6d2", foil: "#fec203" },
   { id: "marfil", name: "Marfil", color: "#efe2cd", inner: "#4e023f", foil: "#b8860b" },
-  { id: "kraft", name: "Kraft", color: "#9a6a3c", inner: "#f5e6d2", foil: "#4e023f" },
 ] as const
 export type FinishId = (typeof FINISHES)[number]["id"]
 export const finishById = (id: FinishId) => FINISHES.find((f) => f.id === id)!

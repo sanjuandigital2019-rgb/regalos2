@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-import { Audience, AUDIENCES, boxByCode, comboPrice, COMBOS, GIFTS, money } from "./catalog"
+import { Audience, AUDIENCES, comboPrice, COMBOS, GIFTS, money } from "./catalog"
 import ComboArt from "./combo-art"
 import { useSound } from "./sound"
 import { useXp } from "./state"
@@ -78,7 +78,7 @@ export default function StepElegir() {
                 <p className="text-sm text-[rgba(245,230,210,0.72)]">{c.description}</p>
                 <div className="mt-auto flex items-end justify-between pt-3">
                   <div>
-                    <div className="text-[11px] uppercase tracking-[0.14em] text-[rgba(245,230,210,0.5)]">Con caja {boxByCode(c.box).name.toLowerCase()}</div>
+                    <div className="text-[11px] uppercase tracking-[0.14em] text-[rgba(245,230,210,0.5)]">Caja y moño incluidos</div>
                     <div className="text-2xl font-bold text-[var(--brand-accent)]">{money(comboPrice(c))}</div>
                   </div>
                   <span className={`rounded-full px-4 py-2 text-sm font-bold transition ${active ? "bg-[var(--brand-accent)] text-[#3a0230]" : "bg-[rgba(245,230,210,0.1)] group-hover:bg-[rgba(245,230,210,0.18)]"}`}>

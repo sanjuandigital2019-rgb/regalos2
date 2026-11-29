@@ -3,16 +3,14 @@
 import { useRef, useState } from "react"
 
 import BoxStage, { BoxStageHandle } from "./box3d/box-stage"
-import { BOXES, BoxCode, boxByCode, FINISHES, giftByHandle, money, recommendBox, RIBBONS3D } from "./catalog"
+import { BOXES, BoxCode, boxByCode, FINISHES, giftByHandle, money, recommendBox } from "./catalog"
 import { useSound } from "./sound"
 import { useXp } from "./state"
 import { ChispitaSays, GiftThumb, GoldButton, Swatch } from "./ui"
 
 const FILLINGS = [
-  { id: "kraft", name: "Kraft", color: "#c8a46e" },
   { id: "marfil", name: "Marfil", color: "#f3e7d3" },
   { id: "ciruela", name: "Ciruela", color: "#7a1a64" },
-  { id: "dorado", name: "Dorado", color: "#e6b93c" },
 ]
 
 type Phase = "config" | "auto" | "manual" | "closing" | "done"
@@ -122,7 +120,7 @@ export default function StepCaja() {
   }
 
   const chispa = {
-    config: `${combo ? `Para «${combo.name}»` : "Para lo que elegiste"} te recomiendo la caja ${boxByCode(recommended).name.toLowerCase()}: entra todo justo y queda prolija. Elegí el color y el moño. ¿La ordenás vos o la ordeno yo?`,
+    config: `${combo ? `Para «${combo.name}»` : "Para lo que elegiste"} te recomiendo la caja ${boxByCode(recommended).name.toLowerCase()}: entra todo justo y queda prolija. Elegí el color y el papel de adentro. ¿La ordenás vos o la ordeno yo?`,
     auto: "Mirá: primero el papel de seda, después cada regalo en su lugar. Con cuidado, como si fuera para alguien de mi familia.",
     manual: picked
       ? `Ahora tocá en la caja el lugar dorado donde querés poner: ${giftByHandle(picked)?.short}.`
@@ -220,7 +218,6 @@ export default function StepCaja() {
                     )}
                     <span className="text-sm font-bold">{b.name}</span>
                     <span className={`text-[11px] ${on ? "text-[var(--brand-muted)]" : "text-[rgba(245,230,210,0.6)]"}`}>{b.capacity} lugares</span>
-                    <span className="text-xs font-semibold">{money(b.price)}</span>
                   </button>
                 )
               })}
@@ -231,14 +228,6 @@ export default function StepCaja() {
             <div className="flex gap-5">
               {FINISHES.map((f) => (
                 <Swatch key={f.id} color={f.color} label={f.name} active={s.finish === f.id} onClick={() => set({ finish: f.id })} />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset disabled={configLocked}>
-            <legend className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Moño</legend>
-            <div className="flex gap-5">
-              {RIBBONS3D.map((r) => (
-                <Swatch key={r.id} color={r.color} label={r.name} active={s.ribbon === r.id} onClick={() => set({ ribbon: r.id })} />
               ))}
             </div>
           </fieldset>
@@ -274,7 +263,7 @@ export default function StepCaja() {
           </div>
         )}
         <div className="flex items-center justify-between rounded-2xl bg-[rgba(245,230,210,0.05)] px-4 py-3 text-sm">
-          <span className="text-[rgba(245,230,210,0.7)]">Regalos + caja</span>
+          <span className="text-[rgba(245,230,210,0.7)]">Tu regalo, con caja y moño</span>
           <span className="font-bold text-[var(--brand-accent)]">{money(totals.gifts + totals.box)}</span>
         </div>
       </aside>

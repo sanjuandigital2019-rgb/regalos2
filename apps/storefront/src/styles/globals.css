@@ -567,3 +567,12 @@ textarea,
     width: 100%;
   }
 }
+/* Fondo de la portada: ciruela con puntitos amarillos, como en la marca */
+.brand-plum-dots {
+  background-color: var(--brand-primary);
+  background-image: radial-gradient(circle at 78% 42%, rgba(254, 194, 3, 0.2), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgba(122, 26, 100, 0.8), transparent 55%),
+    radial-gradient(rgba(254, 194, 3, 0.28) 1.4px, transparent 1.6px);
+  background-size: auto, auto, 24px 24px;
+  color: var(--brand-ivory);
+}

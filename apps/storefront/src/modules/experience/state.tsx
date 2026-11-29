@@ -29,11 +29,12 @@ export type XpState = {
   orderCode: string | null
 }
 
-const FILLING = "#c8a46e"
+const FILLING = "#f3e7d3"
 
 function fromCombo(c: Combo | undefined): Partial<XpState> {
   if (!c) return {}
-  return { comboId: c.id, items: [...c.items], box: c.box, finish: c.finish, ribbon: c.ribbon }
+  // El moño es siempre dorado: no se elige
+  return { comboId: c.id, items: [...c.items], box: c.box, finish: c.finish, ribbon: "dorado" }
 }
 
 type Api = {
