@@ -24,7 +24,7 @@ export const PRODUCTS: DemoProduct[] = [
   { handle: "suculenta-maceta", title: "Suculenta en maceta", price: 5500, kind: "product", tags: ["plantas", "agradecer", "mama"], size: 1, stock: { centro: 3, norte: 6, sur: 0 } },
   { handle: "vino-malbec-reserva", title: "Vino Malbec Reserva", price: 12000, kind: "product", tags: ["vinos", "pareja", "aniversario", "celebrar"], size: 2, stock: { centro: 4, norte: 0, sur: 10 } },
   { handle: "globo-metalizado", title: "Globo metalizado", price: 1200, kind: "extra", tags: ["cumpleanos"], size: 0, stock: { centro: 20, norte: 20, sur: 20 } },
-  { handle: "mono-papel-especial", title: "Moño y papel especial", price: 900, kind: "extra", tags: [], size: 0, stock: { centro: 40, norte: 40, sur: 40 } },
+  { handle: "mono-papel-especial", title: "Papel especial de regalo", price: 900, kind: "extra", tags: [], size: 0, stock: { centro: 40, norte: 40, sur: 40 } },
 ]
 
 export const productByHandle = (handle: string) => PRODUCTS.find((p) => p.handle === handle)
@@ -39,9 +39,9 @@ export type BoxCode = (typeof BOX_SIZES)[number]["code"]
 export const boxBySize = (code: BoxCode) => BOX_SIZES.find((b) => b.code === code)!
 
 export const RIBBONS = [
-  { id: "ciruela", name: "Moño ciruela", color: "#4e023f" },
-  { id: "dorado", name: "Moño dorado", color: "#d9a520" },
-  { id: "natural", name: "Moño natural", color: "#c9a77c" },
+  { id: "ciruela", name: "Cinta ciruela", color: "#4e023f" },
+  { id: "dorado", name: "Cinta dorada", color: "#d9a520" },
+  { id: "natural", name: "Cinta natural", color: "#c9a77c" },
 ] as const
 export const FILLINGS = [
   { id: "kraft", name: "Viruta kraft", color: "#c8a46e" },

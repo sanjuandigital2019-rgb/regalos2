@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 
-import BoxStage, { BoxStageHandle } from "./box3d/box-stage"
 
 import { Category, improveLetter, Tone, writeLetter } from "./ai"
 import { giftByHandle } from "./catalog"
@@ -10,7 +9,7 @@ import { giftUrl, qrDataUrl } from "./gift-link"
 import { LETTER_FONTS, LetterPaper, useHandwriting, useRecorder, WaxSeal } from "./letter"
 import { useSound } from "./sound"
 import { useXp } from "./state"
-import { ChispitaSays, GoldButton, GoldDust } from "./ui"
+import { ChispitaSays, GoldButton } from "./ui"
 
 const CATEGORIES: { id: Category; name: string; icon: string }[] = [
   { id: "amor", name: "Amor", icon: "♥" },
@@ -76,32 +75,11 @@ export default function StepDedicatoria() {
     hand.write(r.text, (t) => setL({ text: t }))
   }
 
-  const [phase, setPhase] = useState<"" | "sello" | "caja" | "lista">("")
-  const boxRef = useRef<BoxStageHandle>(null)
-  const ran = useRef(false)
-
   async function seal() {
     setSealing(true)
-    setPhase("sello")
     sound.play("seal")
-    await new Promise((r) => setTimeout(r, 1300))
-    setPhase("caja")
-  }
-
-  // La carta entra en la caja: se abre, aparecen los regalos, la mano deja el sobre, se cierra y se ata
-  async function letterIntoBox() {
-    const st = boxRef.current?.stage()
-    if (!st || ran.current) return
-    ran.current = true
-    await st.wait(0.4)
-    await st.untie()
-    await st.open()
-    await st.fillInstant(s.items)
-    await st.insertLetter(L.to)
-    await st.close()
-    await st.tie()
-    sound.play("success")
-    setPhase("lista")
+    await new Promise((r) => setTimeout(r, 1400))
+    next()
   }
 
   const chispa = rec.state === "recording"
@@ -117,34 +95,11 @@ export default function StepDedicatoria() {
       <div className={`relative transition-all duration-700 ${sealing ? "scale-[0.82] opacity-0 [transform:perspective(900px)_rotateX(70deg)_scale(0.6)]" : ""}`}>
         <LetterPaper to={L.to} from={L.from} text={shown} font={L.font} caret={hand.writing} audioSeconds={L.audioSeconds} qr={qr} />
       </div>
-      {phase === "sello" && (
+      {sealing && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
           <div className="xp-pop flex flex-col items-center gap-4">
             <WaxSeal size={150} className="drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)]" />
-            <p className="font-serif-xp text-3xl italic text-[var(--brand-ivory)]">Carta sellada</p>
-          </div>
-        </div>
-      )}
-      {(phase === "caja" || phase === "lista") && (
-        <div className="xp-theatre xp-fade fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-4" role="dialog" aria-modal="true" aria-label="Tu carta entra en la caja">
-          <GoldDust />
-          <h2 className="font-serif-xp relative text-center text-4xl font-semibold small:text-5xl">
-            {phase === "lista" ? <span className="xp-gold-text">¡Carta guardada!</span> : "Tu carta va adentro de la caja"}
-          </h2>
-          <p className="relative text-center text-[rgba(245,230,210,0.75)]">
-            {phase === "lista" ? "Quien lo reciba la va a encontrar al abrir el regalo." : "Mirá cómo la ponemos arriba de los regalos…"}
-          </p>
-          <BoxStage
-            ref={boxRef}
-            className="relative h-[62vh] w-full max-w-4xl"
-            config={{ box: s.box, finish: s.finish, ribbon: s.ribbon, filling: s.filling }}
-            tied
-            onReady={() => void letterIntoBox()}
-          />
-          <div className={`relative transition ${phase === "lista" ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-            <GoldButton onClick={next}>
-              Seguir con el envío <span aria-hidden>→</span>
-            </GoldButton>
+            <p className="font-serif-xp text-3xl italic text-[var(--brand-ivory)]">Carta cerrada</p>
           </div>
         </div>
       )}
@@ -294,7 +249,7 @@ export default function StepDedicatoria() {
         </div>
 
         <GoldButton onClick={seal} disabled={(!L.text.trim() && !L.audioUrl) || hand.writing || sealing}>
-          Sellar la carta y seguir <span aria-hidden>→</span>
+          Cerrar la carta y armar la caja <span aria-hidden>→</span>
         </GoldButton>
         {!L.text.trim() && !L.audioUrl && (
           <button type="button" onClick={next} className="-mt-2 text-sm font-semibold text-[rgba(245,230,210,0.6)] hover:text-[var(--brand-ivory)]">

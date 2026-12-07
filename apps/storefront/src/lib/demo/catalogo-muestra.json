@@ -152,14 +152,14 @@
     }
   },
   {
-    "title": "Moño y papel especial",
+    "title": "Papel especial de regalo",
     "handle": "mono-papel-especial",
     "sku": "EXTRA-MONO",
     "price": 900,
     "category": "Extras",
     "kind": "extra",
     "tags": [],
-    "description": "Envoltorio con papel de seda y moño de cinta.",
+    "description": "Envoltorio con papel de seda y cinta.",
     "stock": {
       "centro": 40,
       "norte": 40,

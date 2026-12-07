@@ -86,7 +86,7 @@ export const RECORRIDOS: Recorrido[] = [
         screen: "personalize",
         phase: "6 · Personalizar",
         title: "Una caja única",
-        text: "Moño, relleno y dedicatoria. La IA mejora lo que escribiste o te escribe una nueva. Vista previa de la caja y de la tarjeta antes de confirmar.",
+        text: "Cinta, relleno y dedicatoria. La IA mejora lo que escribiste o te escribe una nueva. Vista previa de la caja y de la tarjeta antes de confirmar.",
       },
       {
         screen: "login",
@@ -240,7 +240,7 @@ export const RECORRIDOS: Recorrido[] = [
       {
         screen: "personalize",
         phase: "Personalizar",
-        title: "Moño, relleno y dedicatoria",
+        title: "Cinta, relleno y dedicatoria",
         text: "Escribí algo corto y tocá “Mejorá lo que escribí”: la IA corrige y completa sin cambiar lo que quisiste decir.",
       },
       {

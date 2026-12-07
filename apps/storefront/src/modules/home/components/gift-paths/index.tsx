@@ -33,38 +33,41 @@ const PATHS: GiftPath[] = [
   },
 ]
 
+const ICONS = ["⚡", "✦", "❖"]
+
 const GiftPaths = () => {
   return (
-    <section className="content-container py-12 small:py-16" aria-labelledby="caminos">
-      <Heading level="h2" id="caminos" className="sr-only">
-        Cómo querés encontrar tu regalo
-      </Heading>
-      <ul className="grid grid-cols-1 small:grid-cols-3 gap-4">
-        {PATHS.map((path) => (
-          <li key={path.title}>
-            <LocalizedClientLink
-              href={path.href}
-              className="group flex h-full flex-col gap-3 border border-ui-border-base bg-ui-bg-base p-6 transition-shadow hover:shadow-elevation-card-hover"
-              data-testid={`gift-path-${path.href}`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <Heading level="h3" className="text-xl-semi text-ui-fg-base">
+    <section className="relative z-10 bg-[var(--brand-paper)] py-12 small:py-16" aria-labelledby="caminos">
+      <div className="content-container flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <span className="brand-eyebrow">Empezá por acá</span>
+          <Heading level="h2" id="caminos" className="font-serif-xp text-4xl font-semibold text-[var(--brand-ink)] small:text-5xl">
+            ¿Cómo querés encontrar tu regalo?
+          </Heading>
+        </div>
+        <ul className="grid grid-cols-1 gap-5 small:grid-cols-3">
+          {PATHS.map((path, i) => (
+            <li key={path.title}>
+              <LocalizedClientLink
+                href={path.href}
+                className="brand-plum-dots group relative flex h-full flex-col gap-4 overflow-hidden rounded-[28px] p-7 shadow-[0_30px_60px_-35px_rgba(43,10,36,0.8)] transition duration-300 hover:-translate-y-1.5"
+                data-testid={`gift-path-${path.href}`}
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-accent)] text-2xl text-[var(--brand-primary)] transition group-hover:rotate-6" aria-hidden>
+                  {ICONS[i]}
+                </span>
+                <Heading level="h3" className="font-serif-xp text-3xl font-semibold text-[var(--brand-ivory)]">
                   {path.title}
                 </Heading>
-                {path.badge && (
-                  <span className="shrink-0 rounded-full bg-ui-bg-subtle px-2 py-0.5 text-xsmall-regular text-ui-fg-subtle">
-                    {path.badge}
-                  </span>
-                )}
-              </div>
-              <Text className="text-ui-fg-subtle flex-1">{path.description}</Text>
-              <span className="text-small-plus text-ui-fg-interactive group-hover:underline">
-                {path.cta}
-              </span>
-            </LocalizedClientLink>
-          </li>
-        ))}
-      </ul>
+                <Text className="flex-1 text-[rgba(245,230,210,0.8)]">{path.description}</Text>
+                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--brand-ivory)] px-5 py-2.5 text-sm font-bold text-[var(--brand-primary)] group-hover:bg-[var(--brand-accent)]">
+                  {path.cta} <span aria-hidden>→</span>
+                </span>
+              </LocalizedClientLink>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }

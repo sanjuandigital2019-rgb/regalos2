@@ -308,11 +308,21 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   const [enabled, setEnabled] = useState(false)
   const [asked, setAsked] = useState(true)
   const lastWrite = useRef(0)
+  const startRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
       setAsked(saved !== null)
+      // Si ya eligió música, arranca sola con el primer toque (el navegador no deja antes)
+      if (saved === "si") {
+        const resume = (ev: Event) => {
+          window.removeEventListener("pointerdown", resume, true)
+          if ((ev.target as HTMLElement)?.closest?.("[data-sound-control]")) return
+          startRef.current?.()
+        }
+        window.addEventListener("pointerdown", resume, true)
+      }
     } catch {
       setAsked(false)
     }
@@ -343,6 +353,8 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     setAsked(true)
     save("si")
   }, [getEngine])
+
+  startRef.current = enable
 
   const disable = useCallback(() => {
     engine.current?.stop()
@@ -408,6 +420,7 @@ function SoundToggle() {
     <button
       type="button"
       onClick={s.toggle}
+      data-sound-control
       aria-pressed={s.enabled}
       aria-label={s.enabled ? "Apagar la música" : "Prender la música"}
       title={s.enabled ? "Apagar la música" : "Prender la música"}

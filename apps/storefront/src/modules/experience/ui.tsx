@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 
 import Chispa from "@modules/guide/chispa"
+import { usePhotos } from "./photos"
 import { useSound } from "./sound"
 
 /** Chispita hablando: el texto aparece de a poco, como si lo dijera en el momento */
@@ -111,8 +112,8 @@ export function Swatch({ color, active, label, onClick }: { color: string; activ
 
 export const XP_STEPS = [
   { id: "elegir", name: "Elegí" },
-  { id: "caja", name: "La caja" },
   { id: "dedicatoria", name: "Dedicatoria" },
+  { id: "caja", name: "La caja" },
   { id: "viaje", name: "El viaje" },
   { id: "pago", name: "Pago" },
   { id: "listo", name: "¡Listo!" },
@@ -160,9 +161,10 @@ export function StepBar({ step, onGo, reached }: { step: XpStep; reached: number
 }
 
 export function GiftThumb({ handle, size = 56, className = "" }: { handle: string; size?: number; className?: string }) {
+  const { src } = usePhotos()
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/productos/${handle}.svg`} alt="" width={size} height={size} className={`shrink-0 rounded-2xl object-cover ${className}`} style={{ width: size, height: size }} />
+    <img src={src(handle)} alt="" width={size} height={size} className={`shrink-0 rounded-2xl object-cover ${className}`} style={{ width: size, height: size }} />
   )
 }
 

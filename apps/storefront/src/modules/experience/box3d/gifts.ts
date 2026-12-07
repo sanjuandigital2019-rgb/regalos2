@@ -256,6 +256,7 @@ export function buildGift(gift: Gift, maxFoot: number, maxHeight: number) {
   const g = new THREE.Group()
   g.add(inner)
   g.userData.height = size.y * scale
+  g.userData.depth = size.z * scale
   g.userData.handle = gift.handle
   return g
 }

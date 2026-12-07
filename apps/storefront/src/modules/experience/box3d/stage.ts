@@ -114,6 +114,15 @@ export class GiftStage {
   private tissue = new THREE.Group()
   private slotMarkers: THREE.Mesh[] = []
   private hand = new THREE.Group()
+  private palm: THREE.Mesh | null = null
+  private arm = new THREE.Group()
+  private fingerRoot = new THREE.Group()
+  private thumbRoot = new THREE.Group()
+  private fingerJoints: { joint: THREE.Object3D; i: number }[] = []
+  private thumbJoints: { joint: THREE.Object3D; i: number }[] = []
+  private held: THREE.Object3D | null = null
+  private table: THREE.Group[] = []
+  private envelope: THREE.Mesh | null = null
   private sparkles: THREE.Points | null = null
   private dust: THREE.Points | null = null
   private pedestal: THREE.Mesh | null = null
@@ -124,7 +133,7 @@ export class GiftStage {
   private dims = { w: 2, h: 0.8, d: 1.4 }
   private cfg: StageConfig
   private events: StageEvents
-  private view = { elev: 0.42, yaw: 0, targetYaw: 0, dist: 1, zoom: 1 }
+  private view = { elev: 0.42, yaw: 0, targetYaw: 0, dist: 1, zoom: 1, focusZ: 0 }
   private drag: { x: number; y: number; yaw: number; moved: boolean } | null = null
   private visible = true
   private observer: IntersectionObserver
@@ -195,13 +204,13 @@ export class GiftStage {
   // ---------- Construcción ----------
 
   private buildPedestal() {
-    const geo = new THREE.CylinderGeometry(2.0, 2.1, 0.16, 96)
+    const geo = new THREE.CylinderGeometry(2.4, 2.5, 0.16, 96)
     const m = mat("#f7eddf", { rough: 0.35, clear: 0.6, sheen: 0.3 })
     this.pedestal = new THREE.Mesh(geo, m)
     this.pedestal.position.y = -0.08
     this.pedestal.receiveShadow = true
     this.world.add(this.pedestal)
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.02, 0.018, 12, 160), mat("#e4b43a", { rough: 0.25, metal: 0.9 }))
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.018, 12, 160), mat("#e4b43a", { rough: 0.25, metal: 0.9 }))
     ring.rotation.x = Math.PI / 2
     ring.position.y = 0.0
     this.world.add(ring)
@@ -223,9 +232,9 @@ export class GiftStage {
   }
 
   /**
-   * Mano realista: palma, nudillos, cuatro dedos de tres falanges con uñas, pulgar oponible,
-   * muñeca y el puño de una camisa ciruela con gemelo dorado. Toma el regalo de arriba,
-   * con los dedos de un lado y el pulgar del otro.
+   * Mano realista que agarra desde arriba: los dedos de un lado, el pulgar del otro y la palma
+   * que los une. Se abre y se cierra, y se adapta al ancho de lo que toma (ver setGrip).
+   * El origen de la mano es el punto de agarre, entre las yemas.
    */
   private buildHand() {
     const skin = mat("#e7b08a", { rough: 0.48, sheen: 0.55, clear: 0.08 })
@@ -239,71 +248,83 @@ export class GiftStage {
       parent.add(mesh)
       return mesh
     }
-    // Palma: un poco más ancha abajo, con el dorso redondeado
-    const palm = add(this.hand, new RoundedBoxGeometry(0.3, 0.3, 0.12, 6, 0.055), skin, 0, -0.02, 0)
-    palm.scale.set(1, 1, 0.95)
-    add(this.hand, new THREE.SphereGeometry(0.075, 24, 18), skin, -0.08, -0.05, 0.035).scale.set(1, 1.5, 0.6) // eminencia del meñique
-    add(this.hand, new THREE.SphereGeometry(0.08, 24, 18), skin, 0.09, 0.0, 0.04).scale.set(1, 1.4, 0.7) // base del pulgar
+    this.palm = add(this.hand, new RoundedBoxGeometry(0.29, 0.11, 0.2, 6, 0.05), skin, 0, 0.29, 0)
 
-    // Dedos: [x, largo de cada falange, radio, curvatura]
     const FINGERS: [number, number[], number][] = [
-      [-0.108, [0.085, 0.06, 0.05], 0.026],
-      [-0.036, [0.1, 0.07, 0.056], 0.03],
-      [0.036, [0.108, 0.074, 0.058], 0.031],
-      [0.104, [0.098, 0.068, 0.054], 0.03],
+      [-0.108, [0.085, 0.06, 0.05], 0.027],
+      [-0.036, [0.1, 0.07, 0.056], 0.031],
+      [0.036, [0.108, 0.074, 0.058], 0.032],
+      [0.104, [0.098, 0.068, 0.054], 0.031],
     ]
+    this.fingerRoot.position.y = 0.27
+    this.hand.add(this.fingerRoot)
+    this.fingerJoints = []
     for (const [x, lens, r] of FINGERS) {
-      add(this.hand, new THREE.SphereGeometry(r * 1.08, 16, 12), skinDark, x, -0.165, -0.012) // nudillo
+      add(this.fingerRoot, new THREE.SphereGeometry(r * 1.12, 16, 12), skinDark, x, 0, 0)
       let joint: THREE.Object3D = new THREE.Group()
-      joint.position.set(x, -0.165, 0)
-      joint.rotation.x = -0.18
-      joint.rotation.z = x * -0.5
-      this.hand.add(joint)
+      joint.position.x = x
+      this.fingerRoot.add(joint)
       lens.forEach((len, i) => {
         const rr = r * (1 - i * 0.1)
-        const seg = add(joint, new THREE.CapsuleGeometry(rr, len, 6, 14), skin, 0, -len / 2, 0)
-        seg.scale.set(1, 1, 0.9)
+        this.fingerJoints.push({ joint, i })
+        add(joint, new THREE.CapsuleGeometry(rr, len, 6, 14), skin, 0, -len / 2, 0)
         if (i === lens.length - 1) {
-          const n = add(joint, new THREE.SphereGeometry(rr * 0.85, 14, 10), nail, 0, -len * 0.72, -rr * 0.55)
-          n.scale.set(0.95, 1.25, 0.35)
+          add(joint, new THREE.SphereGeometry(rr * 0.85, 14, 10), nail, 0, -len * 0.72, -rr * 0.55).scale.set(0.95, 1.25, 0.35)
         }
         const next = new THREE.Group()
-        next.position.y = -len - rr * 0.4
-        next.rotation.x = -0.32 - i * 0.12
+        next.position.y = -len - rr * 0.25
         joint.add(next)
         joint = next
       })
     }
-    // Pulgar: sale del costado, baja y se cierra hacia los dedos
+    this.thumbRoot.position.set(0.07, 0.25, 0)
+    this.hand.add(this.thumbRoot)
+    this.thumbJoints = []
+    add(this.thumbRoot, new THREE.SphereGeometry(0.052, 18, 14), skin, 0, 0.01, 0)
     let t: THREE.Object3D = new THREE.Group()
-    t.position.set(0.13, -0.04, 0.05)
-    t.rotation.set(0.35, 0, 0.55)
-    this.hand.add(t)
-    ;[0.08, 0.065].forEach((len, i) => {
-      add(t, new THREE.CapsuleGeometry(0.034 - i * 0.003, len, 6, 14), skin, 0, -len / 2, 0)
-      if (i === 1) {
-        const n = add(t, new THREE.SphereGeometry(0.028, 14, 10), nail, 0, -len * 0.7, 0.022)
-        n.scale.set(0.95, 1.25, 0.35)
-      }
+    this.thumbRoot.add(t)
+    ;[0.095, 0.075].forEach((len, i) => {
+      this.thumbJoints.push({ joint: t, i })
+      add(t, new THREE.CapsuleGeometry(0.038 - i * 0.004, len, 6, 14), skin, 0, -len / 2, 0)
+      if (i === 1) add(t, new THREE.SphereGeometry(0.03, 14, 10), nail, 0, -len * 0.7, 0.024).scale.set(0.95, 1.25, 0.35)
       const next = new THREE.Group()
-      next.position.y = -len - 0.012
-      next.rotation.set(-0.25, 0, -0.45)
+      next.position.y = -len - 0.01
       t.add(next)
       t = next
     })
-    // Muñeca y puño de camisa con gemelo
-    add(this.hand, new THREE.CylinderGeometry(0.105, 0.13, 0.2, 32), skin, 0, 0.22, 0)
+    // Muñeca, puño de camisa con gemelo y manga: se inclinan hacia atrás para no tapar la vista
+    this.arm.position.y = 0.3
+    this.arm.rotation.x = -0.28
+    this.hand.add(this.arm)
+    add(this.arm, new THREE.CylinderGeometry(0.1, 0.125, 0.2, 32), skin, 0, 0.12, 0)
     const shirt = mat("#4e023f", { rough: 0.78, sheen: 0.9 })
     shirt.sheenColor = new THREE.Color("#c77fb0")
-    add(this.hand, new THREE.CylinderGeometry(0.158, 0.15, 0.17, 40), mat("#fbf6ee", { rough: 0.7, sheen: 0.5 }), 0, 0.37, 0)
-    add(this.hand, new THREE.CylinderGeometry(0.165, 0.165, 0.025, 40), mat("#efe2cd", { rough: 0.7 }), 0, 0.29, 0)
-    const cuff = add(this.hand, new THREE.SphereGeometry(0.03, 16, 12), mat("#e4b43a", { rough: 0.2, metal: 0.95 }), 0, 0.37, 0.158)
-    cuff.scale.set(1, 1, 0.5)
-    add(this.hand, new THREE.CylinderGeometry(0.19, 0.165, 3.1, 40), shirt, 0, 2.0, 0)
+    add(this.arm, new THREE.CylinderGeometry(0.152, 0.145, 0.17, 40), mat("#fbf6ee", { rough: 0.7, sheen: 0.5 }), 0, 0.28, 0)
+    add(this.arm, new THREE.SphereGeometry(0.03, 16, 12), mat("#e4b43a", { rough: 0.2, metal: 0.95 }), 0, 0.28, 0.152).scale.set(1, 1, 0.5)
+    add(this.arm, new THREE.CylinderGeometry(0.19, 0.16, 3.2, 40), shirt, 0, 1.96, 0)
     this.hand.visible = false
-    this.hand.rotation.x = 0.12
-    this.hand.scale.setScalar(1.35)
+    this.hand.scale.setScalar(1.45)
+    // De costado: se ven el pulgar de un lado y los dedos del otro cerrándose sobre el regalo
+    this.hand.rotation.y = 1.12
     this.world.add(this.hand)
+    this.setGrip(0.14, 0)
+  }
+
+  /** half: medio ancho de lo que toma (en el mundo); k: 0 mano abierta, 1 cerrada */
+  private setGrip(half: number, k: number) {
+    const r = Math.max(0.07, Math.min(0.26, half)) / this.hand.scale.x
+    const spread = r + 0.09 * (1 - k)
+    this.fingerRoot.position.z = -spread
+    this.thumbRoot.position.z = spread
+    this.palm!.scale.z = (spread * 2 + 0.09) / 0.2
+    this.arm.position.z = -spread * 0.35
+    const OPEN = [0.3, -0.06, -0.1]
+    const CLOSED = [-0.08, -0.3, -0.42]
+    for (const f of this.fingerJoints) f.joint.rotation.x = lerp(OPEN[f.i], CLOSED[f.i], k)
+    const T_OPEN = [-0.38, 0.05]
+    const T_CLOSED = [0.12, 0.36]
+    for (const f of this.thumbJoints) f.joint.rotation.x = lerp(T_OPEN[f.i], T_CLOSED[f.i], k)
+    this.thumbRoot.rotation.z = lerp(0.25, 0.05, k)
   }
 
   private disposeGroup(g: THREE.Object3D) {
@@ -327,6 +348,12 @@ export class GiftStage {
       g.removeFromParent()
     }
     this.placed = []
+    this.table = []
+    this.envelope = null
+    if (this.held) {
+      this.hand.remove(this.held)
+      this.held = null
+    }
     this.slotMarkers = []
     this.ribbonBands = []
 
@@ -455,6 +482,8 @@ export class GiftStage {
     this.world.add(this.base)
     this.world.add(this.lid)
     this.lidOpen = false
+    this.view.zoom = 1
+    this.view.focusZ = 0
     this.frame()
   }
 
@@ -534,8 +563,9 @@ export class GiftStage {
     if (aspect < 1.1) dist *= 1 + (1.1 - aspect) * 1.1
     dist *= this.view.zoom
     const el = this.view.elev
-    this.camera.position.set(0, h * 0.5 + Math.sin(el) * dist, Math.cos(el) * dist)
-    this.camera.lookAt(0, h * 0.45, 0)
+    const fz = this.view.focusZ
+    this.camera.position.set(0, h * 0.5 + Math.sin(el) * dist, fz + Math.cos(el) * dist)
+    this.camera.lookAt(0, h * 0.45, fz)
   }
 
   private resize() {
@@ -657,53 +687,103 @@ export class GiftStage {
     this.slotMarkers.forEach((m, i) => (m.visible = free.includes(i)))
   }
 
-  /** La mano trae el regalo, lo baja en el lugar y se va */
+  /** Los regalos (y la carta) esperan sobre la mesa, delante de la caja, para que la mano los tome */
+  async layTable(handles: string[], letterTo: string | null) {
+    const slots = this.slots()
+    const { h, d, w } = this.dims
+    const count = handles.length + (letterTo === null ? 0 : 1)
+    const step = Math.min(0.62, (w + 0.9) / Math.max(1, count))
+    const x = (i: number) => (i - (count - 1) / 2) * step
+    const z = d / 2 + 0.42
+    this.table = []
+    handles.forEach((handle, i) => {
+      const gift = giftByHandle(handle)
+      if (!gift) return
+      const item = buildGift(gift, slots[0].foot, h * 0.86)
+      item.position.set(x(i), 0.01, z)
+      item.scale.setScalar(0.001)
+      this.base.add(item)
+      this.table.push(item)
+    })
+    if (letterTo !== null) {
+      const tex = await this.envelopeTexture(letterTo)
+      const EW = Math.min(0.62, step * 0.98)
+      const EH = EW * (680 / 1024)
+      const paper = mat("#f3e6cf", { rough: 0.8, sheen: 0.4 })
+      const front = mat("#ffffff", { rough: 0.75, sheen: 0.3 })
+      front.map = tex
+      const env = new THREE.Mesh(new THREE.BoxGeometry(EW, EH, 0.012), [paper, paper, paper, paper, front, paper])
+      env.castShadow = true
+      env.rotation.x = -Math.PI / 2
+      env.position.set(x(count - 1), 0.016, z)
+      env.userData.depth = EH
+      env.scale.setScalar(0.001)
+      this.base.add(env)
+      this.envelope = env
+    }
+    const all: THREE.Object3D[] = [...this.table, ...(this.envelope ? [this.envelope] : [])]
+    const z0 = this.view.zoom
+    const f0 = this.view.focusZ
+    void this.tween(0.8, (k) => {
+      this.view.zoom = lerp(z0, 1.3, k)
+      this.view.focusZ = lerp(f0, d * 0.22, k)
+    })
+    await this.tween(0.55, (k) => all.forEach((o) => o.scale.setScalar(Math.max(0.001, k))), ease.back)
+  }
+
+  private move(to: THREE.Vector3, seconds: number, arc = 0) {
+    const from = this.hand.position.clone()
+    return this.tween(seconds, (k) => {
+      this.hand.position.lerpVectors(from, to, k)
+      this.hand.position.y += Math.sin(k * Math.PI) * arc
+    })
+  }
+
+  /** La mano va hasta el objeto, cierra los dedos, lo levanta, lo lleva y lo suelta */
+  private async carry(obj: THREE.Object3D, height: number, half: number, target: THREE.Vector3) {
+    const { h } = this.dims
+    const gripAt = (p: THREE.Vector3) => new THREE.Vector3(p.x, p.y + Math.max(0, height - Math.min(0.13, height * 0.45)), p.z)
+    const lift = (p: THREE.Vector3) => new THREE.Vector3(p.x, h + height + 0.45, p.z)
+    const source = obj.position.clone()
+    if (!this.hand.visible) {
+      this.hand.position.set(source.x + 1.6, h + 2.8, source.z + 0.4)
+      this.hand.visible = true
+    }
+    this.setGrip(half, 0)
+    await this.move(lift(source), 0.55, 0.15)
+    await this.move(gripAt(source), 0.38)
+    await this.tween(0.28, (k) => this.setGrip(half, k))
+    this.hand.attach(obj)
+    this.held = obj
+    this.events.onSound?.("place")
+    await this.wait(0.08)
+    await this.move(lift(source), 0.34)
+    await this.move(lift(target), 0.55, 0.3)
+    await this.move(gripAt(target), 0.45)
+    this.base.attach(obj)
+    this.held = null
+    obj.position.copy(target)
+    this.events.onSound?.("place")
+    await this.tween(0.25, (k) => this.setGrip(half, 1 - k))
+    await this.move(lift(target), 0.3)
+  }
+
+  /** Retira la mano de la escena */
+  async leave() {
+    if (!this.hand.visible) return
+    await this.move(new THREE.Vector3(-2.2, this.dims.h + 3, 0.6), 0.5)
+    this.hand.visible = false
+  }
+
+  /** Toma de la mesa el regalo y lo acomoda en ese lugar de la caja */
   async place(handle: string, slot: number) {
-    const gift = giftByHandle(handle)
-    if (!gift) return
+    const item = this.table.find((it) => it.userData.handle === handle)
+    if (!item) return
+    this.table = this.table.filter((it) => it !== item)
     const slots = this.slots()
     const s = slots[Math.min(slot, slots.length - 1)]
-    const { h } = this.dims
-    const item = buildGift(gift, s.foot, h * 0.86)
-    const ih = item.userData.height as number
-    // La mano está agrandada: el regalo se achica en proporción para que quede de su tamaño
-    const HS = this.hand.scale.x
-    const GRIP = 0.36 * HS
-    const floor = WALL + 0.05
-    item.scale.multiplyScalar(1 / HS)
-    item.position.set(0, -0.36 - ih / HS, 0)
-    // Compensa la inclinación de la mano para que el regalo quede derecho al soltarlo
-    item.rotation.x = -this.hand.rotation.x
-    this.hand.add(item)
-    this.hand.visible = true
-    const side = slot % 2 === 0 ? 1 : -1
-    const from = new THREE.Vector3(s.x + side * 2.8, h + 3.2, s.z + 0.8)
-    const hover = new THREE.Vector3(s.x, h + 0.3 + ih + GRIP, s.z)
-    const down = new THREE.Vector3(s.x, floor + ih + GRIP, s.z)
-    this.hand.position.copy(from)
-    this.hand.rotation.z = side * 0.35
-    await this.tween(0.75, (k) => {
-      this.hand.position.lerpVectors(from, hover, k)
-      this.hand.position.y += Math.sin(k * Math.PI) * 0.35
-      this.hand.rotation.z = lerp(side * 0.35, 0, k)
-      item.rotation.y = lerp(side * 0.8, 0, k)
-    })
-    await this.tween(0.5, (k) => this.hand.position.lerpVectors(hover, down, k), ease.inOut)
-    // Suelta el regalo: pasa a ser parte de la caja
-    this.base.attach(item)
+    await this.carry(item, item.userData.height as number, (item.userData.depth as number) / 2, new THREE.Vector3(s.x, WALL + 0.05, s.z))
     this.placed.push(item)
-    this.events.onSound?.("place")
-    const sy = item.scale.y
-    void this.tween(0.35, (k) => {
-      const q = Math.sin(k * Math.PI)
-      item.scale.y = sy * (1 - q * 0.06)
-    }, ease.linear)
-    const exit = new THREE.Vector3(s.x - side * 2.4, h + 3.4, s.z + 0.5)
-    await this.tween(0.55, (k) => {
-      this.hand.position.lerpVectors(down, exit, ease.in(k))
-      this.hand.rotation.z = lerp(0, -side * 0.3, k)
-    }, ease.linear)
-    this.hand.visible = false
   }
 
   /** Para quien recibe: los regalos ya están adentro y aparecen con un saltito */
@@ -805,61 +885,28 @@ export class GiftStage {
     return tex
   }
 
-  /** La mano trae la carta en su sobre y la deja arriba de los regalos, inclinada para que se lea */
-  async insertLetter(to: string) {
-    const tex = await this.envelopeTexture(to)
-    const { h, w } = this.dims
-    const EW = Math.min(1.0, w * 0.5)
-    const EH = EW * (680 / 1024)
-    const paper = mat("#f3e6cf", { rough: 0.8, sheen: 0.4 })
-    const front = mat("#ffffff", { rough: 0.75, sheen: 0.3 })
-    front.map = tex
-    const env = new THREE.Mesh(new THREE.BoxGeometry(EW, EH, 0.012), [paper, paper, paper, paper, front, paper])
-    env.castShadow = true
-    const HS = this.hand.scale.x
-    const GRIP = 0.36 * HS
-    // Se toma del borde de arriba: el sobre cuelga de los dedos
-    env.scale.setScalar(1 / HS)
-    env.position.set(0, -0.36 - EH / 2 / HS + 0.03, 0.02)
-    env.rotation.x = -this.hand.rotation.x
-    this.hand.add(env)
-    this.hand.visible = true
-
+  /** La mano toma la carta de la mesa y la deja arriba de los regalos, inclinada para que se lea */
+  async insertLetter() {
+    const env = this.envelope
+    if (!env) return
+    const { h } = this.dims
     const top = this.placed.reduce((m, it) => Math.max(m, (it.userData.height as number) ?? 0), 0)
-    const restY = Math.min(WALL + 0.05 + top + 0.03, h - 0.07)
-    const from = new THREE.Vector3(1.8, h + 3.3, 1.2)
-    const hover = new THREE.Vector3(0, h + 0.5 + EH + GRIP, 0.05)
-    const down = new THREE.Vector3(0, restY + EH * 0.55 + GRIP, 0.05)
-    this.hand.position.copy(from)
-    this.hand.rotation.z = 0.3
-    await this.tween(0.8, (k) => {
-      this.hand.position.lerpVectors(from, hover, k)
-      this.hand.position.y += Math.sin(k * Math.PI) * 0.3
-      this.hand.rotation.z = lerp(0.3, 0, k)
-    })
-    // La cámara se acerca para que se vea bien el sobre
-    const z0 = this.view.zoom
+    const restY = Math.min(WALL + 0.05 + top + 0.03, h - 0.09)
+    await this.carry(env, 0, (env.userData.depth as number) / 2, new THREE.Vector3(0, restY, 0.05))
+    this.envelope = null
+    void this.leave()
     const e0 = this.view.elev
-    void this.tween(0.9, (k) => {
-      this.view.zoom = lerp(z0, 0.8, k)
-      this.view.elev = lerp(e0, 0.95, k)
-    })
-    await this.wait(0.25)
-    await this.tween(0.6, (k) => this.hand.position.lerpVectors(hover, down, k))
-    this.base.attach(env)
-    this.events.onSound?.("place")
-    const p0 = env.position.clone()
+    const z0 = this.view.zoom
+    const f0 = this.view.focusZ
     const r0 = env.rotation.x
-    const exit = new THREE.Vector3(-2.2, h + 3.4, 0.6)
-    void this.tween(0.55, (k) => this.hand.position.lerpVectors(down, exit, ease.in(k)), ease.linear).then(() => (this.hand.visible = false))
-    // El sobre se apoya despacito, casi acostado, mirando hacia adelante
-    await this.tween(0.7, (k) => {
-      env.position.y = lerp(p0.y, restY, k)
-      env.position.z = lerp(p0.z, 0.05, k)
+    await this.tween(0.8, (k) => {
       env.rotation.x = lerp(r0, -Math.PI / 2 + 0.35, k)
-    }, ease.out)
+      this.view.elev = lerp(e0, 0.95, k)
+      this.view.zoom = lerp(z0, 0.85, k)
+      this.view.focusZ = lerp(f0, 0, k)
+    })
     this.events.onSound?.("sparkle")
-    await this.wait(1.2)
+    await this.wait(1)
   }
 
   async close() {
@@ -872,7 +919,9 @@ export class GiftStage {
     const r0 = this.lid.rotation.x
     const e0 = this.view.elev
     const zc = this.view.zoom
+    const fc = this.view.focusZ
     await this.tween(1.0, (k) => {
+      this.view.focusZ = lerp(fc, 0, k)
       this.lid.position.y = lerp(p0.y, y1 + 0.35, k)
       this.lid.position.z = lerp(p0.z, 0, k)
       this.lid.rotation.x = lerp(r0, 0, k)

@@ -36,8 +36,8 @@ export default async function Home(props: {
     <>
       <Welcome />
       <ComboHero />
-      <ComboGrid />
       <GiftPaths />
+      <ComboGrid />
       <WhatIs />
       {collections.length > 0 && (
         <div className="py-12">

@@ -54,7 +54,7 @@ export function PersonalizeScreen() {
       <div className="grid gap-5 small:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-4">
           <div>
-            <div className="mb-2 text-sm font-semibold">Moño</div>
+            <div className="mb-2 text-sm font-semibold">Cinta</div>
             <div className="flex flex-wrap gap-2">
               {RIBBONS.map((r) => (
                 <Chip key={r.id} active={s.ribbon === r.id} onClick={() => set({ ribbon: r.id })}>

@@ -3,11 +3,11 @@
 import { useState } from "react"
 
 import { DELIVERY_SLOTS } from "@modules/demo/data"
-import { audienceById, boxByCode, finishById, giftByHandle, money, ribbonById } from "./catalog"
+import { boxByCode, finishById, giftByHandle, money } from "./catalog"
 import { letterFont } from "./letter"
 import { OrderRecord, useOrders, useProfile } from "./local"
 import { useSound } from "./sound"
-import { useXp } from "./state"
+import { boxPrice, useXp } from "./state"
 import { ChispitaSays, GiftThumb, GoldButton } from "./ui"
 
 const field =
@@ -25,7 +25,7 @@ function GoogleG() {
 }
 
 export default function StepPago() {
-  const { s, set, next, totals, combo } = useXp()
+  const { s, set, next, go, totals, removeFromCart } = useXp()
   const sound = useSound()
   const [profile, setProfile] = useProfile()
   const [, setOrders] = useOrders()
@@ -54,65 +54,80 @@ export default function StepPago() {
       createdAt: new Date().toISOString(),
       customer: profile?.name ?? "Invitado",
       email: profile?.email ?? "",
-      comboName: combo?.name ?? "Armado a gusto",
-      audience: combo ? audienceById(combo.audience).name : s.forMe ? "Para vos" : "A gusto",
-      items: s.items,
-      box: s.box,
+      comboName: s.cart.length > 1 ? `${s.cart.length} cajas` : (s.cart[0]?.name ?? "Armada a tu gusto"),
+      audience: s.forMe ? "Para vos" : "A gusto",
+      items: s.cart.flatMap((b) => b.items),
+      box: s.cart.map((b) => b.box).join("+"),
       total: totals.total,
       shipping: totals.shipping,
       mode: "envio",
       destination: s.dest?.label ?? "",
       slot: slot?.name ?? "",
       day: s.day,
-      hasAudio: !!s.letter.audioUrl,
-      hasLetter: !!s.letter.text.trim(),
+      hasAudio: s.cart.some((b) => !!b.letter.audioUrl),
+      hasLetter: s.cart.some((b) => !!b.letter.text.trim()),
       status: "pagado",
     }
     setOrders((prev) => [order, ...prev].slice(0, 200))
     setPay("approved")
     sound.play("success")
-    set({ orderCode: code })
     await new Promise((r) => setTimeout(r, 1400))
+    set({ orderCode: code, paid: s.cart, cart: [] })
     next()
   }
 
   return (
     <div className="grid gap-6 pb-10 small:grid-cols-[minmax(0,1fr)_420px] small:items-start">
-      {/* Resumen del regalo */}
-      <section className="flex flex-col gap-5 rounded-[32px] xp-glass p-6 small:p-8" aria-label="Tu regalo">
+      {/* Resumen del carrito */}
+      <section className="flex flex-col gap-5 rounded-[32px] xp-glass p-6 small:p-8" aria-label="Tu carrito">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-serif-xp text-4xl italic">Tu regalo</h2>
-          <span className="text-sm text-[rgba(245,230,210,0.6)]">{combo?.name ?? "Armado a tu gusto"}</span>
+          <h2 className="font-serif-xp text-4xl italic">{s.cart.length > 1 ? "Tus regalos" : "Tu regalo"}</h2>
+          <button type="button" onClick={() => go("elegir")} className="text-sm font-semibold text-[var(--brand-accent)] hover:underline">
+            + Armar otra caja
+          </button>
         </div>
-        <ul className="flex flex-col divide-y divide-[rgba(245,230,210,0.1)]">
-          {s.items.map((h) => {
-            const g = giftByHandle(h)
-            return (
-              <li key={h} className="flex items-center gap-4 py-3">
-                <GiftThumb handle={h} size={52} />
-                <span className="flex-1 text-[15px]">{g?.title}</span>
-                <span className="text-[15px] text-[rgba(245,230,210,0.8)]">{money(g?.price ?? 0)}</span>
-              </li>
-            )
-          })}
-          <li className="flex items-center gap-4 py-3">
-            <span className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl" style={{ background: finishById(s.finish).color }}>
-              <span className="h-2 w-8 rounded-full" style={{ background: ribbonById(s.ribbon).color }} />
-            </span>
-            <span className="flex-1 text-[15px]">
-              Caja {boxByCode(s.box).name.toLowerCase()} {finishById(s.finish).name.toLowerCase()}, moño {ribbonById(s.ribbon).name.toLowerCase()}
-            </span>
-            <span className="text-[15px] text-[rgba(245,230,210,0.8)]">Incluida</span>
-          </li>
-        </ul>
-        {(s.letter.text || s.letter.audioUrl) && (
-          <div className="xp-paper rounded-md px-5 py-4">
-            <div className={`${letterFont(s.letter.font).className} line-clamp-3 text-xl`}>{s.letter.text || "Mensaje de voz"}</div>
-            <div className="mt-2 font-fell text-xs italic opacity-70">
-              Dedicatoria con QR{s.letter.audioUrl ? " y mensaje de voz" : ""}
+        {s.cart.map((b, k) => (
+          <article key={b.id} className="rounded-3xl bg-[rgba(245,230,210,0.05)] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-semibold">
+                Caja {k + 1}: {b.name}
+              </h3>
+              <span className="flex items-center gap-3">
+                <span className="font-bold text-[var(--brand-accent)]">{money(boxPrice(b))}</span>
+                {s.cart.length > 1 && pay === "idle" && (
+                  <button type="button" onClick={() => removeFromCart(b.id)} className="text-xs text-[rgba(245,230,210,0.6)] hover:text-[#ffb4a6]">
+                    Quitar
+                  </button>
+                )}
+              </span>
             </div>
-          </div>
-        )}
+            <ul className="mt-2 flex flex-col divide-y divide-[rgba(245,230,210,0.1)]">
+              {b.items.map((h) => {
+                const g = giftByHandle(h)
+                return (
+                  <li key={h} className="flex items-center gap-3 py-2">
+                    <GiftThumb handle={h} size={40} />
+                    <span className="flex-1 text-sm">{g?.title}</span>
+                    <span className="text-sm text-[rgba(245,230,210,0.8)]">{money(g?.price ?? 0)}</span>
+                  </li>
+                )
+              })}
+              <li className="flex items-center gap-3 py-2">
+                <span className="h-10 w-10 shrink-0 rounded-2xl ring-1 ring-[rgba(245,230,210,0.3)]" style={{ background: finishById(b.finish).color }} />
+                <span className="flex-1 text-sm">
+                  Caja {boxByCode(b.box).name.toLowerCase()} {finishById(b.finish).name.toLowerCase()}
+                </span>
+                <span className="text-sm text-[rgba(245,230,210,0.8)]">Incluida</span>
+              </li>
+            </ul>
+            {(b.letter.text || b.letter.audioUrl) && (
+              <div className="xp-paper mt-2 rounded-md px-4 py-3">
+                <div className={`${letterFont(b.letter.font).className} line-clamp-2 text-lg`}>{b.letter.text || "Mensaje de voz"}</div>
+                <div className="mt-1 font-fell text-xs italic opacity-70">Dedicatoria con QR{b.letter.audioUrl ? " y mensaje de voz" : ""}</div>
+              </div>
+            )}
+          </article>
+        ))}
         <div className="grid gap-1 rounded-2xl bg-[rgba(245,230,210,0.05)] p-4 text-sm">
           <div className="flex justify-between">
             <span className="text-[rgba(245,230,210,0.7)]">Entrega</span>
@@ -222,7 +237,7 @@ export default function StepPago() {
                       <button
                         type="button"
                         onClick={payNow}
-                        disabled={pay === "processing"}
+                        disabled={pay === "processing" || !s.cart.length}
                         className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-[#009ee3] font-bold text-white disabled:opacity-70"
                       >
                         {pay === "processing" ? (

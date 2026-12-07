@@ -7,13 +7,15 @@ import { BrandLogo } from "@modules/common/components/logo"
 import Chispa from "@modules/guide/chispa"
 import { AdminOrder, DEFAULT_SUPPLIERS, localInsights, sampleOrders, summarize, Summary } from "./admin-data"
 import { analyze, ask } from "./ai"
-import { giftByHandle, money } from "./catalog"
+import { giftByHandle, GIFTS, money } from "./catalog"
 import { newId, Supplier, useOrders, useSuppliers } from "./local"
+import { resizePhoto, usePhotos } from "./photos"
 
 const TABS = [
   { id: "resumen", name: "Resumen", icon: "◧" },
   { id: "pedidos", name: "Pedidos", icon: "▤" },
   { id: "clientes", name: "Clientes", icon: "☺" },
+  { id: "productos", name: "Productos", icon: "▦" },
   { id: "proveedores", name: "Proveedores", icon: "⌂" },
   { id: "chispita", name: "Chispita IA", icon: "✦" },
 ] as const
@@ -172,6 +174,62 @@ function HBars({ rows, onTip, valueLabel }: { rows: { name: string; count: numbe
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Subir la foto de cada producto (se ve en la tienda desde este navegador) */
+function ProductPhotos() {
+  const { photos, save, src } = usePhotos()
+  const [msg, setMsg] = useState("")
+
+  async function upload(handle: string, title: string, file?: File) {
+    if (!file) return
+    if (!file.type.startsWith("image/")) return setMsg("Ese archivo no es una foto.")
+    try {
+      const ok = save(handle, await resizePhoto(file))
+      setMsg(ok ? `Foto de «${title}» guardada.` : "No queda lugar en el navegador. Quitá alguna foto y probá de nuevo.")
+    } catch {
+      setMsg("No pudimos leer esa foto. Probá con JPG o PNG.")
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-4" aria-label="Fotos de productos">
+      <p className="text-sm text-[var(--brand-muted)]">
+        Tocá «Subir foto» en cada producto. En la demo la foto queda guardada solo en este navegador; con la tienda en línea la va a ver todo el mundo.
+      </p>
+      <p className="min-h-[20px] text-sm font-semibold text-[var(--brand-primary)]" aria-live="polite">
+        {msg}
+      </p>
+      <div className="grid grid-cols-2 gap-4 small:grid-cols-4 medium:grid-cols-5">
+        {GIFTS.map((g) => (
+          <article key={g.handle} className={`${card} flex flex-col gap-3 !p-3`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src(g.handle)} alt={g.title} className="aspect-square w-full rounded-2xl object-cover" />
+            <div className="text-sm font-semibold leading-tight text-[var(--brand-ink)]">{g.title}</div>
+            <div className="mt-auto flex flex-col gap-2">
+              <label className="cursor-pointer rounded-full bg-[var(--brand-primary)] py-2 text-center text-sm font-semibold text-[var(--brand-ivory)]">
+                {photos[g.handle] ? "Cambiar foto" : "Subir foto"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void upload(g.handle, g.title, e.target.files?.[0])
+                    e.target.value = ""
+                  }}
+                />
+              </label>
+              {photos[g.handle] && (
+                <button type="button" onClick={() => save(g.handle, null)} className="text-xs text-[var(--brand-muted)] hover:text-[#b3261e]">
+                  Quitar foto
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -440,6 +498,8 @@ export default function AdminPanel() {
                   </div>
                 </section>
               )}
+
+              {tab === "productos" && <ProductPhotos />}
 
               {tab === "proveedores" && (
                 <>

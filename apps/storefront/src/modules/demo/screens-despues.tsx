@@ -18,7 +18,7 @@ export function OpsScreen() {
       ? [
           { t: "Pago aprobado", d: `Mercado Pago confirmó el pedido ${s.codes.order}.` },
           { t: "Punto con stock", d: `Se asignó el ${point.name}: tiene todo y es el más cercano.` },
-          { t: "Preparar caja", d: "Arman la caja, ponen el relleno, el moño y la tarjeta con el QR." },
+          { t: "Preparar caja", d: "Arman la caja, ponen el relleno, la cinta y la tarjeta con el QR." },
           { t: "Listo para retiro", d: "La caja queda cerrada y lista en el mostrador." },
           { t: "Envío creado en Todo Envío", d: `RegalarIA crea el envío por la API de Todo Envío. Seguimiento ${s.codes.tracking}.` },
           { t: "Repartidor asignado", d: "Todo Envío se lo ofrece al repartidor más cercano y él acepta." },
@@ -26,7 +26,7 @@ export function OpsScreen() {
       : [
           { t: "Pago aprobado", d: `Mercado Pago confirmó el pedido ${s.codes.order}.` },
           { t: "Punto elegido", d: `El ${point.name} reserva los productos.` },
-          { t: "Preparar caja", d: "Arman la caja, ponen el relleno, el moño y la tarjeta con el QR." },
+          { t: "Preparar caja", d: "Arman la caja, ponen el relleno, la cinta y la tarjeta con el QR." },
           { t: "Lista para retirar", d: `Te avisamos por mail con tu código ${s.codes.pickup}.` },
         ]
   const [done, setDone] = useState(0)
@@ -208,7 +208,7 @@ export function PickupReadyScreen() {
               Cómo llegar
             </a>
           </div>
-          <ChispaSays size={40}>La caja ya está cerrada, con el moño y la tarjeta. Pasás, mostrás el código y te la llevás.</ChispaSays>
+          <ChispaSays size={40}>La caja ya está cerrada, con la cinta y la tarjeta. Pasás, mostrás el código y te la llevás.</ChispaSays>
         </div>
       </div>
     </Screen>

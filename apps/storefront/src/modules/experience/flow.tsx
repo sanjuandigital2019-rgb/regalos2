@@ -43,7 +43,7 @@ function Inner() {
             </button>
           </div>
           <div className="flex-1">
-            <StepBar step={s.step} reached={s.reached} onGo={go} />
+            <StepBar step={s.step} reached={s.reached} onGo={(to) => go(!s.items.length && (to === "dedicatoria" || to === "caja") ? "elegir" : to)} />
           </div>
         </div>
       </header>

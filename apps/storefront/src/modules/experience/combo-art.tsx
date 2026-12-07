@@ -1,4 +1,5 @@
 import { audienceById, Combo } from "./catalog"
+import { GiftImage } from "./photos"
 
 const POSES = [
   { left: "6%", top: "18%", rot: -9, size: "46%", z: 1 },
@@ -26,8 +27,7 @@ export default function ComboArt({ combo, className = "", float = true }: { comb
             className={float ? "xp-float absolute" : "absolute"}
             style={{ left: p.left, top: p.top, width: p.size, zIndex: p.z, ["--r" as string]: `${p.rot}deg`, animationDelay: `${i * -1.3}s`, transform: `rotate(${p.rot}deg)` }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/productos/${h}.svg`} alt="" className="aspect-square w-full rounded-[22%] ring-4 ring-[rgba(255,255,255,0.65)]" />
+            <GiftImage handle={h} className="aspect-square w-full rounded-[22%] ring-4 ring-[rgba(255,255,255,0.65)]" />
           </div>
         )
       })}

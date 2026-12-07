@@ -7,11 +7,12 @@ import { useEffect, useState } from "react"
 import Chispa from "@modules/guide/chispa"
 import { useSound } from "./sound"
 
-const KEY = "regalaria-bienvenida"
+// Se muestra cada vez que se abre la página; al navegar dentro del sitio no vuelve a interrumpir
+let shownThisVisit = false
 
 /**
  * La bienvenida de Chispita al entrar por primera vez: pregunta si querés la experiencia con
- * música y si querés que te ayude a elegir. Se muestra una sola vez.
+ * música y si querés que te ayude a elegir. Aparece en cada visita.
  */
 export default function Welcome() {
   const [step, setStep] = useState<0 | 1 | 2>(0)
@@ -21,19 +22,15 @@ export default function Welcome() {
   const { countryCode } = useParams<{ countryCode: string }>()
 
   useEffect(() => {
-    let seen = false
-    try {
-      seen = !!window.localStorage.getItem(KEY)
-    } catch {}
-    if (seen) return
-    const id = setTimeout(() => setStep(1), 900)
+    if (shownThisVisit) return
+    const id = setTimeout(() => {
+      shownThisVisit = true
+      setStep(1)
+    }, 900)
     return () => clearTimeout(id)
   }, [])
 
   const close = () => {
-    try {
-      window.localStorage.setItem(KEY, "1")
-    } catch {}
     setLeaving(true)
     setTimeout(() => setStep(0), 450)
   }

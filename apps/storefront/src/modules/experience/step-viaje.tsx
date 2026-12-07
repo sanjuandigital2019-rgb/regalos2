@@ -19,7 +19,8 @@ export default function StepViaje() {
   const [loading, setLoading] = useState(false)
   const [progress, setProgress] = useState(0)
   const raf = useRef(0)
-  const who = s.forMe ? "a tu casa" : s.letter.to.trim() ? `a ${s.letter.to.trim()}` : "a destino"
+  const to = s.cart.length === 1 ? s.cart[0].letter.to.trim() : ""
+  const who = s.forMe ? "a tu casa" : to ? `a ${to}` : "a destino"
 
   async function choose(dest: { label: string; detail: string; pos: LatLng }) {
     sound.play("tap")
@@ -83,7 +84,7 @@ export default function StepViaje() {
         {s.route && (
           <ol className="xp-rise grid grid-cols-3 gap-2 text-center text-xs">
             {[
-              { t: "Sale del punto de partida", d: "Armado y con moño" },
+              { t: "Sale del punto de partida", d: s.cart.length > 1 ? `${s.cart.length} cajas armadas` : "Caja armada y cerrada" },
               { t: "Viaja con Todo Envío", d: `${km.toLocaleString("es-AR")} km · ${s.route.minutes} min` },
               { t: `Llega ${who}`, d: "Con el código de entrega" },
             ].map((x, i) => (
@@ -167,7 +168,7 @@ export default function StepViaje() {
             )}
           </div>
         )}
-        <GoldButton onClick={next} disabled={!s.route}>
+        <GoldButton onClick={next} disabled={!s.route || !s.cart.length}>
           Ir a pagar <span aria-hidden>→</span>
         </GoldButton>
       </aside>

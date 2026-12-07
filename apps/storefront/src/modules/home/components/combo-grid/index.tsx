@@ -62,7 +62,7 @@ export default function ComboGrid() {
                 <p className="text-sm text-[var(--brand-muted)]">{c.items.map((h) => giftByHandle(h)?.short).join(" · ")}</p>
                 <div className="mt-auto flex items-end justify-between pt-4">
                   <div>
-                    <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--brand-muted)]">Con caja {boxByCode(c.box).name.toLowerCase()} y moño</div>
+                    <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--brand-muted)]">Caja {boxByCode(c.box).name.toLowerCase()} incluida</div>
                     <div className="text-2xl font-bold text-[var(--brand-primary)]">{money(comboPrice(c))}</div>
                   </div>
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-accent)] transition group-hover:scale-110" aria-hidden>

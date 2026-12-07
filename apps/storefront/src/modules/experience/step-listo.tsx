@@ -34,18 +34,24 @@ function Confetti() {
 export default function StepListo() {
   const { s } = useXp()
   const [dates] = useDates()
-  const [qr, setQr] = useState<string | null>(null)
-  const [link, setLink] = useState("")
+  const [links, setLinks] = useState<{ id: string; url: string; qr: string }[]>([])
   const [saved, setSaved] = useState(0)
-  const to = s.letter.to.trim()
+  const boxes = s.paid
+  const first = boxes[0]
+  const to = boxes.length === 1 ? first.letter.to.trim() : ""
 
   useEffect(() => {
     void (async () => {
-      const url = await giftUrl({ t: s.letter.to, f: s.letter.from, m: s.letter.text, ft: s.letter.font, i: s.items, b: s.box, fi: s.finish, r: s.ribbon, a: s.letter.audioSeconds ? Math.round(s.letter.audioSeconds) : undefined })
-      setLink(url)
-      setQr(await qrDataUrl(url))
+      const list = await Promise.all(
+        s.paid.map(async (b) => {
+          const L = b.letter
+          const url = await giftUrl({ t: L.to, f: L.from, m: L.text, ft: L.font, i: b.items, b: b.box, fi: b.finish, r: b.ribbon, a: L.audioSeconds ? Math.round(L.audioSeconds) : undefined })
+          return { id: b.id, url, qr: await qrDataUrl(url) }
+        })
+      )
+      setLinks(list)
     })()
-  }, [s.letter, s.items, s.box, s.finish, s.ribbon])
+  }, [s.paid])
 
   return (
     <div className="flex flex-col gap-10 pb-16">
@@ -56,10 +62,10 @@ export default function StepListo() {
           <h1 className="font-serif-xp text-5xl font-semibold leading-[1.02] small:text-7xl">
             <span className="xp-gold-text">¡Listo!</span>
             <br />
-            {s.forMe ? "Tu regalo ya viene hacia vos." : `Tu regalo ya viaja${to ? ` hacia ${to}` : ""}.`}
+            {boxes.length > 1 ? `Tus ${boxes.length} regalos ya están en camino.` : s.forMe ? "Tu regalo ya viene hacia vos." : `Tu regalo ya viaja${to ? ` hacia ${to}` : ""}.`}
           </h1>
           <p className="max-w-md text-lg text-[rgba(245,230,210,0.78)]">
-            Lo armamos con el moño que elegiste y sale {s.day === "hoy" ? "hoy" : "mañana"} con Todo Envío. Te avisamos por correo en cada paso, y cuando llegue también.
+            Ya está armado y cerrado, y sale {s.day === "hoy" ? "hoy" : "mañana"} con Todo Envío. Te avisamos por correo en cada paso, y cuando llegue también.
           </p>
           <div className="flex flex-wrap gap-3">
             <LocalizedClientLink href="/mi-regalaria" className="inline-flex min-h-[48px] items-center rounded-full bg-[linear-gradient(135deg,#ffe27a,#fec203_45%,#e0a800)] px-6 font-bold text-[#3a0230]">
@@ -71,28 +77,32 @@ export default function StepListo() {
           </div>
         </div>
         <div className="relative h-[340px] small:h-[420px]">
-          <BoxStage className="h-full w-full" config={{ box: s.box, finish: s.finish, ribbon: s.ribbon, filling: s.filling }} tied />
+          {first && <BoxStage className="h-full w-full" config={{ box: first.box, finish: first.finish, ribbon: first.ribbon, filling: first.filling }} tied />}
         </div>
       </div>
 
-      <section className="grid gap-6 rounded-[32px] xp-glass p-6 small:grid-cols-[220px_minmax(0,1fr)] small:items-center small:p-8" aria-label="Así lo recibe">
-        <div className="mx-auto rounded-3xl bg-[var(--brand-ivory)] p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {qr ? <img src={qr} alt="QR del regalo" width={188} height={188} /> : <div className="h-[188px] w-[188px]" />}
-        </div>
-        <div className="flex flex-col gap-3">
-          <h2 className="font-serif-xp text-3xl italic">Así lo va a recibir</h2>
-          <p className="text-[rgba(245,230,210,0.78)]">
-            La tarjeta lleva este QR. Al escanearlo se abre la caja en 3D y aparece tu carta escrita a mano{s.letter.audioUrl ? ", con tu mensaje de voz" : ""}. Sin precios.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a href={link || "#"} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--brand-ivory)] px-5 text-sm font-bold text-[var(--brand-primary)]">
-              Ver cómo lo abre ↗
-            </a>
-            <span className="self-center text-xs text-[rgba(245,230,210,0.55)]">O escanealo con tu celular</span>
+      {links.map((l, k) => (
+        <section key={l.id} className="grid gap-6 rounded-[32px] xp-glass p-6 small:grid-cols-[220px_minmax(0,1fr)] small:items-center small:p-8" aria-label="Así lo recibe">
+          <div className="mx-auto rounded-3xl bg-[var(--brand-ivory)] p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={l.qr} alt="QR del regalo" width={188} height={188} />
           </div>
-        </div>
-      </section>
+          <div className="flex flex-col gap-3">
+            <h2 className="font-serif-xp text-3xl italic">
+              {links.length > 1 ? `Caja ${k + 1}${boxes[k]?.letter.to ? `: para ${boxes[k].letter.to}` : ""}` : "Así lo va a recibir"}
+            </h2>
+            <p className="text-[rgba(245,230,210,0.78)]">
+              La tarjeta lleva este QR. Al escanearlo se abre la caja en 3D y aparece tu carta escrita a mano{boxes[k]?.letter.audioUrl ? ", con tu mensaje de voz" : ""}. Sin precios.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a href={l.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--brand-ivory)] px-5 text-sm font-bold text-[var(--brand-primary)]">
+                Ver cómo lo abre ↗
+              </a>
+              <span className="self-center text-xs text-[rgba(245,230,210,0.55)]">O escanealo con tu celular</span>
+            </div>
+          </div>
+        </section>
+      ))}
 
       <section className="grid gap-6 rounded-[32px] border border-[rgba(254,194,3,0.25)] bg-[rgba(254,194,3,0.05)] p-6 small:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] small:p-8" aria-label="Fechas importantes">
         <div className="flex flex-col gap-4">

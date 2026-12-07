@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { AUDIENCES, comboPrice, COMBOS, money } from "@modules/experience/catalog"
+import { GiftImage } from "@modules/experience/photos"
 import { useSound } from "@modules/experience/sound"
 
 const SLIDES = AUDIENCES.map((a) => {
@@ -16,26 +17,21 @@ const DELAY = 6500
 /** Banners grandes de combos por público, que pasan solos */
 export default function ComboHero() {
   const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
   const touch = useRef<number | null>(null)
   const sound = useSound()
   const n = SLIDES.length
   const go = useCallback((k: number) => setI(((k % n) + n) % n), [n])
 
   useEffect(() => {
-    if (paused) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = setTimeout(() => go(i + 1), DELAY)
     return () => clearTimeout(id)
-  }, [i, paused, go])
+  }, [i, go])
 
   return (
     <section
       className="relative overflow-hidden"
       aria-roledescription="carrusel"
       aria-label="Combos de regalo"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touch.current === null) return
@@ -100,8 +96,7 @@ export default function ComboHero() {
                         animationDelay: `${j * -1.7}s`,
                       }}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/productos/${h}.svg`} alt="" className="aspect-square w-full rounded-[24%] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.6)] ring-4 ring-[rgba(254,194,3,0.55)]" />
+                      <GiftImage handle={h} className="aspect-square w-full rounded-[24%] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.6)] ring-4 ring-[rgba(254,194,3,0.55)]" />
                     </div>
                   ))}
                 </div>
@@ -126,8 +121,7 @@ export default function ComboHero() {
                 className="group relative h-2 overflow-hidden rounded-full bg-[rgba(245,230,210,0.3)] transition-all"
                 style={{ width: k === i ? 44 : 14 }}
               >
-                {k === i && !paused && <span key={i} className="absolute inset-y-0 left-0 bg-[var(--brand-accent)] [animation:xp-progress_6.5s_linear_forwards]" />}
-                {k === i && paused && <span className="absolute inset-0 bg-[var(--brand-accent)]" />}
+                {k === i && <span key={i} className="absolute inset-y-0 left-0 bg-[var(--brand-accent)] [animation:xp-progress_6.5s_linear_forwards]" />}
               </button>
             ))}
           </div>

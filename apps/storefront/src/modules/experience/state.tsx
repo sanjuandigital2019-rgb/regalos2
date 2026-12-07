@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 import { LatLng, Route, todoEnvioPrice as todoEnvio } from "@modules/demo/data"
 import { BoxCode, boxByCode, Combo, comboById, FinishId, giftByHandle, recommendBox, RibbonId, usedSpace } from "./catalog"
@@ -8,6 +8,16 @@ import type { XpStep } from "./ui"
 import { XP_STEPS } from "./ui"
 
 export type LetterFont = "pinyon" | "apple" | "fell"
+
+export type Letter = { to: string; from: string; text: string; font: LetterFont; audioUrl: string | null; audioSeconds: number }
+
+/** Una caja ya armada, esperando en el carrito */
+export type CartBox = { id: string; name: string; items: string[]; box: BoxCode; finish: FinishId; ribbon: RibbonId; filling: string; letter: Letter }
+
+const CART_KEY = "regalaria-carrito"
+const EMPTY_LETTER: Letter = { to: "", from: "", text: "", font: "pinyon", audioUrl: null, audioSeconds: 0 }
+
+export const boxPrice = (b: Pick<CartBox, "items" | "box">) => b.items.reduce((n, h) => n + (giftByHandle(h)?.price ?? 0), 0) + boxByCode(b.box).price
 
 export type XpState = {
   step: XpStep
@@ -19,7 +29,10 @@ export type XpState = {
   ribbon: RibbonId
   filling: string
   arranged: boolean
-  letter: { to: string; from: string; text: string; font: LetterFont; audioUrl: string | null; audioSeconds: number }
+  letter: Letter
+  cart: CartBox[]
+  /** Las cajas del último pago, para mostrar sus QR */
+  paid: CartBox[]
   dest: { label: string; detail: string; pos: LatLng } | null
   route: Route | null
   origin: { name: string; pos: LatLng } | null
@@ -44,7 +57,10 @@ type Api = {
   next: () => void
   chooseCombo: (id: string) => void
   toggleItem: (handle: string) => void
-  totals: { gifts: number; box: number; shipping: number; total: number; space: number; capacity: number }
+  /** gifts es la caja que se está armando; cart y total, lo que se paga */
+  totals: { gifts: number; box: number; cart: number; shipping: number; total: number; space: number; capacity: number }
+  addToCart: (then: "elegir" | "viaje") => void
+  removeFromCart: (id: string) => void
   combo: Combo | undefined
 }
 
@@ -61,7 +77,9 @@ export function XpProvider({ children, initialCombo, forMe }: { children: React.
     ribbon: "dorado",
     filling: FILLING,
     arranged: false,
-    letter: { to: "", from: "", text: "", font: "pinyon", audioUrl: null, audioSeconds: 0 },
+    letter: EMPTY_LETTER,
+    cart: [],
+    paid: [],
     dest: null,
     route: null,
     origin: null,
@@ -71,6 +89,42 @@ export function XpProvider({ children, initialCombo, forMe }: { children: React.
     orderCode: null,
     ...fromCombo(initialCombo ? comboById(initialCombo) : undefined),
   }))
+
+  // El carrito se guarda en el navegador (el audio no: solo vive mientras la página está abierta)
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(CART_KEY) ?? "[]") as CartBox[]
+      if (Array.isArray(saved) && saved.length) setS((p) => ({ ...p, cart: saved.filter((b) => Array.isArray(b.items) && b.letter) }))
+    } catch {}
+    setLoaded(true)
+  }, [])
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(CART_KEY, JSON.stringify(s.cart.map((b) => ({ ...b, letter: { ...b.letter, audioUrl: null, audioSeconds: 0 } }))))
+    } catch {}
+  }, [s.cart, loaded])
+
+  const addToCart = useCallback((then: "elegir" | "viaje") => {
+    setS((p) => {
+      if (!p.items.length) return p
+      const entry: CartBox = {
+        id: Math.random().toString(36).slice(2, 9),
+        name: (p.comboId && comboById(p.comboId)?.name) || "Armada a tu gusto",
+        items: p.items,
+        box: p.box,
+        finish: p.finish,
+        ribbon: p.ribbon,
+        filling: p.filling,
+        letter: p.letter,
+      }
+      const i = XP_STEPS.findIndex((x) => x.id === then)
+      return { ...p, cart: [...p.cart, entry], items: [], comboId: null, box: "M", letter: { ...EMPTY_LETTER, from: p.letter.from }, arranged: false, step: then, reached: i }
+    })
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }, [])
+  const removeFromCart = useCallback((id: string) => setS((p) => ({ ...p, cart: p.cart.filter((b) => b.id !== id) })), [])
 
   const set = useCallback((patch: Partial<XpState>) => setS((p) => ({ ...p, ...patch })), [])
   const go = useCallback(
@@ -99,9 +153,8 @@ export function XpProvider({ children, initialCombo, forMe }: { children: React.
   const toggleItem = useCallback((handle: string) => {
     setS((p) => {
       const items = p.items.includes(handle) ? p.items.filter((h) => h !== handle) : [...p.items, handle]
-      // La caja crece sola si no entra; si sobra lugar, queda la elegida
-      const need = recommendBox(items)
-      const box = boxByCode(need).capacity > boxByCode(p.box).capacity ? need : p.box
+      // Se propone la caja justa; en el paso de la caja se puede elegir una más grande
+      const box = recommendBox(items)
       return { ...p, items, box, comboId: null, arranged: false }
     })
   }, [])
@@ -110,12 +163,13 @@ export function XpProvider({ children, initialCombo, forMe }: { children: React.
     const gifts = s.items.reduce((n, h) => n + (giftByHandle(h)?.price ?? 0), 0)
     const box = boxByCode(s.box).price
     const shipping = s.route ? todoEnvio(s.route.km, s.slot === "noche") : 0
-    return { gifts, box, shipping, total: gifts + box + shipping, space: usedSpace(s.items), capacity: boxByCode(s.box).capacity }
-  }, [s.items, s.box, s.route, s.slot])
+    const cart = s.cart.reduce((n, b) => n + boxPrice(b), 0)
+    return { gifts, box, cart, shipping, total: cart + shipping, space: usedSpace(s.items), capacity: boxByCode(s.box).capacity }
+  }, [s.items, s.box, s.route, s.slot, s.cart])
 
   const api = useMemo<Api>(
-    () => ({ s, set, go, next, chooseCombo, toggleItem, totals, combo: s.comboId ? comboById(s.comboId) : undefined }),
-    [s, set, go, next, chooseCombo, toggleItem, totals]
+    () => ({ s, set, go, next, chooseCombo, toggleItem, totals, addToCart, removeFromCart, combo: s.comboId ? comboById(s.comboId) : undefined }),
+    [s, set, go, next, chooseCombo, toggleItem, totals, addToCart, removeFromCart]
   )
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }
