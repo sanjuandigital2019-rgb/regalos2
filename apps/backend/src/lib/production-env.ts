@@ -93,9 +93,11 @@ export function productionEnvProblems(env: Env): string[] {
   }
 
   // Fotos: el disco del servidor se borra en cada deploy
-  for (const key of ["S3_BUCKET", "S3_FILE_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) {
+  for (const key of ["S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) {
     if (!present(env, key)) problems.push(`Falta ${key}.`)
   }
+  // La tienda va por https: una foto servida por http el navegador no la muestra
+  checkUrl(env, "S3_FILE_URL", problems)
 
   return problems
 }

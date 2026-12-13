@@ -210,6 +210,12 @@ medusaIntegrationTestRunner({
       const completed = await api.post(`/store/carts/${cartId}/complete`, {}, buyer)
       expect(completed.data.type).toBe("order")
 
+      // La venta aparece en el reporte del admin con el total cobrado (productos y envio)
+      const sales = (await api.get("/admin/sales?days=7", admin)).data.report
+      expect(sales.orders).toBe(1)
+      expect(sales.revenue).toBe(Number(completed.data.order.total))
+      expect(sales.top_products.length).toBeGreaterThan(0)
+
       // El pedido genera la ficha por su cuenta
       let delivery: any
       for (let i = 0; i < 20 && !delivery; i++) {

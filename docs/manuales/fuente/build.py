@@ -103,8 +103,8 @@ def manual_sistema():
             [f'<span class="pill conectar" style="margin:0">Programado, falta conectar</span>', counts["conectar"], "Está hecho; se activa conectando la cuenta real (Mercado Pago, Resend, fotos)"],
             [f'<span class="pill pend" style="margin:0">Pendiente</span>', counts["pend"], "Todavía no está programado"],
         ],
-    ) + '<p>Lo pendiente de mayor peso es Todo Envío y el cotizador en el checkout, que dependen de la documentación de su API.</p></section>'
-    return page("Manual del sistema", "Todo lo que hace Regalos", "Qué hace cada parte de la plataforma, qué está funcionando, qué está programado y falta conectar, y qué está pendiente. Es la lista completa, sin promesas.", toc, body)
+    ) + '<p>Lo pendiente de mayor peso es Todo Envío, que depende de la documentación de su API, y conectar las cuentas reales del negocio (ver docs/produccion.md).</p></section>'
+    return page("Manual del sistema", "Todo lo que hace RegalarIA", "Qué hace cada parte de la plataforma, qué está funcionando, qué está programado y falta conectar, y qué está pendiente. Es la lista completa, sin promesas.", toc, body)
 
 # ---------------------------------------------------------------- manual de pruebas
 CASES = [
@@ -199,7 +199,7 @@ def manual_pruebas():
         ["Stock de Chocolate Premium", "Centro 10, Norte 5, Sur 0"],
         ["Cajas", "Chica: 2 productos y 2 extras. Mediana: 3 y 3. Grande: 5 y 4"],
         ["Franjas", "Mañana 10 a 13, Tarde 14 a 17, Noche 18 a 21"],
-        ["Envío", "Base $1.500 más $400 por km, hasta 25 km; recargo por dividir $1.000; domingo ×1,3, noche ×1,2, feriado ×1,4. El checkout hoy cobra $3.900 fijo."],
+        ["Envío", "Base $1.500 más $400 por km, hasta 25 km; recargo por dividir $1.000; domingo ×1,3, noche ×1,2, feriado ×1,4. El checkout cobra lo que calcula el motor con la dirección (necesita la clave de Google Maps)."],
         ["Feriados cargados", "8 y 25 de diciembre de 2026, 1 de enero de 2027"],
         ["Pago", "Pago de prueba de Medusa, hasta conectar Mercado Pago"],
     ]) + '</section>'
@@ -238,7 +238,7 @@ Admin y Guardianes ───────────┘            │
 <section id="cuentas"><h2>Cuentas que necesitás</h2>''' + table(["Servicio", "Para qué", "Costo aprox. por mes (USD)"], [
         ["GitHub", "Guarda el código (ya está en leandroboc/regalos)", "0"],
         ["Vercel", "La tienda", "0 para probar, 20 para vender"],
-        ["Railway o Render", "Backend y panel", "Render gratis para probar (se duerme); Railway o Render pago para vender: 10 a 40"],
+        ["Render", "Backend y panel", "Plan Starter (7) para arrancar; Standard (25) si hace falta más memoria. El gratis se duerme y no sirve para vender."],
         ["Supabase", "Base de datos", "0 para probar (se pausa tras una semana sin uso); 25 para producción"],
         ["Cloudflare", "Fotos (R2) y dominio", "0 a 5 y unos 10 al año el dominio"],
         ["Mercado Pago", "Cobros", "Sin costo fijo; comisión por venta"],
@@ -265,7 +265,7 @@ pnpm exec medusa user -e tu@email.com -p una-contraseña</pre>
 <li>Start: <code>cd apps/backend/.medusa/server &amp;&amp; npm run start</code></li>
 <li>Variable <code>NODE_VERSION=22.22.0</code> y las de la tabla del final.</li>
 <li>Comprobá que <code>https://tu-backend/health</code> responda OK y que <code>https://tu-backend/app</code> abra el panel.</li></ul>
-<div class="note">Render gratis tiene 512 MB de RAM, justo para Medusa, y se duerme a los 15 minutos. Para vender usá un plan pago de 1 a 2 GB. En Railway el mismo procedimiento sirve, con crédito de prueba.</div></section>
+<div class="note">El repositorio trae <code>render.yaml</code> con el plan Starter (512 MB, siempre encendido). Si en los logs aparece falta de memoria, pasá a Standard (2 GB). La guía completa está en <code>docs/produccion.md</code>.</div></section>
 <section id="vercel"><h2>3. Tienda en Vercel</h2><ol class="steps">
 <li>Creá la cuenta en vercel.com y conectá GitHub (con la cuenta dueña del repo o con un fork).</li>
 <li><b>Add New > Project</b> y elegí el repo <code>regalos</code>.</li>
@@ -337,8 +337,8 @@ pnpm exec medusa user -e tu@email.com -p una-contraseña</pre>
         ["La tienda dice que falta la clave pública", "Falta <code>NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY</code> en Vercel. Cargala y hacé Redeploy."],
         ["Error de CORS en el navegador", "Las variables CORS del backend no tienen la URL exacta de la tienda (sin barra final). Corregilas."],
         ["El backend no conecta a la base", "Usá el Session pooler (puerto 5432), con <code>DATABASE_SSL=true</code> y la clave sin símbolos raros."],
-        ["Render se queda sin memoria", "El plan gratis no alcanza. Pasá a un plan de 1 a 2 GB o probá en Railway."],
-        ["La primera carga tarda un minuto", "Es el plan gratis dormido. Se resuelve con un plan pago."],
+        ["Render se queda sin memoria", "Pasá del plan Starter al Standard (2 GB)."],
+        ["El deploy falla con \"configuracion de produccion incompleta\"", "El mensaje lista las variables que faltan: cargalas en Render y volvé a desplegar."],
         ["Las fotos desaparecen", "Falta conectar R2 (sección 5)."],
         ["Un pago aprobado no confirma el pedido", "Revisá la URL del webhook y <code>MERCADOPAGO_WEBHOOK_SECRET</code>."],
         ["No llegan emails", "Dominio sin verificar en Resend o <code>RESEND_API_KEY</code> sin cargar."],

@@ -61,7 +61,13 @@ Medusa la usa para los eventos, las tareas programadas (aviso a las 24 h, pase d
 | `S3_REGION` | `auto` |
 | `S3_ACL` | `false` (R2 no usa ACL) |
 
-Las fotos se suben desde el admin, en cada producto. La tienda las muestra en el catálogo y en la Experiencia.
+**Cómo se cargan las fotos:** en el admin → Productos → el producto → **Media** → subir y marcar la miniatura (*thumbnail*). La miniatura es la que se ve en el catálogo, el carrito y la Experiencia; las demás se ven en la ficha del producto. Reglas:
+
+- Solo JPG, PNG, WebP o AVIF de hasta 8 MB cada una, y hasta 10 por vez. Se revisa el contenido real del archivo, no solo el nombre: un SVG, un HTML o un archivo renombrado se rechaza.
+- Conviene subirlas cuadradas, de 1000 a 1500 px de lado, y que pesen menos de 500 KB. Si un producto no tiene foto, la tienda muestra su dibujo.
+- La Experiencia toma los cambios en hasta 2 minutos.
+
+En desarrollo, sin `S3_BUCKET`, las fotos se guardan en `apps/backend/static` y se sirven desde `http://localhost:9000/static`. En producción el backend no arranca sin el bucket, y `S3_FILE_URL` tiene que usar https.
 
 ## 5. Mercado Pago
 

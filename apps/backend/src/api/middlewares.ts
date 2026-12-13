@@ -16,6 +16,7 @@ import {
 } from "./admin/stock/validators"
 import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveries/validators"
 import { restrictGuardians } from "./admin/middlewares/restrict-guardians"
+import { checkUploadedImages, limitUploadSize } from "./admin/middlewares/guard-uploads"
 import { AdminSetRole } from "./admin/team/validators"
 import { AdminCreateBoxSize, AdminUpdateBoxSize } from "./admin/box-sizes/validators"
 import { AdminCreateCombo, AdminUpdateCombo } from "./admin/combos/validators"
@@ -49,6 +50,12 @@ export default defineMiddlewares({
     {
       matcher: "/admin*",
       middlewares: [restrictGuardians],
+    },
+    // Tope de tamano de las fotos: con un matcher comodin corre antes de que Medusa lea el archivo
+    {
+      method: ["POST"],
+      matcher: "/admin*",
+      middlewares: [limitUploadSize],
     },
     {
       method: ["POST"],
@@ -105,6 +112,12 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/admin/box-sizes/:id",
       middlewares: [validateAndTransformBody(AdminUpdateBoxSize)],
+    },
+    // Fotos del panel: solo imagenes de verdad y con tamano limitado
+    {
+      method: ["POST"],
+      matcher: "/admin/uploads",
+      middlewares: [checkUploadedImages],
     },
     {
       method: ["POST"],

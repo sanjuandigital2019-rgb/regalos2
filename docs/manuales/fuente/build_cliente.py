@@ -104,7 +104,7 @@ section("motor", "Cómo se elige el punto y cuánto cuesta el envío",
         "<li><b>Calcula el envío</b> con la fórmula de abajo.</li></ol>"
         "<pre>Envío = (base + km × tarifa por km) × factor de franja × factor de demanda</pre>"
         "<p>La administración ajusta todos esos valores sin programar: la base, el costo por kilómetro y los recargos por domingo, noche o feriado. El factor de demanda sube cuando una franja se llena. Ejemplo: base $1.500 + 6 km × $400 = <b>$3.900</b>; un domingo con factor 1,3 da <b>$5.070</b>.</p>"
-        '<div class="note"><b>Importante:</b> hoy el motor está hecho y probado, pero en el checkout el envío todavía cuesta un precio fijo por punto ($3.900 en los datos de muestra). Conectar el cotizador al checkout es el próximo paso de logística.</div>')
+        '<div class="note"><b>Importante:</b> el checkout ya cobra lo que calcula el motor con la dirección del cliente. Para eso hace falta cargar la clave de Google Maps en el servidor.</div>')
 
 # 6 -------------------------------------------------------------
 section("guardian", "La entrega y el Guardián",
@@ -160,7 +160,7 @@ section("estado", "Qué está listo y qué falta",
             ["Panel de Guardianes con estados y problemas", PILL["ok"], ""],
             ["Página de seguimiento para el cliente y avisos por estado", PILL["pend"], "Pendiente."],
             ["Dirección con autocompletado de Google Maps", PILL["pend"], "Hoy usa OpenStreetMap, gratis y sin clave. Se cambia por Google Maps si el volumen crece."],
-            ["Guardián que ve solo Entregas", PILL["pend"], "Hoy todos los usuarios del panel ven todo."],
+            ["Guardián que ve solo Entregas", PILL["ok"], "El Guardián solo ve y usa Entregas; el resto del panel le queda cerrado."],
             ["Pantalla para crear y editar tamaños de caja", PILL["pend"], "Hoy se cargan con los datos iniciales."],
             ["Favoritos y «repetir un regalo anterior»", PILL["pend"], "Pendiente."],
             ["Fotos de los productos subidas desde el panel", PILL["conectar"], "Necesitan un almacenamiento externo; sin él se pierden al actualizar."],

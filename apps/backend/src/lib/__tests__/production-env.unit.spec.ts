@@ -43,6 +43,12 @@ describe("productionEnvProblems", () => {
     expect(problems[1]).toContain("SEED_SAMPLE_DATA")
   })
 
+  it("exige que las fotos se sirvan por https", () => {
+    expect(productionEnvProblems({ ...complete, S3_FILE_URL: "http://fotos.regalaria.com.ar" })).toEqual([
+      "S3_FILE_URL tiene que usar https.",
+    ])
+  })
+
   it("exige la clave propia de los codigos de regalo", () => {
     const { GIFT_CODE_SECRET: _omit, ...env } = complete
     expect(productionEnvProblems(env)).toEqual(["Falta GIFT_CODE_SECRET."])

@@ -40,8 +40,8 @@
     "leaflet": "1.9.4",
     "qrcode": "^1.5.4",
     "react-i18next": "13.5.0",
-    "react-router-dom": "7.18.2",
-    "zod": "4.2.0"
+    "react-router-dom": "7.18.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@medusajs/test-utils": "2.21.2",

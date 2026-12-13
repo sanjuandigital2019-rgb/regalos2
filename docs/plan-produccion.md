@@ -126,6 +126,15 @@
    - Compra real con monto chico y su devolución.
 4. Actualizar el README, la arquitectura y los manuales.
 
+**Estado (13/12/2026): hecha la parte de código**, en la rama `produccion`. Lo que queda depende de las cuentas reales del negocio. Notas:
+
+- **Pruebas:** 213 unitarias y 12 de integración. Una de ellas hace la compra completa contra la API: carrito, envío cotizado, pago, pedido, ficha de entrega hasta entregado y la venta en el reporte. La compra en el navegador queda para cuando esté la clave de Google Maps: sin ella el checkout no puede calcular el envío.
+- **Dependencias:** se actualizó Next a 15.5.29, y zod y react-router a sus parches, y se fijaron versiones corregidas de las dependencias internas de Medusa y Next. Quedan 2 avisos altos en `@graphql-tools/utils` 10, que solo usa la herramienta de Medusa que genera tipos en desarrollo: no corre en el servidor ni recibe datos de visitantes.
+- **Seguridad:** no hay claves en el repositorio ni en su historia. Las fotos subidas se limitan en tamaño (antes de leerlas) y en tipo (por el contenido real): no se pueden subir SVG ni HTML que ejecuten código en el dominio del panel.
+- **Fotos de productos:** listas para subir desde el admin. En desarrollo quedan en el disco, y en producción en R2. Probado: subir, asignar como miniatura y verla en la Experiencia.
+- **Manuales:** el manual del sistema, el de despliegue, el de Alejandro y la ayuda del panel salen de nuevo de `docs/manuales/fuente`, con el estado actual.
+- **Lista de lanzamiento:** sección 11 de [produccion.md](produccion.md).
+
 ## Dudas que hacen falta antes de cada fase
 
 | Fase | Duda |

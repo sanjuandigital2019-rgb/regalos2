@@ -5,7 +5,7 @@ export type HelpSection = { id: string, title: string, intro: string, items: { t
 export const HELP_SECTIONS: HelpSection[] = [
   {
     "id": "resumen",
-    "title": "Qué es Regalos",
+    "title": "Qué es RegalarIA",
     "intro": "Una tienda web de regalos con entrega desde una red de puntos aliados que guardan el stock de la empresa. El cliente arma o elige un regalo, paga, el sistema decide qué punto lo prepara y un Guardián lo lleva hasta la puerta.",
     "items": [
       {
@@ -20,7 +20,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         "title": "Calidad",
-        "text": "Más de 80 pruebas unitarias, 6 pruebas de integración que recorren la API contra una base temporal, y un CI en GitHub que corre lint, pruebas, migraciones con datos iniciales, builds y chequeo de tipos en cada cambio.",
+        "text": "Más de 200 pruebas unitarias, 11 pruebas de integración que recorren la API contra una base temporal (incluida una compra completa hasta la entrega), y un CI en GitHub que corre lint, pruebas, migraciones con datos iniciales, builds y chequeo de tipos en cada cambio.",
         "status": "ok"
       }
     ]
@@ -48,6 +48,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         "title": "Armador de cajas",
         "text": "El cliente elige el tamaño (chica, mediana o grande), los productos, los extras (por ejemplo un globo) y escribe el mensaje de la tarjeta. Cada tamaño tiene su máximo de productos, de extras y de largo del mensaje. El servidor vuelve a validar todo y calcula el precio con el catálogo y el stock reales: el navegador nunca fija precios.",
+        "status": "ok"
+      },
+      {
+        "title": "Experiencia (armá tu regalo)",
+        "text": "El cliente elige un combo por público o arma la caja a su gusto, escribe la dedicatoria (a mano o con ayuda de la IA) y mira cómo se arma la caja en 3D. Los regalos, combos, precios y stock salen del panel. Al final la caja va al carrito con su color y la dedicatoria en la tarjeta, y el pago sigue en el checkout.",
         "status": "ok"
       },
       {
@@ -218,11 +223,6 @@ export const HELP_SECTIONS: HelpSection[] = [
         "title": "Reserva de stock en el punto correcto",
         "text": "Cada punto tiene su propia opción de envío, así Medusa reserva el stock en el punto que despacha.",
         "status": "ok"
-      },
-      {
-        "title": "Cotizador en el checkout",
-        "text": "Mostrar al cliente una sola opción, Envío a domicilio, con el precio calculado y elegir por detrás el punto que decidió el motor.",
-        "status": "pend"
       },
       {
         "title": "Envíos con Todo Envío",
