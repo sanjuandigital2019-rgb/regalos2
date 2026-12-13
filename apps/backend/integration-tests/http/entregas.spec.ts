@@ -61,6 +61,16 @@ medusaIntegrationTestRunner({
       } = await createApiKeysWorkflow(container).run({ input: { api_keys: [{ title: "Web", type: "publishable", created_by: "t" }] } })
       await linkSalesChannelsToApiKeyWorkflow(container).run({ input: { id: key.id, add: [channel.id] } })
       const shop = { headers: { "x-publishable-api-key": key.token } }
+
+      // Para pagar hace falta una cuenta (REQUIRE_ACCOUNT_TO_BUY): compra un cliente registrado
+      const { data: registered } = await api.post("/auth/customer/emailpass/register", { email: "ana@mail.com", password: PASSWORD })
+      await api.post(
+        "/store/customers",
+        { email: "ana@mail.com", first_name: "Ana" },
+        { headers: { ...shop.headers, authorization: `Bearer ${registered.token}` } }
+      )
+      const { data: logged } = await api.post("/auth/customer/emailpass", { email: "ana@mail.com", password: PASSWORD })
+      const buyer = { headers: { ...shop.headers, authorization: `Bearer ${logged.token}` } }
       await container.resolve(Modules.FULFILLMENT).createShippingProfiles({ name: "Default", type: "default" })
       const profileId = (await api.get("/admin/shipping-profiles", admin)).data.shipping_profiles[0].id
 
@@ -84,7 +94,7 @@ medusaIntegrationTestRunner({
           sales_channels: [{ id: channel.id }],
           options: [{ title: "Presentación", values: ["Única"] }],
           variants: [
-            { title: "Vela", sku: "VELA", manage_inventory: true, options: { "Presentación": "Única" }, prices: [{ currency_code: "ars", amount: 6000 }] },
+            { title: "Vela", sku: "VELA", manage_inventory: true, options: { "Presentación": "Única" }, prices: [{ currency_code: "ars", amount: 12000 }] },
           ],
         },
         admin
@@ -92,22 +102,22 @@ medusaIntegrationTestRunner({
       await api.post("/admin/stock/import", { csv: "sku;punto;cantidad\nVELA;Punto Centro;5\n" }, admin)
 
       // Compra de un invitado, con instrucciones para el Guardian
-      const { data: cartData } = await api.post("/store/carts", { region_id: region.id, email: "ana@mail.com" }, shop)
+      const { data: cartData } = await api.post("/store/carts", { region_id: region.id, email: "ana@mail.com" }, buyer)
       const cartId = cartData.cart.id
-      await api.post(`/store/carts/${cartId}/line-items`, { variant_id: created.product.variants[0].id, quantity: 1 }, shop)
+      await api.post(`/store/carts/${cartId}/line-items`, { variant_id: created.product.variants[0].id, quantity: 1 }, buyer)
       await api.post(
         `/store/carts/${cartId}`,
         {
           shipping_address: { first_name: "Ana", last_name: "Pérez", address_1: "Av. Santa Fe 3200", city: "Buenos Aires", country_code: "ar", postal_code: "1425", phone: "1155555555" },
           metadata: { delivery_instructions: "Portero eléctrico 4B" },
         },
-        shop
+        buyer
       )
-      const { data: options } = await api.get(`/store/shipping-options?cart_id=${cartId}`, shop)
-      await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: options.shipping_options[0].id }, shop)
-      const { data: collection } = await api.post("/store/payment-collections", { cart_id: cartId }, shop)
-      await api.post(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, shop)
-      const completed = await api.post(`/store/carts/${cartId}/complete`, {}, shop)
+      const { data: options } = await api.get(`/store/shipping-options?cart_id=${cartId}`, buyer)
+      await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: options.shipping_options[0].id }, buyer)
+      const { data: collection } = await api.post("/store/payment-collections", { cart_id: cartId }, buyer)
+      await api.post(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, buyer)
+      const completed = await api.post(`/store/carts/${cartId}/complete`, {}, buyer)
       expect(completed.data.type).toBe("order")
 
       // El pedido genera la ficha por su cuenta

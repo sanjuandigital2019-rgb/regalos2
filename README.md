@@ -57,6 +57,16 @@ cp apps/storefront/.env.template apps/storefront/.env.local
 pnpm run dev
 ```
 
+### En Windows, sin Docker
+
+La base de desarrollo es un PostgreSQL propio del proyecto en el puerto 5440, con sus datos fuera del repositorio (`..\regalos2-dev-db`). Redis no hace falta en desarrollo. Antes de trabajar:
+
+```powershell
+powershell -File scripts/dev-db.ps1 start
+```
+
+`apps/backend/.env`, `apps/backend/.env.test` y `apps/storefront/.env.local` ya apuntan a esa base; no se suben al repositorio.
+
 - Tienda: http://localhost:8000
 - Admin: http://localhost:9000/app
 - API: http://localhost:9000

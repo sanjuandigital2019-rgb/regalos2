@@ -38,9 +38,9 @@ medusaIntegrationTestRunner({
         {
           name: "Mamá",
           relationship: "madre",
-          age_range: "50+",
+          age_range: "41-59",
           interests: ["cafe", "plantas"],
-          dates: [{ kind: "birthday", label: "Cumpleaños", month: 10, day: 20, remind_days_before: 10 }],
+          dates: [{ kind: "birthday", label: "Cumpleaños", month: 10, day: 20, remind_days_before: 7 }],
         },
         ana
       )
@@ -49,7 +49,7 @@ medusaIntegrationTestRunner({
       const list = (await api.get("/store/customers/me/recipients", ana)).data.recipients
       expect(list).toHaveLength(1)
       expect(list[0]).toMatchObject({ name: "Mamá", interests: ["cafe", "plantas"] })
-      expect(list[0].important_dates[0]).toMatchObject({ label: "Cumpleaños", month: 10, day: 20, remind_days_before: 10 })
+      expect(list[0].important_dates[0]).toMatchObject({ label: "Cumpleaños", month: 10, day: 20, remind_days_before: 7 })
 
       // Otro cliente no ve ni borra lo de Ana
       const { data: other } = await register("beto@mail.com")

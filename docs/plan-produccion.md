@@ -1,0 +1,93 @@
+# Plan de producción
+
+13 de diciembre de 2026. Plan para llevar RegalarIA de prototipo a producción, en fases que se ejecutan en orden. Cada fase termina con el código probado (tests, lint, tipos y build) y un commit propio.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+| --- | --- |
+| Experiencia (`/experiencia`, `/mi-regalaria`) | Se conecta al backend real: catálogo, ingreso, pago y fechas desde Medusa. Se eliminan `/panel` (falso), `/demo`, el modo demo y todo lo que se guarda en el navegador. |
+| Zona de entrega | Buenos Aires (CABA), con la tarifa y el motor logístico del backend. El Guardián coordina la mensajería a mano y carga el seguimiento. |
+| Guardianes | Solo ven y operan Entregas. Productos, precios, stock, clientes y configuración quedan para administradores. |
+| Reglas de venta | Se mantienen: cuenta obligatoria para pagar y mínimo de $10.000 para productos sueltos. |
+
+## Forma de trabajo
+
+- Todo se desarrolla y se prueba en local (Docker con PostgreSQL y Redis) y en CI antes de llegar a producción.
+- Ningún cambio en la base de producción, ningún deploy y ningún pago real sin confirmación explícita.
+- Cada cambio de modelo lleva su migración nueva; no se editan migraciones existentes.
+
+## Fase 0: base de trabajo confiable
+
+1. Instalar dependencias, levantar Docker, migrar y correr los tests del backend para partir de un estado verde.
+2. Tienda: sacar `ignoreBuildErrors` e `ignoreDuringBuilds`, corregir los errores de tipos y de lint que aparezcan, y sumar typecheck y lint de la tienda a CI.
+3. Quitar restos del starter que no se usan: Stripe, PayPal, iDEAL y Bancontact, el selector de país e idioma y el CTA de Medusa.
+
+## Fase 1: seguridad
+
+1. **Arranque seguro:** en producción el backend no arranca sin `JWT_SECRET`, `COOKIE_SECRET`, `DATABASE_URL`, `REDIS_URL`, `STORE_CORS` y `STOREFRONT_URL`. Se elimina el `"supersecret"` de respaldo del QR y se agrega `GIFT_CODE_SECRET` aparte, así rotar la sesión no invalida los QR impresos.
+2. **Roles:** rol `admin` o `guardian` en el usuario del panel. Un middleware en `/admin/*` deja al Guardián solo en entregas, su perfil, las notificaciones y la autenticación. El panel oculta el resto del menú. Alta de Guardianes por invitación desde el admin.
+3. **IA:** se elimina `/api/chispa` de la tienda: todo pasa por el backend. Límites guardados en Redis (no en memoria), por IP real con proxy de confianza y por cliente con sesión. Tope diario de gasto configurable. El análisis de ventas con IA pasa al admin, solo para administradores.
+4. **Mercado Pago:** `MERCADOPAGO_WEBHOOK_SECRET` obligatorio en producción. Una notificación sin firma válida se rechaza.
+5. **Tienda:** sin modo demo. Si falta la URL del backend o la clave pública, el build falla. Encabezados de seguridad: CSP, HSTS, X-Frame-Options y Referrer-Policy.
+6. **Validación en el servidor de la fecha y la franja de entrega:** no se aceptan fechas pasadas, más allá del límite de días, franjas inexistentes ni franjas sin capacidad. Se valida al guardar el carrito y otra vez al completar la compra.
+
+## Fase 2: datos y administración
+
+1. **Admin para lo que hoy solo carga el seed:** tarifas y recargos, franjas, feriados y tamaños de caja, con API y pantallas.
+2. **Feriados 2027** cargados por un script de datos: hoy terminan el 01/01/2027.
+3. **Personas y fechas:** endpoint y pantalla para editar, no solo crear y borrar.
+4. **Entregas:**
+   - Se guardan las coordenadas del destino.
+   - Una tarea diaria pasa de "Programado" a "Pedido recibido" las entregas del día.
+   - Los conteos se resuelven en una sola consulta.
+   - La búsqueda se aplica antes de paginar.
+5. **Tareas programadas paginadas:** recordatorios y agradecimientos procesan por lotes, para que no carguen todos los clientes en memoria.
+
+## Fase 3: logística real en el checkout
+
+1. **Proveedor de envío propio:** el checkout muestra una sola opción, "Envío a domicilio", con el precio que calcula el motor (distancia, franja, demanda y feriados), en lugar del precio fijo de 3.900.
+2. **Dirección a coordenadas:** geocodificación en el backend al guardar la dirección del carrito. Si no se encuentra, se pide corregirla antes de pagar.
+3. **El motor elige el punto y Medusa reserva el stock ahí.** Para el lanzamiento no se divide el pedido entre dos puntos: si ningún punto tiene todo, se ofrece la próxima franja posible.
+4. **El stock de una caja se valida por punto,** no sumando todos los puntos.
+5. **El precio de envío se recotiza al completar la compra:** si cambió, se avisa al cliente antes de cobrar.
+
+## Fase 4: Experiencia conectada al backend
+
+1. **Catálogo:** los regalos, combos y cajas salen de Medusa. Los combos son productos o colecciones con metadata. La forma 3D, el público y el texto corto se cargan desde el widget de datos de regalo del admin.
+2. **Ingreso real** con email o Google (Medusa), el mismo de la tienda.
+3. **Compra real:** la caja armada se agrega al carrito con `/store/carts/:id/gift-box`, con la carta como mensaje, y se paga con Mercado Pago. Fecha y franja reales.
+4. **Mi RegalarIA:** fechas y personas desde `/store/customers/me/recipients`. Pedidos y seguimiento desde los pedidos reales.
+5. **Fotos de productos:** se cargan desde el admin al bucket S3/R2.
+6. **Se eliminan:** `/panel`, `/demo`, `lib/demo`, `modules/demo`, los datos de ventas inventados y todo el `localStorage`, salvo preferencias inofensivas como el sonido.
+7. **Una sola navegación coherente** entre la Experiencia y la tienda (catálogo, carrito y cuenta compartidos).
+
+## Fase 5: integraciones y entorno de producción
+
+1. Mercado Pago con credenciales del negocio: webhook, cuotas, devolución y prueba punta a punta.
+2. Resend con dominio verificado: SPF, DKIM y DMARC.
+3. Google OAuth con las URLs del dominio final.
+4. Bucket S3/R2 para fotos, Redis administrado y PostgreSQL con backups diarios.
+5. Hosting del backend sin suspensión: el plan gratis de Render se duerme y no sirve para producción.
+6. Registro de errores y monitoreo: logs, alertas y uptime.
+
+## Fase 6: calidad y lanzamiento
+
+1. Tests de lo nuevo (unitarios y de integración) y una prueba de punta a punta de la compra en la tienda.
+2. Revisión de seguridad final de todo el código y de las dependencias.
+3. Lista de lanzamiento:
+   - `SEED_SAMPLE_DATA=false`.
+   - Primer administrador.
+   - Carga de puntos, productos, stock, tarifas y franjas reales.
+   - Compra real con monto chico y su devolución.
+4. Actualizar el README, la arquitectura y los manuales.
+
+## Dudas que hacen falta antes de cada fase
+
+| Fase | Duda |
+| --- | --- |
+| 4 | La carta de la Experiencia puede llevar audio. ¿Se mantiene? Si se mantiene, se sube al bucket y el QR lo reproduce. |
+| 4 | ¿Cuáles son los combos reales y sus precios? ¿Los define Alejandro? |
+| 3 | Geocodificación: ¿Google Maps (con costo, más precisa) o Nominatim (gratis, con límites)? |
+| 5 | ¿Qué hosting se contrata para el backend y la base? ¿Cuál es el dominio final? |
+| 5 | ¿Quién tiene las cuentas de Mercado Pago, Resend, Google y el bucket a nombre del negocio? |

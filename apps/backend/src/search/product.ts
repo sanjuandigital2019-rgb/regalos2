@@ -6,10 +6,10 @@ import {
   search,
 } from "@medusajs/framework/utils";
 
-import { ProductOptionRow, toOptionValues } from "./helpers/option-values";
-import { loadPricing, priceFields, toProductPricing } from "./helpers/pricing";
-import { resolveProductIds } from "./helpers/resolve-product-ids";
-import { productInStock, STOCK_GRAPH_FIELDS, StockVariant } from "./helpers/stock";
+import { ProductOptionRow, toOptionValues } from "../lib/search/option-values";
+import { loadPricing, priceFields, toProductPricing } from "../lib/search/pricing";
+import { resolveProductIds } from "../lib/search/resolve-product-ids";
+import { productInStock, STOCK_GRAPH_FIELDS, StockVariant } from "../lib/search/stock";
 
 const PRODUCT_GRAPH_FIELDS = [
   "id",

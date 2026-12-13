@@ -72,7 +72,7 @@ jobs:
         run: pnpm run typecheck
 
   storefront:
-    name: Tienda web (build)
+    name: Tienda web (lint, tipos y build)
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: pk_ci
@@ -87,6 +87,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: apps/storefront
+        run: pnpm run lint
+      - name: Tipos
+        working-directory: apps/storefront
+        run: pnpm run typecheck
       - name: Build
         working-directory: apps/storefront
         run: pnpm run build

@@ -1,109 +1,44 @@
-import { sdk } from "@lib/config"
 import { placeOrder } from "@lib/data/cart"
-import { getAuthHeaders, getCartId, setCartId } from "@lib/data/cookies"
-import { HttpTypes } from "@medusajs/types"
+import { getCartId } from "@lib/data/cookies"
 import { unstable_rethrow } from "next/navigation"
 import { NextRequest, NextResponse } from "next/server"
 
+/**
+ * Vuelta desde Mercado Pago. El carrito es el de la cookie (nunca uno que venga
+ * en la URL) y el pago se verifica del lado del backend al completar la compra:
+ * los parametros de la URL solo deciden a que pantalla volver.
+ */
 export async function GET(req: NextRequest) {
   const { origin, searchParams } = req.nextUrl
 
-  const cartId = searchParams.get("cart_id")
-  const countryCode = searchParams.get("country_code")
-  const paymentIntent = searchParams.get("payment_intent")
-  const paymentIntentClientSecret = searchParams.get(
-    "payment_intent_client_secret"
-  )
-  const redirectStatus = searchParams.get("redirect_status")
+  // Sin pais en la ruta, el middleware resuelve la region y lo agrega
+  const country = searchParams.get("country_code")
+  const prefix = country && /^[a-z]{2}$/.test(country) ? `/${country}` : ""
 
-  // Without a country code the middleware resolves the customer's region and
-  // prefixes it; either way every redirect below stays on this origin.
-  const prefix = countryCode ? `/${countryCode}` : ""
-  const rejected = () =>
-    NextResponse.redirect(`${origin}${prefix}/cart?error=payment_failed`)
+  const isMercadoPago =
+    searchParams.get("preference_id") || searchParams.get("external_reference")
+  const cartId = await getCartId()
 
-  // Vuelta desde Mercado Pago: el carrito es el de la cookie y el pago se
-  // verifica del lado del servidor al completar la compra.
-  if (searchParams.get("preference_id") || searchParams.get("external_reference")) {
-    const mpCartId = cartId ?? (await getCartId())
-    const status = searchParams.get("status") ?? searchParams.get("collection_status")
-
-    if (!mpCartId) {
-      return rejected()
-    }
-    if (status === "failure" || status === "rejected" || status === "null") {
-      return NextResponse.redirect(`${origin}${prefix}/checkout?step=payment&error=payment_failed`)
-    }
-
-    try {
-      await placeOrder(mpCartId)
-    } catch (error) {
-      unstable_rethrow(error)
-      // Pago pendiente (por ejemplo, efectivo o transferencia): el pedido se
-      // confirma solo cuando Mercado Pago avisa que se acreditó.
-      return NextResponse.redirect(`${origin}${prefix}/cart?error=payment_pending`)
-    }
-    return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+  if (!isMercadoPago || !cartId) {
+    return NextResponse.redirect(`${origin}${prefix}/cart?error=payment_failed`)
   }
 
-  if (!cartId || !paymentIntent || !paymentIntentClientSecret) {
-    return rejected()
-  }
-
-  const cart = await sdk.client
-    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
-      method: "GET",
-      query: { fields: "payment_collection.payment_sessions.data" },
-      headers: { ...(await getAuthHeaders()) },
-      cache: "no-store",
-    })
-    .then(({ cart }) => cart)
-    .catch(() => null)
-
-  const paymentSession = cart?.payment_collection?.payment_sessions?.find(
-    (session) => session.data?.id === paymentIntent
-  )
-
-  if (
-    !paymentSession ||
-    paymentSession.data?.client_secret !== paymentIntentClientSecret
-  ) {
-    return rejected()
-  }
-
-  await setCartId(cartId)
-
-  // The customer backed out or the bank declined. Stripe puts the PaymentIntent
-  // back into `requires_payment_method`, so the Payment Element can mount
-  // against it again — return to the payment step and let them retry.
-  if (redirectStatus === "failed") {
-    const params = new URLSearchParams({ step: "payment" })
-
-    // Forward Stripe's own return parameters so the checkout step can tell how
-    // the off-site authorization ended.
-    for (const key of [
-      "payment_intent",
-      "payment_intent_client_secret",
-      "redirect_status",
-    ]) {
-      const value = searchParams.get(key)
-
-      if (value) {
-        params.set(key, value)
-      }
-    }
-
-    return NextResponse.redirect(`${origin}${prefix}/checkout?${params}`)
+  const status =
+    searchParams.get("status") ?? searchParams.get("collection_status")
+  if (status === "failure" || status === "rejected" || status === "null") {
+    return NextResponse.redirect(
+      `${origin}${prefix}/checkout?step=payment&error=payment_failed`
+    )
   }
 
   try {
+    // Si la compra se completa, placeOrder redirige a la confirmacion del pedido
     await placeOrder(cartId)
   } catch (error) {
     unstable_rethrow(error)
-
-    return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+    // Pago pendiente (efectivo o transferencia): el pedido se confirma cuando
+    // Mercado Pago avisa que se acredito.
+    return NextResponse.redirect(`${origin}${prefix}/cart?error=payment_pending`)
   }
-
-  // Only reached when the cart did not convert into an order.
   return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
 }

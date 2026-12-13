@@ -1,14 +1,11 @@
 import { Radio as RadioGroupOption } from "@headlessui/react"
 import { Text, clx } from "@modules/common/components/ui"
-import React, { useContext, type JSX } from "react"
+import React, { type JSX } from "react"
 
 import Radio from "@modules/common/components/radio"
 
 import { isManual } from "@lib/constants"
-import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-details"
-import { PaymentElement } from "@stripe/react-stripe-js"
 import PaymentTest from "../payment-test"
-import { StripeContext } from "../payment-wrapper/stripe-wrapper"
 
 type PaymentContainerProps = {
   paymentProviderId: string
@@ -63,54 +60,3 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
 }
 
 export default PaymentContainer
-
-export const StripePaymentContainer = ({
-  paymentProviderId,
-  selectedPaymentOptionId,
-  paymentInfoMap,
-  disabled = false,
-  setError,
-  setPaymentComplete,
-}: Omit<PaymentContainerProps, "children"> & {
-  setError: (error: string | null) => void
-  setPaymentComplete: (complete: boolean) => void
-}) => {
-  const stripeReady = useContext(StripeContext)
-
-  return (
-    <PaymentContainer
-      paymentProviderId={paymentProviderId}
-      selectedPaymentOptionId={selectedPaymentOptionId}
-      paymentInfoMap={paymentInfoMap}
-      disabled={disabled}
-    >
-      {selectedPaymentOptionId === paymentProviderId &&
-        (stripeReady ? (
-          <div className="my-4 transition-all duration-150 ease-in-out">
-            <Text className="txt-medium-plus text-ui-fg-base mb-1">
-              Enter your payment details:
-            </Text>
-            <PaymentElement
-              options={{ layout: "accordion" }}
-              onChange={(e) => {
-                setError(null)
-                setPaymentComplete(e.complete)
-              }}
-              // Without a handler Stripe.js reports a failed mount as an
-              // unhandled "payment Element loaderror" and the option renders
-              // blank with no explanation. Surface it in the checkout's own
-              // error slot instead.
-              onLoadError={(e) => {
-                setPaymentComplete(false)
-                setError(
-                  e.error?.message ?? "No se pudieron cargar los medios de pago."
-                )
-              }}
-            />
-          </div>
-        ) : (
-          <SkeletonCardDetails />
-        ))}
-    </PaymentContainer>
-  )
-}

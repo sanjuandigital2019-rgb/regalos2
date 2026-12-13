@@ -14,7 +14,12 @@ const today = () => {
 
 /** Fecha, franja e instrucciones de entrega: se guardan en el carrito y pasan al pedido. */
 export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart }) {
-  const meta = (cart.metadata ?? {}) as Record<string, any>
+  const meta = (cart.metadata ?? {}) as {
+    delivery_date?: string | null
+    delivery_window?: { starts_at: string; ends_at: string } | null
+    delivery_instructions?: string | null
+    [key: string]: unknown
+  }
   const [windows, setWindows] = useState<DeliveryWindow[]>([])
   const [date, setDate] = useState<string>(meta.delivery_date ?? "")
   const [windowKey, setWindowKey] = useState<string>(
