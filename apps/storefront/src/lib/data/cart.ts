@@ -232,26 +232,6 @@ export async function deleteLineItem(lineId: string) {
     .catch(medusaError)
 }
 
-export async function setShippingMethod({
-  cartId,
-  shippingMethodId,
-}: {
-  cartId: string
-  shippingMethodId: string
-}) {
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  return sdk.store.cart
-    .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
-    .then(async () => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
-    })
-    .catch(medusaError)
-}
-
 export async function initiatePaymentSession(
   cart: HttpTypes.StoreCart,
   data: HttpTypes.StoreInitializePaymentSession
@@ -268,6 +248,24 @@ export async function initiatePaymentSession(
       return resp
     })
     .catch(medusaError)
+}
+
+/**
+ * Inicia el pago y devuelve el error como dato: antes de cobrar el servidor
+ * recotiza el envio y, si el precio cambio, lo avisa con un mensaje que el
+ * cliente tiene que ver.
+ */
+export async function startPaymentSession(
+  cart: HttpTypes.StoreCart,
+  data: HttpTypes.StoreInitializePaymentSession
+): Promise<{ error: string | null }> {
+  try {
+    await initiatePaymentSession(cart, data)
+    return { error: null }
+  } catch (e) {
+    revalidateTag(await getCacheTag("carts"))
+    return { error: e instanceof Error && e.message ? e.message : "No pudimos iniciar el pago. Probá de nuevo." }
+  }
 }
 
 export async function applyPromotions(codes: string[]) {
@@ -414,23 +412,4 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   revalidateTag(productsCacheTag)
 
   redirect(`/${countryCode}${currentPath}`)
-}
-
-export async function listCartOptions() {
-  const cartId = await getCartId()
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-  const next = {
-    ...(await getCacheOptions("shippingOptions")),
-  }
-
-  return await sdk.client.fetch<{
-    shipping_options: HttpTypes.StoreCartShippingOption[]
-  }>("/store/shipping-options", {
-    query: { cart_id: cartId },
-    next,
-    headers,
-    cache: "force-cache",
-  })
 }

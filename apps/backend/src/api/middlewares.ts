@@ -33,6 +33,7 @@ import { StoreAdvice, StoreBoxQuote, StoreChat, StoreDedication } from "./store/
 import { StoreQuoteDelivery } from "./store/delivery/validators"
 import { requireAccountToComplete } from "./store/carts/middlewares/require-account"
 import { blockTestPaymentOnComplete } from "./store/carts/middlewares/block-test-payment"
+import { requoteBeforePayment, verifyDeliveryOnComplete } from "./store/carts/middlewares/delivery-quote"
 import { blockTestPaymentSession } from "./store/payment-collections/middlewares/block-test-payment"
 import { enforceSingleItemMinimum } from "./store/carts/middlewares/single-item-minimum"
 import {
@@ -113,7 +114,12 @@ export default defineMiddlewares({
     {
       method: ["POST"],
       matcher: "/store/carts/:id/complete",
-      middlewares: [requireAccountToComplete, blockTestPaymentOnComplete, validateDeliveryChoiceOnComplete],
+      middlewares: [
+        requireAccountToComplete,
+        blockTestPaymentOnComplete,
+        validateDeliveryChoiceOnComplete,
+        verifyDeliveryOnComplete,
+      ],
     },
     // Fecha, franja e instrucciones de entrega: el servidor no confia en la tienda
     {
@@ -125,7 +131,8 @@ export default defineMiddlewares({
     {
       method: ["POST"],
       matcher: "/store/payment-collections/:id/payment-sessions",
-      middlewares: [blockTestPaymentSession],
+      // Y antes de cobrar se recotiza el envio
+      middlewares: [blockTestPaymentSession, requoteBeforePayment],
     },
     // The product index declares filterable `status` and `sales_channel_ids`, so
     // the route narrows it to published products in the key's sales channels.

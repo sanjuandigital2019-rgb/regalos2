@@ -78,6 +78,11 @@ export function productionEnvProblems(env: Env): string[] {
     checkSecret(env, "STOREFRONT_SHARED_SECRET", problems)
   }
 
+  // Sin Google Maps no se ubica la direccion y no se puede cotizar ningun envio
+  if (!present(env, "GOOGLE_MAPS_API_KEY")) {
+    problems.push("Falta GOOGLE_MAPS_API_KEY.")
+  }
+
   // Fotos: el disco del servidor se borra en cada deploy
   for (const key of ["S3_BUCKET", "S3_FILE_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) {
     if (!present(env, key)) problems.push(`Falta ${key}.`)

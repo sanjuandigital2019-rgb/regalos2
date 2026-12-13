@@ -7,6 +7,8 @@ import {
   createStockLocationsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { ENVIO_PROVIDER_ID } from "../../modules/envio"
+import { ENVIO_OPTION_ID } from "../../modules/envio/service"
 import { PARTNER_MODULE } from "../../modules/partner"
 import { createPartnerPointStep } from "./steps/create-partner-point"
 import { createPointFulfillmentSetStep } from "./steps/create-point-fulfillment-set"
@@ -58,7 +60,7 @@ export const createPartnerPointWorkflow = createWorkflow(
         },
         {
           [Modules.STOCK_LOCATION]: { stock_location_id: location.id },
-          [Modules.FULFILLMENT]: { fulfillment_provider_id: "manual_manual" },
+          [Modules.FULFILLMENT]: { fulfillment_provider_id: ENVIO_PROVIDER_ID },
         },
         {
           [Modules.STOCK_LOCATION]: { stock_location_id: location.id },
@@ -74,8 +76,10 @@ export const createPartnerPointWorkflow = createWorkflow(
       ({ input, fulfillment, context }) => [
         {
           name: `Envío a domicilio (${input.name})`,
-          price_type: "flat" as const,
-          provider_id: "manual_manual",
+          // El precio lo calcula el motor logistico al cotizar cada carrito
+          price_type: "calculated" as const,
+          provider_id: ENVIO_PROVIDER_ID,
+          data: { id: ENVIO_OPTION_ID },
           service_zone_id: fulfillment.service_zone_id,
           shipping_profile_id: context.shipping_profile_id,
           type: {
@@ -83,13 +87,6 @@ export const createPartnerPointWorkflow = createWorkflow(
             description: "Entrega en la franja elegida.",
             code: "envio-a-domicilio",
           },
-          prices: [
-            { currency_code: context.currency_code, amount: context.placeholder_amount },
-            ...context.region_ids.map((region_id) => ({
-              region_id,
-              amount: context.placeholder_amount,
-            })),
-          ],
           rules: [
             { attribute: "enabled_in_store", value: "true", operator: "eq" as const },
             { attribute: "is_return", value: "false", operator: "eq" as const },

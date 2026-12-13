@@ -39,6 +39,7 @@ export type BoxIssueCode =
   | "message_without_card"
   | "message_too_long"
   | "out_of_stock"
+  | "split_stock"
 
 export type BoxIssue = {
   code: BoxIssueCode
@@ -159,6 +160,39 @@ export function validateBox(
 
   return { valid: issues.length === 0, issues, totals }
 }
+
+/** Cantidad de cada variante que lleva la caja (mas la caja misma, si se indica). */
+export function boxNeeds(lines: Pick<BoxLine, "variant_id" | "quantity">[], boxVariantId?: string): Map<string, number> {
+  const needed = new Map<string, number>()
+  for (const line of lines) {
+    needed.set(line.variant_id, (needed.get(line.variant_id) ?? 0) + line.quantity)
+  }
+  if (boxVariantId) {
+    needed.set(boxVariantId, (needed.get(boxVariantId) ?? 0) + 1)
+  }
+  return needed
+}
+
+/**
+ * Puntos que pueden armar la caja completa. Una caja sale de un solo punto, asi
+ * que no alcanza con que la suma de todos los puntos tenga stock.
+ * @param perPoint disponible por punto y por variante; una variante sin control de stock no figura
+ * @param unlimited variantes que no controlan stock
+ */
+export function pointsWithWholeBox(
+  needed: Map<string, number>,
+  perPoint: Record<string, Record<string, number>>,
+  unlimited: Set<string> = new Set()
+): string[] {
+  return Object.entries(perPoint)
+    .filter(([, stock]) =>
+      [...needed].every(([variantId, quantity]) => unlimited.has(variantId) || (stock[variantId] ?? 0) >= quantity)
+    )
+    .map(([pointId]) => pointId)
+}
+
+export const SPLIT_STOCK_MESSAGE =
+  "Ningún local tiene todo lo de esta caja junto. Cambiá algún producto o bajá una cantidad."
 
 /** Agrupa las lineas de una caja en el carrito: una caja fisica mas su contenido. */
 export function cartItemsForBox(

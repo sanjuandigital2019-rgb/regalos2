@@ -17,6 +17,7 @@ const complete = {
   S3_FILE_URL: "https://fotos.regalaria.com.ar",
   S3_ACCESS_KEY_ID: "id",
   S3_SECRET_ACCESS_KEY: "key",
+  GOOGLE_MAPS_API_KEY: "AIza",
 }
 
 describe("productionEnvProblems", () => {
@@ -48,10 +49,12 @@ describe("productionEnvProblems", () => {
       STOREFRONT_URL: "http://tienda.com",
       REDIS_URL: "",
       S3_BUCKET: undefined,
+      GOOGLE_MAPS_API_KEY: "",
     })
     expect(problems).toEqual([
       "Falta REDIS_URL.",
       "STOREFRONT_URL tiene que usar https.",
+      "Falta GOOGLE_MAPS_API_KEY.",
       "Falta S3_BUCKET.",
     ])
   })

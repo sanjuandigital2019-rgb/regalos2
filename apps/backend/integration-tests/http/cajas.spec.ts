@@ -81,6 +81,17 @@ medusaIntegrationTestRunner({
         },
         admin
       )
+      await api.post(
+        "/admin/partner-points",
+        {
+          name: "Punto Norte",
+          address: { address_1: "Av. Cabildo 1500", city: "CABA" },
+          latitude: -34.5705,
+          longitude: -58.4462,
+          opening_hours: days(1, 6),
+        },
+        admin
+      )
 
       const makeProduct = async (title: string, sku: string, price: number, gift_kind: string) => {
         const { data } = await api.post(
@@ -132,7 +143,7 @@ medusaIntegrationTestRunner({
       })
       await api.post(
         "/admin/stock/import",
-        { csv: "sku;punto;cantidad\nCAJA-M;Punto Centro;5\nCHOCO;Punto Centro;5\nVELA;Punto Centro;1\nGLOBO;Punto Centro;5\nTARJETA;Punto Centro;5\n" },
+        { csv: "sku;punto;cantidad\nCAJA-M;Punto Centro;5\nCHOCO;Punto Centro;5\nVELA;Punto Centro;1\nGLOBO;Punto Centro;5\nTARJETA;Punto Centro;5\nVELA;Punto Norte;1\nCAJA-M;Punto Norte;5\n" },
         admin
       )
 
@@ -155,9 +166,14 @@ medusaIntegrationTestRunner({
       ).data.quote
       expect(tooMany.issues.map((i: any) => i.code)).toEqual(["too_many_items"])
       const noStock = (
-        await api.post("/store/gifting/box/quote", { size_code: "M", lines: [{ variant_id: vela, quantity: 2 }] }, store)
+        await api.post("/store/gifting/box/quote", { size_code: "M", lines: [{ variant_id: vela, quantity: 3 }] }, store)
       ).data.quote
       expect(noStock.issues.map((i: any) => i.code)).toEqual(["out_of_stock"])
+      // Hay 2 velas sumando los puntos, pero una caja sale de un solo punto
+      const split = (
+        await api.post("/store/gifting/box/quote", { size_code: "M", lines: [{ variant_id: vela, quantity: 2 }] }, store)
+      ).data.quote
+      expect(split).toMatchObject({ valid: false, issues: [{ code: "split_stock" }] })
       const longMessage = (
         await api.post("/store/gifting/box/quote", { size_code: "M", lines: [...lines], message: "x".repeat(41) }, store)
       ).data.quote
@@ -180,7 +196,10 @@ medusaIntegrationTestRunner({
       const rejected = await errorOf(
         api.post(`/store/carts/${created.cart.id}/gift-box`, { size_code: "M", lines: [{ variant_id: vela, quantity: 2 }] }, store)
       )
-      expect(rejected).toEqual({ status: 400, message: "No hay stock suficiente de Vela." })
+      expect(rejected).toEqual({
+        status: 400,
+        message: "Ningún local tiene todo lo de esta caja junto. Cambiá algún producto o bajá una cantidad.",
+      })
       void globo
     })
   },

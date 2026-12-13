@@ -38,6 +38,7 @@ export const createDeliveryForOrderStep = createStep(
         "metadata",
         "shipping_address.*",
         "shipping_methods.amount",
+        "shipping_methods.data",
         "shipping_methods.shipping_option_id",
         "items.title",
         "items.product_title",

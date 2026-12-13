@@ -1,3 +1,4 @@
+import { signQuote } from "../../../lib/delivery-quote-token"
 import { buildDeliveryFromOrder, OrderForDelivery } from "../from-order"
 
 const order: OrderForDelivery = {
@@ -24,6 +25,19 @@ const order: OrderForDelivery = {
   ],
 }
 const centro = { id: "sloc_1", name: "Punto Centro", address: "Av. Corrientes 1200" }
+
+const signed = (coords: { latitude: number; longitude: number }) =>
+  signQuote({
+    cart_id: "cart_1",
+    location_id: "sloc_1",
+    amount: 4000,
+    expires_at: 0,
+    address_hash: "x",
+    date: "2026-10-13",
+    window: { starts_at: "10:00", ends_at: "13:00" },
+    asap: false,
+    ...coords,
+  })
 
 describe("buildDeliveryFromOrder", () => {
   it("arma la ficha con destino, contenido, instrucciones y costo estimado", () => {
@@ -66,7 +80,7 @@ describe("buildDeliveryFromOrder", () => {
 
   it("guarda las coordenadas del destino y la distancia desde el punto", () => {
     const d = buildDeliveryFromOrder(
-      { ...order, metadata: { delivery_coordinates: { latitude: -34.5889, longitude: -58.4108 } } },
+      { ...order, shipping_methods: [{ amount: 4000, data: { quote: signed({ latitude: -34.5889, longitude: -58.4108 }) } }] },
       { ...centro, latitude: -34.6037, longitude: -58.3816 },
       "2026-10-13",
       1.3
@@ -79,10 +93,37 @@ describe("buildDeliveryFromOrder", () => {
 
   it("sin coordenadas validas no inventa distancia", () => {
     const d = buildDeliveryFromOrder(
-      { ...order, metadata: { delivery_coordinates: { latitude: "x", longitude: 200 } } },
+      { ...order, shipping_methods: [{ amount: 4000, data: { quote: signed({ latitude: 200, longitude: -58.4 }) } }] },
       { ...centro, latitude: -34.6, longitude: -58.38 },
       "2026-10-13"
     )
     expect([d.latitude, d.longitude, d.distance_km]).toEqual([null, null, null])
+  })
+
+  it("lo antes posible: usa el dia y la franja que cotizo el checkout", () => {
+    const d = buildDeliveryFromOrder(
+      { ...order, metadata: {}, shipping_methods: [{ amount: 4000, data: { quote: signed({ latitude: -34.6, longitude: -58.4 }) } }] },
+      centro,
+      "2026-10-12"
+    )
+    expect([d.status, d.scheduled_date, d.window_starts_at, d.window_ends_at]).toEqual([
+      "scheduled",
+      "2026-10-13",
+      "10:00",
+      "13:00",
+    ])
+  })
+
+  it("no cree coordenadas sin firma (por ejemplo, puestas en la metadata)", () => {
+    const d = buildDeliveryFromOrder(
+      {
+        ...order,
+        metadata: { delivery_coordinates: { latitude: -34.6, longitude: -58.38 } },
+        shipping_methods: [{ amount: 4000, data: { quote: "falsa.firma" } }],
+      },
+      { ...centro, latitude: -34.6, longitude: -58.38 },
+      "2026-10-13"
+    )
+    expect(d.distance_km).toBeNull()
   })
 })

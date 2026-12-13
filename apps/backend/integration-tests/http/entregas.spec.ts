@@ -8,6 +8,9 @@ import {
   linkSalesChannelsToApiKeyWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+import { setGeocoderForTests } from "../../src/lib/geocode"
+import { DELIVERY_MODULE } from "../../src/modules/delivery"
+
 jest.setTimeout(180 * 1000)
 
 const EMAIL = "guardian@regalos.test"
@@ -33,6 +36,23 @@ async function errorOf(promise: Promise<unknown>) {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+const addressAt = (street: string) => ({
+  first_name: "Ana",
+  last_name: "Pérez",
+  address_1: street,
+  city: "Buenos Aires",
+  country_code: "ar",
+  postal_code: "1425",
+  phone: "1155555555",
+})
+
+// Google Maps no se llama en los tests: Santa Fe 3200 esta en Palermo; la calle falsa no existe
+setGeocoderForTests(async (address) =>
+  address.address_1?.includes("Falsa")
+    ? null
+    : { latitude: -34.5889, longitude: -58.4108, formatted_address: `${address.address_1}, CABA`, precise: true }
+)
 
 medusaIntegrationTestRunner({
   inApp: true,
@@ -81,10 +101,23 @@ medusaIntegrationTestRunner({
           address: { address_1: "Av. Corrientes 1200", city: "CABA" },
           latitude: -34.6037,
           longitude: -58.3816,
-          opening_hours: [1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opens_at: "09:00", closes_at: "20:00" })),
+          // Abierto siempre, para que "lo antes posible" no dependa de la hora del test
+          opening_hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opens_at: "00:00", closes_at: "23:59" })),
         },
         admin
       )
+      const deliveryModule: any = container.resolve(DELIVERY_MODULE)
+      await deliveryModule.createDeliveryRates({
+        name: "CABA",
+        currency_code: "ars",
+        base_amount: 1500,
+        per_km_amount: 400,
+        is_active: true,
+      })
+      await deliveryModule.createDeliveryWindows([
+        { label: "Mañana", starts_at: "00:00", ends_at: "12:00" },
+        { label: "Tarde", starts_at: "12:00", ends_at: "23:59" },
+      ])
       const { data: created } = await api.post(
         "/admin/products",
         {
@@ -120,8 +153,33 @@ medusaIntegrationTestRunner({
         api.post(`/store/carts/${cartId}`, { metadata: { delivery_window: { starts_at: "03:00", ends_at: "04:00" } } }, buyer)
       )
       expect(invented.status).toBe(400)
+      // El envio no se elige a mano: lo cotiza el motor con la direccion
       const { data: options } = await api.get(`/store/shipping-options?cart_id=${cartId}`, buyer)
-      await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: options.shipping_options[0].id }, buyer)
+      const handPicked = await errorOf(
+        api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: options.shipping_options[0].id }, buyer)
+      )
+      expect(handPicked.status).toBe(400)
+
+      await api.post(`/store/carts/${cartId}`, { shipping_address: addressAt("Calle Falsa 123") }, buyer)
+      const notFound = await errorOf(api.post(`/store/carts/${cartId}/delivery`, {}, buyer))
+      expect(notFound).toEqual({ status: 422, message: "No encontramos esa dirección. Revisá la calle, la altura y la localidad." })
+      await api.post(`/store/carts/${cartId}`, { shipping_address: addressAt("Av. Santa Fe 3200") }, buyer)
+
+      const { data: quoted } = await api.post(`/store/carts/${cartId}/delivery`, {}, buyer)
+      expect(quoted.delivery).toMatchObject({ currency_code: "ars", asap: true })
+      // 1500 de base + 400 por km (unos 4 km por calle), redondeado a 10
+      expect(quoted.delivery.amount).toBeGreaterThan(2500)
+      expect(quoted.delivery.amount).toBeLessThan(4500)
+      const { data: withShipping } = await api.get(`/store/carts/${cartId}?fields=*shipping_methods`, buyer)
+      expect(withShipping.cart.shipping_methods).toHaveLength(1)
+      expect(withShipping.cart.shipping_methods[0].amount).toBe(quoted.delivery.amount)
+
+      // Nadie puede bajar el precio inventando una cotizacion
+      const forged = await errorOf(
+        api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: withShipping.cart.shipping_methods[0].shipping_option_id, data: { quote: "x.y" } }, buyer)
+      )
+      expect(forged.status).toBe(400)
+
       const { data: collection } = await api.post("/store/payment-collections", { cart_id: cartId }, buyer)
       // En produccion el pago de prueba no existe: no se puede elegir
       const nodeEnv = process.env.NODE_ENV
@@ -142,6 +200,13 @@ medusaIntegrationTestRunner({
       } finally {
         process.env.NODE_ENV = nodeEnv
       }
+
+      // Cambiar la direccion despues de cotizar obliga a volver a calcular
+      await api.post(`/store/carts/${cartId}`, { shipping_address: addressAt("Av. Cabildo 2000") }, buyer)
+      const changed = await errorOf(api.post(`/store/carts/${cartId}/complete`, {}, buyer))
+      expect(changed).toEqual({ status: 409, message: "Cambiaste la dirección, el día o la franja. Volvé a calcular el envío." })
+      await api.post(`/store/carts/${cartId}/delivery`, {}, buyer)
+
       const completed = await api.post(`/store/carts/${cartId}/complete`, {}, buyer)
       expect(completed.data.type).toBe("order")
 
@@ -151,6 +216,12 @@ medusaIntegrationTestRunner({
         await wait(500)
         delivery = (await api.get("/admin/deliveries", admin)).data.deliveries[0]
       }
+      // Lo antes posible: hoy, o manana si ya no quedan franjas hoy
+      if (delivery.status === "scheduled") {
+        delivery = (await api.post(`/admin/deliveries/${delivery.id}/status`, { status: "received" }, admin)).data.delivery
+      }
+      expect(delivery.distance_km).toBeGreaterThan(3)
+      expect(Number(delivery.estimated_cost)).toBe(quoted.delivery.amount)
       expect(delivery).toMatchObject({
         status: "received",
         status_label: "Pedido recibido",
@@ -200,7 +271,7 @@ medusaIntegrationTestRunner({
 
       const done = (await move("delivered")).data.delivery
       expect(done.status).toBe("delivered")
-      expect(done.events.map((e: any) => e.to_status).sort()).toEqual(
+      expect(done.events.map((e: any) => e.to_status).filter((s: string) => s !== "scheduled").sort()).toEqual(
         ["delivered", "preparing", "preparing", "problem", "ready_for_pickup", "received", "shipped"].sort()
       )
 

@@ -13,7 +13,14 @@ const today = () => {
 }
 
 /** Fecha, franja e instrucciones de entrega: se guardan en el carrito y pasan al pedido. */
-export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart }) {
+export default function DeliveryDetails({
+  cart,
+  onSaved,
+}: {
+  cart: HttpTypes.StoreCart
+  /** Se llama despues de guardar: el envio se recalcula con el dia y la franja nuevos */
+  onSaved?: () => void
+}) {
   const meta = (cart.metadata ?? {}) as {
     delivery_date?: string | null
     delivery_window?: { starts_at: string; ends_at: string } | null
@@ -47,6 +54,7 @@ export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart })
     })
     setError(problem)
     setSaved(!problem)
+    if (!problem) onSaved?.()
   }
 
   const field = "border border-ui-border-base bg-ui-bg-field p-3 w-full"

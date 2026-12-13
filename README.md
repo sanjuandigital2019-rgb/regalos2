@@ -162,7 +162,5 @@ GitHub Actions corre lint, tests unitarios y de integración, migraciones con da
 ## Pendientes conocidos
 
 - Mercado Pago y Resend están probados con la API simulada, no con credenciales reales: hace falta una prueba con la cuenta del negocio antes de lanzar.
-- En el checkout el envío sigue siendo la opción fija de cada punto; el cotizador se conecta en H4.
-- El mapa del admin y la búsqueda de direcciones usan OpenStreetMap y Nominatim, sin clave y con límite de uso razonable; si el volumen crece, se cambia por Google Maps.
+- El checkout ubica la dirección con la Geocoding API de Google Maps (`GOOGLE_MAPS_API_KEY`, obligatoria en producción). El mapa del admin y su búsqueda de direcciones siguen con OpenStreetMap y Nominatim.
 - Los movimientos de venta (stock que sale con cada pedido) se registran en el historial desde H4, cuando el Guardián despacha.
-- El precio de envío en el checkout todavía es fijo (3.900); en H4 se reemplaza por el cotizador.

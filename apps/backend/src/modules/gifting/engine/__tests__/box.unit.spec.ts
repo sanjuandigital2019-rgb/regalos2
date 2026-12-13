@@ -126,3 +126,28 @@ describe("validateBox", () => {
     expect(twoCards.issues.map((i) => i.code)).toEqual(["too_many_cards"])
   })
 })
+
+describe("pointsWithWholeBox", () => {
+  const { boxNeeds, pointsWithWholeBox } = jest.requireActual("../box") as typeof import("../box")
+  const perPoint = {
+    palermo: { vino: 2, chocolate: 0, caja: 5 },
+    belgrano: { vino: 0, chocolate: 3, caja: 5 },
+    centro: { vino: 1, chocolate: 1, caja: 0 },
+  }
+
+  it("la suma alcanza pero ningun punto tiene todo", () => {
+    const needed = boxNeeds([{ variant_id: "vino", quantity: 1 }, { variant_id: "chocolate", quantity: 1 }], "caja")
+    expect(pointsWithWholeBox(needed, perPoint)).toEqual([])
+  })
+
+  it("encuentra el punto que tiene todo, contando la caja", () => {
+    const needed = boxNeeds([{ variant_id: "vino", quantity: 1 }, { variant_id: "chocolate", quantity: 1 }])
+    expect(pointsWithWholeBox(needed, perPoint)).toEqual(["centro"])
+    expect(pointsWithWholeBox(boxNeeds([{ variant_id: "vino", quantity: 2 }], "caja"), perPoint)).toEqual(["palermo"])
+  })
+
+  it("lo que no controla stock no limita", () => {
+    const needed = boxNeeds([{ variant_id: "tarjeta", quantity: 1 }, { variant_id: "chocolate", quantity: 2 }], "caja")
+    expect(pointsWithWholeBox(needed, perPoint, new Set(["tarjeta"]))).toEqual(["belgrano"])
+  })
+})

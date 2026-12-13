@@ -2,7 +2,16 @@ import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, QueryContext } from "@medusajs/framework/utils"
 import { GIFTING_MODULE } from "../modules/gifting"
 import GiftingModuleService from "../modules/gifting/service"
-import { BoxLine, BoxLineKind, BoxRules, BoxValidation, validateBox } from "../modules/gifting/engine/box"
+import {
+  BoxLine,
+  BoxLineKind,
+  boxNeeds,
+  BoxRules,
+  BoxValidation,
+  pointsWithWholeBox,
+  SPLIT_STOCK_MESSAGE,
+  validateBox,
+} from "../modules/gifting/engine/box"
 import { listPointLocations } from "./stock"
 
 export type BoxRequest = {
@@ -41,7 +50,10 @@ type PricedVariant = {
   price: number | null
   gift_kind: string | null
   thumbnail: string | null
+  /** Suma de los puntos activos */
   available: number
+  /** Disponible en cada punto activo (stock location); null si no controla stock */
+  by_point: Record<string, number> | null
 }
 
 /** Precio, tipo y stock disponible (suma de los puntos activos) de cada variante. */
@@ -80,8 +92,11 @@ export async function loadVariants(
   const result = new Map<string, PricedVariant>()
   for (const v of data) {
     let available = Number.POSITIVE_INFINITY
+    let byPoint: Record<string, number> | null = null
     if (v.manage_inventory && !v.allow_backorder) {
+      byPoint = Object.fromEntries([...activeLocations].map((id) => [id, Number.POSITIVE_INFINITY]))
       for (const link of v.inventory_items ?? []) {
+        const required = link?.required_quantity ?? 1
         const levels = (link?.inventory?.location_levels ?? []).filter(
           (l) => l && activeLocations.has(l.location_id)
         )
@@ -89,7 +104,15 @@ export async function loadVariants(
           (acc, l) => acc + Math.max(0, Number(l!.stocked_quantity) - Number(l!.reserved_quantity)),
           0
         )
-        available = Math.min(available, Math.floor(total / (link?.required_quantity ?? 1)))
+        available = Math.min(available, Math.floor(total / required))
+        for (const id of activeLocations) {
+          const level = levels.find((l) => l!.location_id === id)
+          const free = level ? Math.max(0, Number(level.stocked_quantity) - Number(level.reserved_quantity)) : 0
+          byPoint[id] = Math.min(byPoint[id], Math.floor(free / required))
+        }
+      }
+      for (const id of activeLocations) {
+        if (!Number.isFinite(byPoint[id])) byPoint[id] = 0
       }
     }
     result.set(v.id, {
@@ -99,6 +122,7 @@ export async function loadVariants(
       gift_kind: (v.product?.metadata?.gift_kind as string | undefined) ?? null,
       thumbnail: v.product?.thumbnail ?? null,
       available: Number.isFinite(available) ? available : Number.MAX_SAFE_INTEGER,
+      by_point: byPoint,
     })
   }
   return result
@@ -168,6 +192,28 @@ export async function quoteBox(container: MedusaContainer, request: BoxRequest):
 
   const available = Object.fromEntries([...variants].map(([id, v]) => [id, v.available]))
   const validation = validateBox({ size, lines, message: request.message }, available)
+
+  // Una caja se arma en un solo punto: tiene que haber uno con todo
+  if (!validation.issues.some((i) => i.code === "out_of_stock")) {
+    const boxVariant = (await loadVariants(container, [size.box_variant_id], currency)).get(size.box_variant_id)
+    const all = new Map(variants)
+    if (boxVariant) all.set(boxVariant.id, boxVariant)
+    const limited = [...all.values()].filter((v) => v.by_point)
+    if (limited.length) {
+      const perPoint: Record<string, Record<string, number>> = {}
+      for (const v of limited) {
+        for (const [pointId, qty] of Object.entries(v.by_point!)) {
+          perPoint[pointId] = { ...perPoint[pointId], [v.id]: qty }
+        }
+      }
+      const unlimited = new Set([...all.values()].filter((v) => !v.by_point).map((v) => v.id))
+      const needed = boxNeeds(lines, boxVariant ? size.box_variant_id : undefined)
+      if (!pointsWithWholeBox(needed, perPoint, unlimited).length) {
+        validation.issues.push({ code: "split_stock", message: SPLIT_STOCK_MESSAGE })
+        validation.valid = false
+      }
+    }
+  }
   return { ...validation, size, currency_code: currency, lines }
 }
 

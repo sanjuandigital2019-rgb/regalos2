@@ -62,8 +62,8 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         "title": "Costo de envío",
-        "text": "Hoy es un precio fijo por punto ($3.900 en los datos de muestra). El motor que cotiza por distancia y franja existe y está probado, pero todavía no está conectado al checkout.",
-        "status": "pend"
+        "text": "Lo calcula el motor en el paso de Entrega: ubica la dirección con Google Maps, elige el local más cercano que tiene todo el pedido junto y cotiza según la distancia, la franja, los feriados y la demanda (Envíos > Tarifas). Si el día o la franja no se pueden, la tienda ofrece la próxima entrega posible. Justo antes de cobrar se vuelve a cotizar: si el precio cambió, el cliente lo ve antes de pagar. El stock queda reservado en ese local.",
+        "status": "ok"
       },
       {
         "title": "Pago de prueba",

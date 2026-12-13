@@ -68,6 +68,15 @@
 4. **El stock de una caja se valida por punto,** no sumando todos los puntos.
 5. **El precio de envío se recotiza al completar la compra:** si cambió, se avisa al cliente antes de cobrar.
 
+**Estado (13/12/2026): hecha**, en la rama `produccion`. Notas:
+
+- Geocodificación con Google Maps (decisión del dueño), solo desde el servidor. Falta crear la clave en Google Cloud y cargarla como `GOOGLE_MAPS_API_KEY` en Render (ver Fase 5). Sin ella el checkout avisa que no puede calcular el envío.
+- Se rechazan las direcciones que Google ubica solo de forma aproximada (sin altura exacta).
+- La recotización se hace al iniciar el pago y no al completar: con Mercado Pago el cliente ya pagó cuando se completa, y ahí no se puede cambiar el precio. Al completar se controla que la cotización corresponda a la dirección, el día y la franja del carrito.
+- Sin día ni franja elegidos, se cotiza la primera entrega posible y la ficha queda programada para ese día y franja.
+- Se quitó el aviso de "envío gratis desde $X": dependía de opciones con precio fijo.
+- La base local ya pasó sus 3 opciones de envío al cálculo del motor (script `seed-envio-shipping-options`). En producción corre solo con `db:migrate`.
+
 ## Fase 4: Experiencia conectada al backend
 
 1. **Catálogo:** los regalos, combos y cajas salen de Medusa. Los combos son productos o colecciones con metadata. La forma 3D, el público y el texto corto se cargan desde el widget de datos de regalo del admin.

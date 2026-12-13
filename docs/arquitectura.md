@@ -93,7 +93,13 @@ El workflow `quote-delivery` (`src/workflows/quote-delivery/`) carga de la base 
 
 ### Reserva de stock en el punto correcto
 
-Medusa reserva el stock en la ubicación de la opción de envío que se elige en el checkout. Por eso cada punto aliado tiene su propia opción de envío. La tienda mostrará una sola opción, "Envío a domicilio", y por detrás seleccionará la del punto que eligió el motor. En H4 esas opciones pasan de precio fijo a precio calculado por el cotizador.
+Cada punto aliado tiene su propia opción de envío, con el proveedor propio `envio_regalaria` (`src/modules/envio`) y precio calculado. El checkout no elige opciones a mano: `POST /store/carts/:id/delivery` (workflow `set-cart-delivery`) ubica la dirección con Google Maps (`src/lib/geocode.ts`, una vez por dirección), corre el motor sin dividir el pedido y pone la opción del punto elegido con una cotización firmada (`src/lib/delivery-quote-token.ts`): punto, precio, destino, día y franja, con HMAC derivado de `JWT_SECRET`. El proveedor solo acepta métodos con una cotización válida para ese carrito y ese punto, así que nadie puede inventar el precio ni acercar el destino.
+
+Antes de iniciar el pago (`payment-sessions`) se recotiza con el stock, la ocupación y la tarifa del momento; si el precio cambió, responde 409 y el cliente ve el nuevo antes de pagar. Al completar, la cotización tiene que corresponder a la dirección, el día y la franja actuales del carrito.
+
+Medusa reserva el stock en el primer punto que lo tiene. Al crear la ficha de entrega, el workflow `create-delivery-for-order` pasa las reservas al punto que eligió el motor (las borra y las vuelve a crear: en Medusa 2.21 cambiar la ubicación de una reserva no descuenta lo reservado en el punto viejo).
+
+Una caja se arma en un solo punto: el armador exige que algún punto tenga todo su contenido junto, además de la caja.
 
 ## Cajas, carrito y pagos
 

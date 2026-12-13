@@ -1,3 +1,4 @@
+import { readQuote } from "../../lib/delivery-quote-token"
 import { roadDistanceKm } from "./engine/geo"
 
 /** Datos del pedido que hacen falta para armar la ficha de entrega. */
@@ -18,7 +19,7 @@ export type OrderForDelivery = {
     country_code?: string | null
     phone?: string | null
   } | null
-  shipping_methods?: { amount: number | string }[] | null
+  shipping_methods?: { amount: number | string; data?: Record<string, unknown> | null }[] | null
   items?: {
     title: string
     product_title?: string | null
@@ -40,14 +41,18 @@ export type PickupLocation = {
 export const DEFAULT_ROAD_FACTOR = 1.3
 
 /**
- * Coordenadas del destino que guardo el checkout en metadata.delivery_coordinates.
- * Se descartan si no son numeros validos.
+ * Coordenadas del destino: las que cotizo el checkout, firmadas dentro del
+ * metodo de envio (data.quote). La metadata del pedido no sirve: el cliente
+ * puede escribirla. Si la firma no es valida, no hay destino.
  */
-export function destinationOf(meta: Record<string, unknown> | null | undefined): { latitude: number; longitude: number } | null {
-  const c = (meta ?? {}).delivery_coordinates as { latitude?: unknown; longitude?: unknown } | null | undefined
-  const lat = Number(c?.latitude)
-  const lng = Number(c?.longitude)
-  if (!c || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+export function destinationOf(
+  shippingData: Record<string, unknown> | null | undefined,
+  read: (token: unknown) => { latitude: number; longitude: number } | null = (t) => readQuote(t, null)
+): { latitude: number; longitude: number } | null {
+  const quote = read(shippingData?.quote)
+  const lat = Number(quote?.latitude)
+  const lng = Number(quote?.longitude)
+  if (!quote || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     return null
   }
   return { latitude: lat, longitude: lng }
@@ -78,8 +83,9 @@ export function deliveryItemsFor(order: OrderForDelivery): DeliveryItem[] {
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null)
 
 /**
- * Arma los datos de la entrega de un pedido. Hasta que el cliente elija fecha
- * y franja en el checkout, la entrega queda "para hoy, sin franja" (todo el dia).
+ * Arma los datos de la entrega de un pedido: el dia y la franja elegidos o, si
+ * el cliente pidio "lo antes posible", los primeros posibles que cotizo el
+ * checkout. Sin nada de eso, queda "para hoy, sin franja" (todo el dia).
  */
 export function buildDeliveryFromOrder(
   order: OrderForDelivery,
@@ -89,10 +95,13 @@ export function buildDeliveryFromOrder(
 ) {
   const a = order.shipping_address
   const meta = order.metadata ?? {}
-  const window = (meta.delivery_window ?? {}) as { starts_at?: string; ends_at?: string }
-  const date = text(meta.delivery_date) ?? today
+  // Sin dia ni franja elegidos ("lo antes posible"), vale lo que cotizo el checkout
+  const quoted = readQuote(order.shipping_methods?.[0]?.data?.quote, null)
+  const chosenWindow = meta.delivery_window as { starts_at?: string; ends_at?: string } | null | undefined
+  const window = chosenWindow ?? (meta.delivery_date ? {} : quoted?.window ?? {})
+  const date = text(meta.delivery_date) ?? (chosenWindow ? null : quoted?.date) ?? today
   const scheduled = date > today
-  const destination = destinationOf(meta)
+  const destination = destinationOf(order.shipping_methods?.[0]?.data)
   const origin =
     typeof location.latitude === "number" && typeof location.longitude === "number"
       ? { latitude: location.latitude, longitude: location.longitude }

@@ -156,6 +156,16 @@ module.exports = defineConfig({
     ...mercadoPagoModules,
     ...fileModules,
     {
+      // Envio propio: el precio sale del motor logistico (src/modules/envio)
+      resolve: "@medusajs/medusa/fulfillment",
+      options: {
+        providers: [
+          { resolve: "@medusajs/medusa/fulfillment-manual", id: "manual" },
+          { resolve: "./src/modules/envio", id: "regalaria" },
+        ],
+      },
+    },
+    {
       // Avisos en la campana del admin (stock bajo, pedidos nuevos)
       resolve: "@medusajs/medusa/notification",
       options: {
