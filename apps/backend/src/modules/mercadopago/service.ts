@@ -55,6 +55,12 @@ class MercadoPagoProviderService extends AbstractPaymentProvider<MercadoPagoOpti
         "Falta MERCADOPAGO_ACCESS_TOKEN para activar Mercado Pago."
       )
     }
+    if (process.env.NODE_ENV === "production" && !options.webhookSecret) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Falta MERCADOPAGO_WEBHOOK_SECRET: en produccion cada aviso de pago se verifica con su firma."
+      )
+    }
   }
 
   constructor(cradle: Record<string, unknown>, options: MercadoPagoOptions) {
@@ -199,6 +205,10 @@ class MercadoPagoProviderService extends AbstractPaymentProvider<MercadoPagoOpti
     }
 
     const secret = this.options_.webhookSecret
+    // En produccion un aviso sin firma verificable no se procesa
+    if (!secret && process.env.NODE_ENV === "production") {
+      return { action: "not_supported" }
+    }
     if (secret) {
       const valid = verifySignature({
         secret,

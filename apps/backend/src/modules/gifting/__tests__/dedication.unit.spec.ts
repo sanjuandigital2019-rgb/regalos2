@@ -1,4 +1,4 @@
-import { buildDedicationPrompt, cleanDedication, DEDICATION_SYSTEM, RateLimiter } from "../dedication"
+import { buildDedicationPrompt, cleanDedication, DEDICATION_SYSTEM } from "../dedication"
 
 describe("pedido de la dedicatoria", () => {
   it("incluye el tono, el largo y lo que contó el cliente como dato", () => {
@@ -61,35 +61,5 @@ describe("limpieza de la dedicatoria", () => {
     expect(out.length).toBeLessThanOrEqual(60)
     expect(out.endsWith(".")).toBe(true)
     expect(out).not.toMatch(/\s\.$/)
-  })
-})
-
-describe("limite de uso", () => {
-  it("frena al pasarse y vuelve a dejar pasar con el tiempo", () => {
-    let now = 0
-    const limiter = new RateLimiter([{ windowMs: 60_000, max: 2 }], () => now)
-    expect(limiter.take("a")).toBe(true)
-    expect(limiter.take("a")).toBe(true)
-    expect(limiter.take("a")).toBe(false)
-    expect(limiter.take("b")).toBe(true)
-    now = 61_000
-    expect(limiter.take("a")).toBe(true)
-  })
-
-  it("respeta varias ventanas a la vez", () => {
-    let now = 0
-    const limiter = new RateLimiter(
-      [
-        { windowMs: 1_000, max: 5 },
-        { windowMs: 3_600_000, max: 3 },
-      ],
-      () => now
-    )
-    for (let i = 0; i < 3; i++) {
-      now += 2_000
-      expect(limiter.take("a")).toBe(true)
-    }
-    now += 2_000
-    expect(limiter.take("a")).toBe(false)
   })
 })

@@ -1,4 +1,4 @@
-import { giftCodeForOrder, giftUrl, orderIdFromGiftCode } from "../gift-code"
+import { giftCodeSecret, giftCodeForOrder, giftUrl, orderIdFromGiftCode } from "../gift-code"
 import { buildGiftView } from "../gift-view"
 
 const ORDER = "order_01JABCDEFGHJKMNPQRSTVWXYZ0"
@@ -59,5 +59,19 @@ describe("lo que ve quien recibe el regalo", () => {
     expect(view.message).toBeNull()
     expect(view.box).toBeNull()
     expect(view.items).toHaveLength(1)
+  })
+})
+
+describe("giftCodeSecret", () => {
+  it("usa GIFT_CODE_SECRET y no la clave de las sesiones", () => {
+    expect(giftCodeSecret({ GIFT_CODE_SECRET: "propia", JWT_SECRET: "otra" })).toBe("propia")
+  })
+
+  it("en produccion no arranca sin su clave", () => {
+    expect(() => giftCodeSecret({ NODE_ENV: "production", JWT_SECRET: "otra" })).toThrow(/GIFT_CODE_SECRET/)
+  })
+
+  it("en desarrollo usa una clave fija que no es la de las sesiones", () => {
+    expect(giftCodeSecret({ NODE_ENV: "development", JWT_SECRET: "otra" })).not.toBe("otra")
   })
 })

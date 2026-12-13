@@ -1,7 +1,6 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
-import { DEMO_MESSAGE, DEMO_MODE } from "@lib/demo"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
@@ -136,11 +135,6 @@ export default function ProductActions({
   // add the selected variant to the cart
   const handleAddToCart = async () => {
     if (!selectedVariant?.id) return null
-
-    if (DEMO_MODE) {
-      setError(`${DEMO_MESSAGE}.`)
-      return null
-    }
 
     setError(null)
     setIsAdding(true)

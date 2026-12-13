@@ -113,10 +113,35 @@ medusaIntegrationTestRunner({
         },
         buyer
       )
+      // El servidor no acepta fechas pasadas ni franjas que no existen
+      const past = await errorOf(api.post(`/store/carts/${cartId}`, { metadata: { delivery_date: "2020-01-01" } }, buyer))
+      expect(past).toEqual({ status: 400, message: "La fecha de entrega ya pasó. Elegí otro día." })
+      const invented = await errorOf(
+        api.post(`/store/carts/${cartId}`, { metadata: { delivery_window: { starts_at: "03:00", ends_at: "04:00" } } }, buyer)
+      )
+      expect(invented.status).toBe(400)
       const { data: options } = await api.get(`/store/shipping-options?cart_id=${cartId}`, buyer)
       await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: options.shipping_options[0].id }, buyer)
       const { data: collection } = await api.post("/store/payment-collections", { cart_id: cartId }, buyer)
+      // En produccion el pago de prueba no existe: no se puede elegir
+      const nodeEnv = process.env.NODE_ENV
+      process.env.NODE_ENV = "production"
+      try {
+        const blocked = await errorOf(
+          api.post(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, buyer)
+        )
+        expect(blocked.status).toBe(400)
+      } finally {
+        process.env.NODE_ENV = nodeEnv
+      }
       await api.post(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, buyer)
+      // Y si la sesion ya existia, tampoco se completa la compra
+      process.env.NODE_ENV = "production"
+      try {
+        expect((await errorOf(api.post(`/store/carts/${cartId}/complete`, {}, buyer))).status).toBe(400)
+      } finally {
+        process.env.NODE_ENV = nodeEnv
+      }
       const completed = await api.post(`/store/carts/${cartId}/complete`, {}, buyer)
       expect(completed.data.type).toBe("order")
 

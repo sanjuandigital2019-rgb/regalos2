@@ -9,7 +9,7 @@ export async function POST(req: MedusaRequest<StoreAdviceType>, res: MedusaRespo
   if (!dedicationsEnabled()) {
     return res.status(503).json({ message: "El consejo con IA no está disponible." })
   }
-  if (!allowAiCall(req)) {
+  if (!(await allowAiCall(req))) {
     return res.status(429).json({ message: "Pediste varios consejos seguidos. Esperá un momento." })
   }
   const { answers, candidates } = req.validatedBody

@@ -1,5 +1,5 @@
 "use client"
-import { updateCart } from "@lib/data/cart"
+import { saveDeliveryChoice } from "@lib/data/cart"
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 import { useEffect, useState } from "react"
@@ -27,6 +27,7 @@ export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart })
   )
   const [instructions, setInstructions] = useState<string>(meta.delivery_instructions ?? "")
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     sdk.client
@@ -37,15 +38,15 @@ export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart })
 
   const save = async (next: { date: string; windowKey: string; instructions: string }) => {
     const chosen = windows.find((w) => `${w.starts_at}-${w.ends_at}` === next.windowKey)
-    await updateCart({
-      metadata: {
-        ...meta,
-        delivery_date: next.date || null,
-        delivery_window: chosen ? { starts_at: chosen.starts_at, ends_at: chosen.ends_at } : null,
-        delivery_instructions: next.instructions || null,
-      },
+    setSaved(false)
+    const { error: problem } = await saveDeliveryChoice({
+      ...meta,
+      delivery_date: next.date || null,
+      delivery_window: chosen ? { starts_at: chosen.starts_at, ends_at: chosen.ends_at } : null,
+      delivery_instructions: next.instructions || null,
     })
-    setSaved(true)
+    setError(problem)
+    setSaved(!problem)
   }
 
   const field = "border border-ui-border-base bg-ui-bg-field p-3 w-full"
@@ -104,7 +105,12 @@ export default function DeliveryDetails({ cart }: { cart: HttpTypes.StoreCart })
           data-testid="delivery-instructions"
         />
       </label>
-      {saved && <span className="text-small-regular text-ui-fg-muted">Guardado</span>}
+      {error && (
+        <span className="text-small-regular text-rose-600" role="alert" data-testid="delivery-error">
+          {error}
+        </span>
+      )}
+      {saved && !error && <span className="text-small-regular text-ui-fg-muted">Guardado</span>}
     </div>
   )
 }

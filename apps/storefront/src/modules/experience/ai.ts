@@ -1,18 +1,40 @@
 "use client"
 
+import { DedicationTone, suggestDedication } from "@lib/data/dedication"
+
 /**
- * Pedidos a Chispita (DeepSeek). Si la IA no está configurada o no responde, se usan textos
+ * Dedicatorias con IA. Se piden al backend, que controla el gasto y los límites
+ * por visitante. Si la IA no está configurada o no responde, se usan textos
  * propios para que la experiencia nunca se corte.
  */
 
 export type Tone = "emotiva" | "divertida" | "corta"
 
-async function call<T>(body: Record<string, unknown>): Promise<T | null> {
+const BACKEND_TONE: Record<Tone, DedicationTone> = {
+  emotiva: "emotivo",
+  divertida: "divertido",
+  corta: "carinoso",
+}
+
+const CATEGORY_HINT: Record<Category, string> = {
+  amor: "Es para la pareja o alguien que ama: romántico.",
+  amistad: "Es para una amistad: cercano y cálido.",
+  trabajo: "Es para alguien del trabajo: cordial, sin confianzas excesivas ni romance.",
+}
+
+async function ai(opts: { to: string; tone: Tone; category: Category; items?: string[]; draft?: string }) {
+  const about = [opts.to.trim() ? `Se llama ${opts.to.trim()}.` : "", CATEGORY_HINT[opts.category]]
+    .filter(Boolean)
+    .join(" ")
   try {
-    const res = await fetch("/api/chispa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-    if (!res.ok) return null
-    const data = (await res.json()) as T & { fallback?: boolean }
-    return data.fallback ? null : data
+    const r = await suggestDedication({
+      tone: BACKEND_TONE[opts.tone],
+      about,
+      items: opts.items ?? [],
+      draft: opts.draft,
+      max_length: opts.tone === "corta" ? 120 : 300,
+    })
+    return "message" in r ? r.message : null
   } catch {
     return null
   }
@@ -60,14 +82,14 @@ const WRITE_FALLBACK: Record<Category, Record<Tone, ((to: string) => string)[]>>
 }
 
 export async function writeLetter(opts: { to: string; from: string; tone: Tone; category: Category; items: string[] }): Promise<{ text: string; ai: boolean }> {
-  const r = await call<{ text: string }>({ task: "escribir", ...opts })
-  if (r?.text) return { text: r.text, ai: true }
+  const text = await ai({ to: opts.to, tone: opts.tone, category: opts.category, items: opts.items })
+  if (text) return { text, ai: true }
   return { text: pick(WRITE_FALLBACK[opts.category][opts.tone])(opts.to.trim()), ai: false }
 }
 
 export async function improveLetter(opts: { text: string; to: string; tone: Tone; category: Category }): Promise<{ text: string; ai: boolean }> {
-  const r = await call<{ text: string }>({ task: "mejorar", ...opts })
-  if (r?.text) return { text: r.text, ai: true }
+  const text = await ai({ to: opts.to, tone: opts.tone, category: opts.category, draft: opts.text })
+  if (text) return { text, ai: true }
   // Sin IA: se ordena el texto (mayúscula, puntos, espacios) y se le suma un cierre cálido
   let t = opts.text.trim().replace(/\s+/g, " ")
   t = t.charAt(0).toUpperCase() + t.slice(1)
@@ -80,12 +102,14 @@ export async function improveLetter(opts: { text: string; to: string; tone: Tone
   return { text: `${t} ${pick(closings[opts.tone])}`, ai: false }
 }
 
-export async function analyze(summary: unknown): Promise<string[] | null> {
-  const r = await call<{ insights: string[] }>({ task: "analisis", summary })
-  return r?.insights ?? null
+/**
+ * El análisis de ventas con IA ya no corre en la tienda: los datos de ventas solo
+ * los ve un administrador desde el panel del backend.
+ */
+export async function analyze(_summary: unknown): Promise<string[] | null> {
+  return null
 }
 
-export async function ask(question: string, summary: unknown): Promise<string | null> {
-  const r = await call<{ answer: string }>({ task: "pregunta", question, summary })
-  return r?.answer ?? null
+export async function ask(_question: string, _summary: unknown): Promise<string | null> {
+  return null
 }

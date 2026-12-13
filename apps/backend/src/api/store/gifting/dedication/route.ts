@@ -13,7 +13,7 @@ export async function POST(req: MedusaRequest<StoreDedicationType>, res: MedusaR
   if (!dedicationsEnabled()) {
     return res.status(503).json({ message: "Las dedicatorias con IA no están disponibles." })
   }
-  if (!allowAiCall(req)) {
+  if (!(await allowAiCall(req))) {
     return res.status(429).json({ message: "Pediste varias dedicatorias seguidas. Esperá un momento y probá de nuevo." })
   }
 

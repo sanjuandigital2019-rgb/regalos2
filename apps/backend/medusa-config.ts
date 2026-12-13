@@ -1,6 +1,11 @@
 import { ContainerRegistrationKeys, loadEnv, defineConfig, Modules } from "@medusajs/framework/utils"
 
+import { assertProductionEnv } from "./src/lib/production-env"
+
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+// En produccion el servidor no arranca con la configuracion incompleta
+assertProductionEnv(process.env, process.argv)
 
 const redisUrl = process.env.REDIS_URL
 

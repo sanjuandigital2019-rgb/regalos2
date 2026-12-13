@@ -32,6 +32,15 @@
 5. **Tienda:** sin modo demo. Si falta la URL del backend o la clave pública, el build falla. Encabezados de seguridad: CSP, HSTS, X-Frame-Options y Referrer-Policy.
 6. **Validación en el servidor de la fecha y la franja de entrega:** no se aceptan fechas pasadas, más allá del límite de días, franjas inexistentes ni franjas sin capacidad. Se valida al guardar el carrito y otra vez al completar la compra.
 
+**Estado (13/12/2026): hecha**, en la rama `produccion`. Notas:
+
+- El backend tampoco arranca en producción sin Mercado Pago real (no `TEST-`), la firma del webhook, el bucket de fotos ni claves de 32 caracteres o más.
+- El pago de prueba se rechaza en producción al elegirlo y otra vez al completar la compra.
+- Los roles se cambian en la pantalla **Equipo** del panel. Quien no tiene rol es administrador, siempre queda al menos uno y nadie se quita el rol a sí mismo. El menú de Medusa no se puede ocultar: si un Guardián entra a otra sección, ve un aviso de que no tiene permiso.
+- La tienda firma la IP de cada visitante con `STOREFRONT_SHARED_SECRET` (la misma clave en tienda y backend).
+- El análisis de ventas con IA del `/panel` falso queda apagado. Se rehace en el admin con ventas reales en la Fase 4, cuando se borra el panel.
+- Los mapas de `/demo` cargan Leaflet desde unpkg, que la CSP bloquea. `/demo` se borra en la Fase 4.
+
 ## Fase 2: datos y administración
 
 1. **Admin para lo que hoy solo carga el seed:** tarifas y recargos, franjas, feriados y tamaños de caja, con API y pantallas.

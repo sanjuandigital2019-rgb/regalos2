@@ -81,36 +81,3 @@ export function cleanDedication(raw: string, maxLength: number): string {
   text = (word > floor ? room.slice(0, word) : room).replace(/[,;:\s]+$/, "")
   return /[.!?]$/.test(text) ? text : `${text}.`
 }
-
-/** Limite de uso por visitante, en memoria: alcanza para una sola instancia del servidor. */
-export class RateLimiter {
-  private hits = new Map<string, number[]>()
-
-  constructor(
-    private readonly rules: { windowMs: number; max: number }[],
-    private readonly now: () => number = Date.now
-  ) {}
-
-  /** true si puede seguir; false si ya se pasó. Cuenta el intento solo si pasa. */
-  take(key: string): boolean {
-    const t = this.now()
-    const longest = Math.max(...this.rules.map((r) => r.windowMs))
-    const recent = (this.hits.get(key) ?? []).filter((h) => t - h < longest)
-    const allowed = this.rules.every((r) => recent.filter((h) => t - h < r.windowMs).length < r.max)
-    if (allowed) {
-      recent.push(t)
-    }
-    if (recent.length) {
-      this.hits.set(key, recent)
-    } else {
-      this.hits.delete(key)
-    }
-    // Evita que el mapa crezca sin fin
-    if (this.hits.size > 5000) {
-      for (const [k, v] of this.hits) {
-        if (!v.some((h) => t - h < longest)) this.hits.delete(k)
-      }
-    }
-    return allowed
-  }
-}

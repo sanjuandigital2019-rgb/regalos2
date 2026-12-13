@@ -9,7 +9,7 @@ export async function POST(req: MedusaRequest<StoreChatType>, res: MedusaRespons
   if (!dedicationsEnabled()) {
     return res.status(503).json({ message: "El chat no está disponible." })
   }
-  if (!allowChatCall(req)) {
+  if (!(await allowChatCall(req))) {
     return res.status(429).json({ message: "Escribiste muchos mensajes seguidos. Esperá un momento y seguimos." })
   }
   const reply = await chatWithChispa(req.scope, req.validatedBody.messages)

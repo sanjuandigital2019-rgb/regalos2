@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto"
+import { MedusaError } from "@medusajs/framework/utils"
 
 /**
  * Codigo del QR del regalo. Se calcula a partir del id del pedido y de un
@@ -34,8 +35,21 @@ export function orderIdFromGiftCode(code: string, secret: string): string | null
   return a.length === b.length && timingSafeEqual(a, b) ? orderId : null
 }
 
-/** Secreto con el que se firman los codigos (el mismo JWT_SECRET del backend). */
-export const giftCodeSecret = () => process.env.JWT_SECRET || "supersecret"
+/**
+ * Secreto con el que se firman los codigos. Es propio (GIFT_CODE_SECRET) para que
+ * cambiar la clave de las sesiones no invalide los QR ya impresos. En produccion es
+ * obligatorio (ver lib/production-env.ts); en desarrollo y tests hay uno fijo.
+ */
+export function giftCodeSecret(env: Record<string, string | undefined> = process.env): string {
+  const secret = env.GIFT_CODE_SECRET?.trim()
+  if (secret) {
+    return secret
+  }
+  if (env.NODE_ENV === "production") {
+    throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Falta GIFT_CODE_SECRET para firmar los codigos de regalo.")
+  }
+  return "solo-desarrollo-codigos-de-regalo"
+}
 
 /** Direccion publica de la pagina del regalo, la que lleva el QR. */
 export function giftUrl(code: string, storefrontUrl: string | undefined, countryCode = "ar") {

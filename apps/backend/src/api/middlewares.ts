@@ -15,14 +15,32 @@ import {
   AdminTransferStock,
 } from "./admin/stock/validators"
 import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveries/validators"
+import { restrictGuardians } from "./admin/middlewares/restrict-guardians"
+import { AdminSetRole } from "./admin/team/validators"
 import { StoreCreateRecipient } from "./store/customers/me/recipients/validators"
 import { StoreAdvice, StoreBoxQuote, StoreChat, StoreDedication } from "./store/gifting/validators"
 import { StoreQuoteDelivery } from "./store/delivery/validators"
 import { requireAccountToComplete } from "./store/carts/middlewares/require-account"
+import { blockTestPaymentOnComplete } from "./store/carts/middlewares/block-test-payment"
+import { blockTestPaymentSession } from "./store/payment-collections/middlewares/block-test-payment"
 import { enforceSingleItemMinimum } from "./store/carts/middlewares/single-item-minimum"
+import {
+  validateDeliveryChoiceOnComplete,
+  validateDeliveryChoiceOnUpdate,
+} from "./store/carts/middlewares/validate-delivery-choice"
 
 export default defineMiddlewares({
   routes: [
+    // Un Guardian solo puede usar Entregas: todo lo demas del panel le queda cerrado
+    {
+      matcher: "/admin*",
+      middlewares: [restrictGuardians],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/team/:id",
+      middlewares: [validateAndTransformBody(AdminSetRole)],
+    },
     // Lo que cuesta menos que el minimo solo se vende dentro de una caja
     {
       method: ["POST"],
@@ -33,7 +51,19 @@ export default defineMiddlewares({
     {
       method: ["POST"],
       matcher: "/store/carts/:id/complete",
-      middlewares: [requireAccountToComplete],
+      middlewares: [requireAccountToComplete, blockTestPaymentOnComplete, validateDeliveryChoiceOnComplete],
+    },
+    // Fecha, franja e instrucciones de entrega: el servidor no confia en la tienda
+    {
+      method: ["POST"],
+      matcher: "/store/carts/:id",
+      middlewares: [validateDeliveryChoiceOnUpdate],
+    },
+    // En produccion no existe el pago de prueba
+    {
+      method: ["POST"],
+      matcher: "/store/payment-collections/:id/payment-sessions",
+      middlewares: [blockTestPaymentSession],
     },
     // The product index declares filterable `status` and `sales_channel_ids`, so
     // the route narrows it to published products in the key's sales channels.

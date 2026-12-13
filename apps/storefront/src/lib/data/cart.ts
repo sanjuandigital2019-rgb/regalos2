@@ -116,6 +116,19 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
     .catch(medusaError)
 }
 
+/**
+ * Guarda fecha, franja e instrucciones de entrega. Devuelve el error como dato:
+ * los errores lanzados no llegan con su mensaje a la pantalla.
+ */
+export async function saveDeliveryChoice(metadata: Record<string, unknown>): Promise<{ error: string | null }> {
+  try {
+    await updateCart({ metadata })
+    return { error: null }
+  } catch (e) {
+    return { error: e instanceof Error && e.message ? e.message : "No pudimos guardar la entrega. Probá de nuevo." }
+  }
+}
+
 export async function addToCart({
   variantId,
   quantity,

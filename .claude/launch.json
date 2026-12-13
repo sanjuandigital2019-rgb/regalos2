@@ -2,7 +2,14 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "storefront-demo",
+      "name": "backend",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/@medusajs/cli/cli.js", "develop"],
+      "cwd": "apps/backend",
+      "port": 9000
+    },
+    {
+      "name": "storefront",
       "runtimeExecutable": "node",
       "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "-p", "8000"],
       "cwd": "apps/storefront",

@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, useTransition } from "react"
 
 import { addGiftBoxToCart, quoteGiftBox } from "@lib/data/gift-box"
-import { DEMO_MESSAGE, DEMO_MODE } from "@lib/demo"
 import { BoxQuote, BoxSize, BuilderProduct } from "@lib/util/gift-box"
 import { convertToLocale } from "@lib/util/money"
 import { Button, Heading, Text } from "@modules/common/components/ui"
@@ -87,10 +86,6 @@ const BoxBuilder = ({ sizes, products, currencyCode }: Props) => {
 
   const add = () => {
     if (!size) {
-      return
-    }
-    if (DEMO_MODE) {
-      setError(`${DEMO_MESSAGE}.`)
       return
     }
     setAdding(true)
