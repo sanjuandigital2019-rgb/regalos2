@@ -198,12 +198,13 @@ export const SPLIT_STOCK_MESSAGE =
 export function cartItemsForBox(
   boxVariantId: string,
   lines: Pick<BoxLine, "variant_id" | "kind" | "quantity">[],
-  meta: { group_id: string; size_code: string; message?: string | null }
+  meta: { group_id: string; size_code: string; message?: string | null; finish?: string | null }
 ) {
   const message = meta.message?.trim() || null
   const base = { gift_box_id: meta.group_id, gift_box_size: meta.size_code }
+  const finish = meta.finish ? { gift_box_finish: meta.finish } : {}
   return [
-    { variant_id: boxVariantId, quantity: 1, metadata: { ...base, gift_box_role: "box" } },
+    { variant_id: boxVariantId, quantity: 1, metadata: { ...base, ...finish, gift_box_role: "box" } },
     ...lines.map((l) => ({
       variant_id: l.variant_id,
       quantity: l.quantity,

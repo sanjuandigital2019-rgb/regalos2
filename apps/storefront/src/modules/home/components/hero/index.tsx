@@ -27,9 +27,6 @@ const Hero = () => {
             <LocalizedClientLink href="/store" className="brand-btn-ivory">
               Ver el catálogo
             </LocalizedClientLink>
-            <LocalizedClientLink href="/demo" className="inline-flex items-center gap-2 px-2 py-3 text-[15px] font-semibold text-[var(--brand-accent)] hover:underline">
-              ▶ Ver cómo funciona
-            </LocalizedClientLink>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm text-[rgba(245,230,210,0.75)]">
             {PROMISES.map((p) => (

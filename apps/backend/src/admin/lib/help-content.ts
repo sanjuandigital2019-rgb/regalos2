@@ -168,6 +168,16 @@ export const HELP_SECTIONS: HelpSection[] = [
         "status": "ok"
       },
       {
+        "title": "Combos de la Experiencia",
+        "text": "En Combos: nombre, público, productos, tamaño y terminación de la caja, y una etiqueta opcional. Solo se pueden elegir productos con forma y público cargados en sus Datos de regalo. Si a un producto le falta stock, el combo deja de mostrarse solo.",
+        "status": "ok"
+      },
+      {
+        "title": "Ventas",
+        "text": "En Ventas: lo facturado, los pedidos y el ticket promedio de los últimos 7, 30 o 90 días, por día y por producto, sin los cancelados. El botón Resumen con IA escribe un análisis corto con esos totales (nunca con datos de clientes).",
+        "status": "ok"
+      },
+      {
         "title": "Tarifas, franjas y feriados",
         "text": "En Envíos: la tarifa que cotiza (base, por km, distancia máxima, demanda), sus recargos por día, horario o feriado, las franjas que elige el cliente y los feriados. Solo una tarifa está activa; para cambiarla se activa otra. Los feriados nacionales de 2027 ya están cargados; el 20 de noviembre se ajusta si el decreto lo traslada.",
         "status": "ok"

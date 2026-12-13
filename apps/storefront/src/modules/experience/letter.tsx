@@ -77,8 +77,6 @@ export function LetterPaper({
   text,
   font,
   caret,
-  audioSeconds,
-  qr,
   sealed = true,
   placeholder = "Escribí tu mensaje acá abajo y miralo aparecer a mano…",
   className = "",
@@ -88,8 +86,6 @@ export function LetterPaper({
   text: string
   font: LetterFont
   caret?: boolean
-  audioSeconds?: number
-  qr?: string | null
   sealed?: boolean
   placeholder?: string
   className?: string
@@ -116,19 +112,7 @@ export function LetterPaper({
         <p className="mt-6 text-right">{from.trim() ? `Con cariño, ${from.trim()}` : "Con cariño"}</p>
       </div>
       <div className="relative mt-8 flex items-end justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {qr && (
-            <div className="rounded-md bg-[rgba(255,255,255,0.35)] p-1.5 ring-1 ring-[rgba(58,28,16,0.15)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt="QR para abrir el mensaje" width={68} height={68} />
-            </div>
-          )}
-          {!!audioSeconds && (
-            <div className="flex items-center gap-2 rounded-full bg-[rgba(78,2,63,0.08)] px-3 py-1.5 font-fell text-sm italic text-[#4e023f]">
-              <span aria-hidden>♪</span> Mensaje de voz · 0:{String(Math.round(audioSeconds)).padStart(2, "0")}
-            </div>
-          )}
-        </div>
+        <div />
         {sealed && <WaxSeal size={78} className="-mb-3 -mr-2 rotate-[-8deg] drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)]" />}
       </div>
     </div>
@@ -169,113 +153,3 @@ export function useHandwriting(onChar?: () => void) {
   useEffect(() => stop, [stop])
   return { value, writing, write, stop }
 }
-
-/** Grabación del mensaje de voz, con las barritas del volumen y la transcripción si el navegador la tiene */
-export function useRecorder(maxSeconds = 60) {
-  const [state, setState] = useState<"idle" | "recording" | "done" | "denied">("idle")
-  const [levels, setLevels] = useState<number[]>(Array(28).fill(0.08))
-  const [seconds, setSeconds] = useState(0)
-  const [url, setUrl] = useState<string | null>(null)
-  const [transcript, setTranscript] = useState("")
-  const rec = useRef<MediaRecorder | null>(null)
-  const stream = useRef<MediaStream | null>(null)
-  const raf = useRef(0)
-  const started = useRef(0)
-  const speech = useRef<{ stop: () => void } | null>(null)
-
-  const cleanup = useCallback(() => {
-    cancelAnimationFrame(raf.current)
-    stream.current?.getTracks().forEach((t) => t.stop())
-    stream.current = null
-    speech.current?.stop()
-    speech.current = null
-  }, [])
-
-  const stop = useCallback(() => {
-    if (rec.current && rec.current.state !== "inactive") rec.current.stop()
-  }, [])
-
-  const start = useCallback(async () => {
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true })
-      stream.current = s
-      const chunks: Blob[] = []
-      const r = new MediaRecorder(s)
-      rec.current = r
-      r.ondataavailable = (e) => e.data.size && chunks.push(e.data)
-      r.onstop = () => {
-        const blob = new Blob(chunks, { type: r.mimeType || "audio/webm" })
-        setUrl((old) => {
-          if (old) URL.revokeObjectURL(old)
-          return URL.createObjectURL(blob)
-        })
-        setSeconds((performance.now() - started.current) / 1000)
-        setState("done")
-        cleanup()
-      }
-      // Volumen en vivo para dibujar las barritas
-      const ctx = new AudioContext()
-      const src = ctx.createMediaStreamSource(s)
-      const an = ctx.createAnalyser()
-      an.fftSize = 64
-      src.connect(an)
-      const data = new Uint8Array(an.frequencyBinCount)
-      const tick = () => {
-        an.getByteFrequencyData(data)
-        setLevels(Array.from({ length: 28 }, (_, i) => Math.max(0.08, (data[i % data.length] ?? 0) / 255)))
-        const el = (performance.now() - started.current) / 1000
-        setSeconds(el)
-        if (el >= maxSeconds) stop()
-        else raf.current = requestAnimationFrame(tick)
-      }
-      // Transcripción con el reconocimiento de voz del navegador (Chrome, Edge, Safari)
-      const W = window as unknown as { SpeechRecognition?: new () => SpeechLike; webkitSpeechRecognition?: new () => SpeechLike }
-      const SR = W.SpeechRecognition || W.webkitSpeechRecognition
-      setTranscript("")
-      if (SR) {
-        const sr = new SR()
-        sr.lang = "es-AR"
-        sr.continuous = true
-        sr.interimResults = true
-        sr.onresult = (e: SpeechEvent) => {
-          let t = ""
-          for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "
-          setTranscript(t.trim())
-        }
-        try {
-          sr.start()
-          speech.current = sr
-        } catch {}
-      }
-      started.current = performance.now()
-      r.start()
-      setState("recording")
-      tick()
-    } catch {
-      setState("denied")
-    }
-  }, [cleanup, maxSeconds, stop])
-
-  const discard = useCallback(() => {
-    setUrl((old) => {
-      if (old) URL.revokeObjectURL(old)
-      return null
-    })
-    setSeconds(0)
-    setTranscript("")
-    setState("idle")
-  }, [])
-
-  useEffect(() => cleanup, [cleanup])
-  return { state, levels, seconds, url, transcript, start, stop, discard }
-}
-
-type SpeechLike = {
-  lang: string
-  continuous: boolean
-  interimResults: boolean
-  onresult: (e: SpeechEvent) => void
-  start: () => void
-  stop: () => void
-}
-type SpeechEvent = { results: { length: number; [i: number]: { 0: { transcript: string } } } }

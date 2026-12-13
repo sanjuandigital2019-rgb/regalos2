@@ -5,13 +5,13 @@ import { useState } from "react"
 import { Audience, AUDIENCES, BOXES, boxByCode, comboPrice, COMBOS, GIFTS, money, recommendBox } from "./catalog"
 import ComboArt from "./combo-art"
 import { useSound } from "./sound"
-import { boxPrice, useXp } from "./state"
+import { useXp } from "./state"
 import { ChispitaSays, GiftThumb, GoldButton } from "./ui"
 
 const MAX_SPACE = Math.max(...BOXES.map((b) => b.capacity))
 
 export default function StepElegir() {
-  const { s, set, go, chooseCombo, toggleItem, removeFromCart, next, totals, combo } = useXp()
+  const { s, set, chooseCombo, toggleItem, next, totals, combo } = useXp()
   const sound = useSound()
   const initial: Audience = combo?.audience ?? (s.forMe ? "para-vos" : "mujer")
   const [aud, setAud] = useState<Audience>(initial)
@@ -30,42 +30,6 @@ export default function StepElegir() {
         }
       />
 
-      {s.cart.length > 0 && (
-        <section className="xp-rise flex flex-col gap-3 rounded-[28px] border border-[rgba(254,194,3,0.35)] bg-[rgba(254,194,3,0.07)] p-5" aria-label="Tu carrito">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif-xp text-3xl italic">
-              Tu carrito: {s.cart.length} caja{s.cart.length > 1 ? "s" : ""} · <span className="text-[var(--brand-accent)]">{money(totals.cart)}</span>
-            </h2>
-            <GoldButton onClick={() => go("viaje")}>
-              Ir al envío y pagar <span aria-hidden>→</span>
-            </GoldButton>
-          </div>
-          <ul className="grid gap-2 small:grid-cols-2">
-            {s.cart.map((b, k) => (
-              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[rgba(245,230,210,0.07)] p-3">
-                <div className="flex -space-x-3">
-                  {b.items.slice(0, 3).map((h) => (
-                    <GiftThumb key={h} handle={h} size={40} className="ring-2 ring-[#2a0322]" />
-                  ))}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">
-                    Caja {k + 1}: {b.name}
-                  </div>
-                  <div className="text-xs text-[rgba(245,230,210,0.65)]">
-                    {b.letter.to ? `Para ${b.letter.to} · ` : ""}
-                    {money(boxPrice(b))}
-                  </div>
-                </div>
-                <button type="button" onClick={() => removeFromCart(b.id)} className="text-xs font-semibold text-[rgba(245,230,210,0.7)] hover:text-[#ffb4a6]">
-                  Quitar
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-[rgba(245,230,210,0.7)]">Abajo podés armar otra caja.</p>
-        </section>
-      )}
 
       <div className="flex flex-col gap-4">
         <h2 className="font-serif-xp text-4xl italic small:text-5xl">¿Para quién es el regalo?</h2>

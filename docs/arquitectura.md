@@ -22,6 +22,7 @@ Panel Guardianes ─────┘        │
 | Tarifa de envío | `delivery_rate` + `delivery_rate_surcharge` |
 | Tamaño de caja | `gift_box_size` (módulo `gifting`), vinculado a la variante de la caja física |
 | Persona importante | `recipient` (módulo `gifting`), vinculada a un `customer` |
+| Combo de la Experiencia | `gift_combo` (módulo `gifting`): público, handles de los productos, tamaño y terminación de la caja |
 | Fecha importante | `important_date` |
 
 ## Modelo de datos propio
@@ -103,7 +104,9 @@ Una caja se arma en un solo punto: el armador exige que algún punto tenga todo 
 
 ## Cajas, carrito y pagos
 
-- **Caja armada:** `POST /store/gifting/box/quote` valida y precia con el catálogo y el stock sumado de los puntos activos; `POST /store/carts/:id/gift-box` agrega al carrito la caja física y su contenido, agrupados por `metadata.gift_box_id` (con `gift_box_role` y el mensaje en la tarjeta). El servidor revalida todo: el navegador nunca fija precios.
+- **Caja armada:** `POST /store/gifting/box/quote` valida y precia con el catálogo y el stock sumado de los puntos activos; `POST /store/carts/:id/gift-box` agrega al carrito la caja física y su contenido, agrupados por `metadata.gift_box_id` (con `gift_box_role` y el mensaje en la tarjeta). El servidor revalida todo: el navegador nunca fija precios. Desde la Experiencia también viaja la terminación elegida (`gift_box_finish`).
+- **Experiencia:** `GET /store/gifting/experience` devuelve los productos con datos 3D (`metadata.xp`, validados por `readXp`) con precio y stock, los combos activos que se pueden armar, los tamaños de caja y la tarjeta. La tienda lo trae en el servidor y lo cachea dos minutos; el stock se vuelve a validar al agregar al carrito.
+- **Ventas (admin):** `GET /admin/sales?days=7|30|90` arma el reporte con los pedidos reales (`lib/sales-report.ts`); `POST /admin/sales/summary` le pide a la IA un resumen con esos totales, con límite por usuario y el tope general de gasto.
 - **Mercado Pago** (`modules/mercadopago`): proveedor de pago con Checkout Pro. La preferencia lleva el id de la sesión de pago como referencia; `authorizePayment` exige un pago aprobado por el monto del pedido; las notificaciones verifican la firma y consultan el pago a la API.
 - **Emails** (`modules/resend`, `subscribers/order-placed.ts`): confirmación al crearse el pedido; un fallo del email no afecta al pedido.
 - **Precios:** se muestran tal cual se cargan, sin impuestos agregados. La facturación se resuelve fuera de la tienda.

@@ -9,6 +9,8 @@ type Input = {
   size_code: string
   lines: { variant_id: string; quantity: number }[]
   message?: string | null
+  /** Terminacion elegida en la Experiencia (ciruela o marfil) */
+  finish?: string | null
 }
 
 /** Valida la caja contra el catalogo y devuelve las lineas del carrito. */
@@ -24,6 +26,7 @@ const prepareBoxItemsStep = createStep(
       group_id: groupId,
       size_code: quote.size.code,
       message: input.message,
+      finish: input.finish,
     })
     return new StepResponse({ items, group_id: groupId })
   }

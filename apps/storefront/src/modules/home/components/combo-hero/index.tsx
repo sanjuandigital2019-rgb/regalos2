@@ -7,15 +7,18 @@ import { AUDIENCES, comboPrice, COMBOS, money } from "@modules/experience/catalo
 import { GiftImage } from "@modules/experience/photos"
 import { useSound } from "@modules/experience/sound"
 
-const SLIDES = AUDIENCES.map((a) => {
-  const combo = COMBOS.find((c) => c.audience === a.id && c.badge) ?? COMBOS.find((c) => c.audience === a.id)!
-  return { a, combo }
-})
+/** Un banner por público que tenga combos: el destacado o, si no, el primero */
+const slides = () =>
+  AUDIENCES.map((a) => ({
+    a,
+    combo: COMBOS.find((c) => c.audience === a.id && c.badge) ?? COMBOS.find((c) => c.audience === a.id),
+  })).filter((s): s is { a: (typeof AUDIENCES)[number]; combo: NonNullable<typeof s.combo> } => !!s.combo)
 
 const DELAY = 6500
 
 /** Banners grandes de combos por público, que pasan solos */
 export default function ComboHero() {
+  const [SLIDES] = useState(slides)
   const [i, setI] = useState(0)
   const touch = useRef<number | null>(null)
   const sound = useSound()

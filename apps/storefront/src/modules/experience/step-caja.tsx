@@ -1,10 +1,11 @@
 "use client"
 
+import { useParams } from "next/navigation"
+
 import { useRef, useState } from "react"
 
 import BoxStage, { BoxStageHandle } from "./box3d/box-stage"
 import { BOXES, BoxCode, boxByCode, FINISHES, giftByHandle, money, recommendBox } from "./catalog"
-import DateForm from "./date-form"
 import { useSound } from "./sound"
 import { useXp } from "./state"
 import { ChispitaSays, GiftThumb, GoldButton, Swatch } from "./ui"
@@ -39,9 +40,18 @@ export default function StepCaja() {
   const pending = s.items.filter((h) => !Object.values(placed).includes(h))
 
   const stage = () => stageRef.current?.stage() ?? null
-  const [dates, setDates] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const hasLetter = !!(s.letter.text.trim() || s.letter.audioUrl)
+  const [adding, setAdding] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { countryCode } = useParams<{ countryCode: string }>()
+  const hasLetter = !!s.letter.text.trim()
+
+  async function add() {
+    setAdding(true)
+    setError(null)
+    const problem = await addToCart(countryCode ?? "ar")
+    setAdding(false)
+    if (problem) setError(problem)
+  }
 
   const freeSlots = (p: Record<number, string>) =>
     Array.from({ length: box.slots }, (_, i) => i).filter((i) => !(i in p))
@@ -136,7 +146,7 @@ export default function StepCaja() {
         ? "Elegí abajo el próximo regalo."
         : "¡Todo en su lugar! Cerremos la caja.",
     closing: hasLetter ? "Ahora la carta, y cierro la tapa…" : "Cierro la tapa…",
-    done: "¡Quedó hermosa! Antes de seguir: ¿querés que anote tus fechas importantes? Te aviso unos días antes y no se te pasa ningún cumpleaños.",
+    done: "¡Quedó hermosa! Agregala al carrito y elegí cuándo la llevamos.",
   }[phase]
 
   const configLocked = phase !== "config"
@@ -262,18 +272,13 @@ export default function StepCaja() {
         )}
         {phase === "done" && (
           <div className="xp-pop flex flex-col gap-3">
-            {saved ? (
-              <p className="rounded-2xl bg-[rgba(254,194,3,0.12)] p-3 text-sm font-semibold text-[var(--brand-accent)]">✓ Fecha anotada. La vas a ver en Mi RegalarIA.</p>
-            ) : (
-              <GoldButton variant="ivory" onClick={() => setDates(true)}>
-                📅 Anotar mis fechas importantes
-              </GoldButton>
+            {error && (
+              <p role="alert" className="rounded-2xl bg-[rgba(226,85,63,0.14)] p-3 text-sm font-semibold text-[#ffb4a6]">
+                {error}
+              </p>
             )}
-            <GoldButton onClick={() => addToCart("viaje")}>
-              Agregar al carrito y seguir <span aria-hidden>→</span>
-            </GoldButton>
-            <GoldButton variant="ghost" onClick={() => addToCart("elegir")}>
-              + Agregar al carrito y armar otra caja
+            <GoldButton onClick={add} disabled={adding}>
+              {adding ? "Agregando…" : "Agregar al carrito"} <span aria-hidden>→</span>
             </GoldButton>
             <button type="button" onClick={again} className="text-sm font-semibold text-[rgba(245,230,210,0.7)] hover:text-[var(--brand-ivory)]">
               Volver a armarla
@@ -281,29 +286,10 @@ export default function StepCaja() {
           </div>
         )}
         <div className="flex items-center justify-between rounded-2xl bg-[rgba(245,230,210,0.05)] px-4 py-3 text-sm">
-          <span className="text-[rgba(245,230,210,0.7)]">Tu regalo, con la caja</span>
-          <span className="font-bold text-[var(--brand-accent)]">{money(totals.gifts + totals.box)}</span>
+          <span className="text-[rgba(245,230,210,0.7)]">{totals.card ? "Tu regalo, con la caja y la tarjeta" : "Tu regalo, con la caja"}</span>
+          <span className="font-bold text-[var(--brand-accent)]">{money(totals.total)}</span>
         </div>
       </aside>
-      {dates && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(20,1,16,0.75)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Anotar fechas importantes">
-          <div className="xp-pop my-auto w-full max-w-xl rounded-[28px] bg-[#2a0322] p-6 ring-1 ring-[rgba(254,194,3,0.3)]">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="font-serif-xp text-3xl italic">Una fecha que no quieras olvidar</h2>
-              <button type="button" onClick={() => setDates(false)} aria-label="Cerrar" className="h-9 w-9 shrink-0 rounded-full hover:bg-[rgba(245,230,210,0.1)]">
-                ✕
-              </button>
-            </div>
-            <DateForm
-              defaultPerson={s.letter.to}
-              onSaved={() => {
-                setSaved(true)
-                setDates(false)
-              }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   )
 }

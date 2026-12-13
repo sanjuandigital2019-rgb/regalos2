@@ -121,7 +121,7 @@ const Guide = () => {
   }, [path, tip.auto])
 
   // La experiencia y el panel tienen su propia Chispita
-  if (path.startsWith("/experiencia") || path.startsWith("/panel")) {
+  if (path.startsWith("/experiencia")) {
     return null
   }
 

@@ -1,4 +1,4 @@
-import { Button, Drawer, Input, Label, Select, Switch, Text, toast } from "@medusajs/ui"
+import { Button, Checkbox, Drawer, Input, Label, Select, Switch, Text, toast } from "@medusajs/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { FormEvent, useState } from "react"
 import { errorMessage, sdk } from "../lib/sdk"
@@ -6,10 +6,10 @@ import { errorMessage, sdk } from "../lib/sdk"
 export type FieldSpec = {
   key: string
   label: string
-  type: "text" | "number" | "time" | "date" | "weekday" | "switch" | "select"
+  type: "text" | "number" | "time" | "date" | "weekday" | "switch" | "select" | "multiselect"
   hint?: string
   required?: boolean
-  /** Para type "select" */
+  /** Para type "select" y "multiselect" (en multiselect el valor es la lista elegida, en orden) */
   options?: { value: string; label: string }[]
   /** Solo al crear (por ejemplo, la fecha de un feriado) */
   createOnly?: boolean
@@ -49,6 +49,8 @@ export const RecordDrawer = ({ title, fields, record, defaults, createPath, upda
         const raw = values[f.key]
         if (f.type === "switch") {
           body[f.key] = Boolean(raw)
+        } else if (f.type === "multiselect") {
+          body[f.key] = Array.isArray(raw) ? raw : []
         } else if (f.type === "number") {
           if (toText(raw).trim() !== "") body[f.key] = Number(raw)
         } else if (f.type === "weekday") {
@@ -89,6 +91,30 @@ export const RecordDrawer = ({ title, fields, record, defaults, createPath, upda
                     <Switch id={f.key} checked={Boolean(values[f.key])} onCheckedChange={(v) => set(f.key, v)} />
                     <Label htmlFor={f.key}>{f.label}</Label>
                   </div>
+                ) : f.type === "multiselect" ? (
+                  <>
+                    <Label>{f.label}</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(f.options ?? []).map((o) => {
+                        const list = Array.isArray(values[f.key]) ? (values[f.key] as string[]) : []
+                        const id = `${f.key}-${o.value}`
+                        return (
+                          <div key={o.value} className="flex items-center gap-2">
+                            <Checkbox
+                              id={id}
+                              checked={list.includes(o.value)}
+                              onCheckedChange={(c) =>
+                                set(f.key, c === true ? [...list, o.value] : list.filter((x) => x !== o.value))
+                              }
+                            />
+                            <Label htmlFor={id} className="txt-compact-small font-normal">
+                              {o.label}
+                            </Label>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </>
                 ) : f.type === "weekday" || f.type === "select" ? (
                   <>
                     <Label>{f.label}</Label>

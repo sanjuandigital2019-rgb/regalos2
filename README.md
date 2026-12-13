@@ -81,7 +81,9 @@ Además de lo que trae Medusa (productos, pedidos, clientes, precios), el admin 
 | --- | --- |
 | **Puntos aliados** | Alta y edición de puntos con mapa, horarios por día, capacidad por franja y tiempo de preparación. Al crear un punto queda listo para despachar. Para dar de baja se desactiva. |
 | **Stock por punto** | Matriz de stock disponible por producto y punto, con alertas en rojo. Ingresos y ajustes, transferencias entre puntos, importación de planilla (y descarga del stock actual), mínimo y objetivo de reposición. Pestañas de Reposición y Movimientos. |
-| **Datos de regalo** (en cada producto) | Tipo (producto, extra, tarjeta o caja) y etiquetas de ocasión, para quién, gustos y edad que usan los filtros de la tienda y el asistente. |
+| **Datos de regalo** (en cada producto) | Tipo (producto, extra, tarjeta o caja) y etiquetas de ocasión, para quién, gustos y edad que usan los filtros de la tienda y el asistente. También la forma, los colores, el lugar que ocupa y el público para la caja en 3D de la Experiencia. |
+| **Combos** | Regalos armados que la Experiencia y el inicio ofrecen por público: productos, caja, terminación y etiqueta. El precio es la suma de lo que lleva; si algo no tiene stock, el combo no se muestra. |
+| **Ventas** | Facturado, pedidos y ticket promedio de los últimos 7, 30 o 90 días, por día y por producto, con los pedidos reales. Un botón pide a la IA un resumen corto (solo administradores, con límite de uso). |
 | **Campana de avisos** | Avisa cuando un producto baja del mínimo en un punto y deja un resumen diario de reposición a las 9. |
 | **Entregas** (Guardianes) | Cada pedido genera una ficha y un aviso en la campana. Pestañas por estado, ficha con qué preparar, mapa y llamada, tomar/soltar, avanzar paso a paso, reportar problemas, mensajería, seguimiento y costo real. Pensada para el celular. Para pedidos anteriores: `pnpm exec medusa exec ./src/scripts/crear-entregas-faltantes.ts`. |
 

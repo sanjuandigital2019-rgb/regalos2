@@ -87,6 +87,17 @@
 6. **Se eliminan:** `/panel`, `/demo`, `lib/demo`, `modules/demo`, los datos de ventas inventados y todo el `localStorage`, salvo preferencias inofensivas como el sonido.
 7. **Una sola navegación coherente** entre la Experiencia y la tienda (catálogo, carrito y cuenta compartidos).
 
+**Estado (13/12/2026): hecha**, en la rama `produccion`. Notas:
+
+- Los combos son una tabla propia (`gift_combo`, en el módulo de regalos) y se editan en el admin, en **Combos**. La forma 3D, los colores y el público de cada producto se cargan en sus **Datos de regalo** (metadata `xp`).
+- La tienda lee todo de `GET /store/gifting/experience`: regalos con precio, foto y stock, combos que hoy se pueden armar, tamaños de caja y la tarjeta. Un combo con algún producto sin stock no se muestra.
+- La caja armada se agrega al carrito real con su terminación (ciruela o marfil) y la dedicatoria en la tarjeta. El día, la franja, el envío y el pago siguen en el checkout de la tienda. La caja se cobra con el precio de su producto: si los dueños la quieren incluida, se pone en 0.
+- El largo de la dedicatoria sale del tamaño de caja (por defecto 300 letras, contando "Para" y la firma).
+- El script `seed-experience-catalog` pasó a Medusa los 17 regalos y los 10 combos que estaban escritos en la tienda. No pisa lo que ya está cargado, y solo crea los combos cuyos productos existen. En la base local creó 1 combo, porque los otros usan productos que no están en el catálogo de muestra.
+- Se quitó el mensaje de voz de la carta: no hay dónde guardarlo. El QR real es el de `/regalo/[código]`, que se imprime al preparar la entrega.
+- Se borraron `/panel`, `/demo`, `/experiencia/abrir`, `modules/demo` y los datos guardados en el navegador. Mi RegalarIA lleva a la sección Personas de la cuenta.
+- Nueva pantalla **Ventas** en el admin, con pedidos reales y un resumen con IA solo para administradores.
+
 ## Fase 5: integraciones y entorno de producción
 
 1. Mercado Pago con credenciales del negocio: webhook, cuotas, devolución y prueba punta a punta.
@@ -111,8 +122,9 @@
 
 | Fase | Duda |
 | --- | --- |
-| 4 | La carta de la Experiencia puede llevar audio. ¿Se mantiene? Si se mantiene, se sube al bucket y el QR lo reproduce. |
-| 4 | ¿Cuáles son los combos reales y sus precios? ¿Los define Alejandro? |
+| 4 | Se quitó el audio de la carta. ¿Se quiere de vuelta? Si se quiere, se sube al bucket y el QR lo reproduce. |
+| 4 | ¿Cuáles son los combos reales? Se cargan en el admin, en Combos. |
+| 4 | ¿La caja se cobra aparte o va incluida? Hoy se cobra el precio de su producto; para incluirla se pone en 0. |
 | 3 | Geocodificación: ¿Google Maps (con costo, más precisa) o Nominatim (gratis, con límites)? |
 | 5 | ¿Qué hosting se contrata para el backend y la base? ¿Cuál es el dominio final? |
 | 5 | ¿Quién tiene las cuentas de Mercado Pago, Resend, Google y el bucket a nombre del negocio? |

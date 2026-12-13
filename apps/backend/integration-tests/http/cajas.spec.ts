@@ -184,13 +184,14 @@ medusaIntegrationTestRunner({
 
       // Al carrito: la caja y su contenido agrupados, con el mensaje en la tarjeta
       const { data: created } = await api.post("/store/carts", { region_id: (await api.get("/store/regions", store)).data.regions[0].id }, store)
-      const added = await api.post(`/store/carts/${created.cart.id}/gift-box`, { size_code: "M", lines, message: "Feliz cumple" }, store)
+      const added = await api.post(`/store/carts/${created.cart.id}/gift-box`, { size_code: "M", lines, message: "Feliz cumple", finish: "marfil" }, store)
       expect(added.status).toBe(201)
       const items = added.data.cart.items
       expect(new Set(items.map((i: any) => i.metadata.gift_box_id)).size).toBe(1)
       expect(items.map((i: any) => i.metadata.gift_box_role).sort()).toEqual(["box", "card", "product", "product"])
       expect(items.find((i: any) => i.metadata.gift_box_role === "card").metadata.gift_message).toBe("Feliz cumple")
       expect(added.data.cart.subtotal).toBe(18300)
+      expect(items.find((i: any) => i.metadata.gift_box_role === "box").metadata.gift_box_finish).toBe("marfil")
 
       // No se puede agregar una caja que ya no cumple las reglas
       const rejected = await errorOf(
@@ -201,6 +202,40 @@ medusaIntegrationTestRunner({
         message: "Ningún local tiene todo lo de esta caja junto. Cambiá algún producto o bajá una cantidad.",
       })
       void globo
+
+      // Experiencia: datos 3D en los productos y combos cargados desde el admin
+      const { data: listed } = await api.get("/admin/products?fields=id,handle,metadata&limit=50", admin)
+      const byHandle = (h: string) => listed.products.find((p: any) => p.handle === h)
+      const xp = (shape: string, audience: string[]) => ({ short: "Corto", shape, color: "#4e023f", detail: "#fec203", size: 1, audience })
+      await api.post(`/admin/products/${byHandle("chocolate-premium").id}`, { metadata: { gift_kind: "product", xp: xp("bar", ["mujer"]) } }, admin)
+      await api.post(`/admin/products/${byHandle("vela").id}`, { metadata: { gift_kind: "product", xp: xp("candle", ["mujer"]) } }, admin)
+
+      const combo = { code: "mujer-dulce", name: "Dulce", audience: "mujer", box_size_code: "M", items: ["chocolate-premium", "vela"] }
+      const createdCombo = await api.post("/admin/combos", combo, admin).catch((e: any) => {
+        throw new Error(JSON.stringify(e.response?.data))
+      })
+      expect(createdCombo.status).toBe(201)
+      expect((await errorOf(api.post("/admin/combos", combo, admin))).status).toBe(422)
+      expect((await errorOf(api.post("/admin/combos", { ...combo, code: "x", audience: "gatos" }, admin))).status).toBe(400)
+      expect((await errorOf(api.post("/admin/combos", { ...combo, code: "y", items: ["globo"] }, admin))).status).toBe(400)
+      expect((await errorOf(api.post("/admin/combos", { ...combo, code: "z", box_size_code: "XL" }, admin))).status).toBe(400)
+
+      const experience = (await api.get("/store/gifting/experience", store)).data
+      expect(experience.gifts.map((g: any) => g.handle).sort()).toEqual(["chocolate-premium", "vela"])
+      expect(experience.gifts.find((g: any) => g.handle === "vela")).toMatchObject({ variant_id: vela, price: 6000, shape: "candle" })
+      expect(experience.combos).toEqual([expect.objectContaining({ code: "mujer-dulce", items: ["chocolate-premium", "vela"] })])
+      expect(experience.box_sizes).toEqual([expect.objectContaining({ code: "M", box_price: 2500, box_variant_id: box })])
+      expect(experience.card).toMatchObject({ variant_id: tarjeta, price: 800 })
+
+      // Un combo pausado no se ofrece
+      const { data: combos } = await api.get("/admin/combos", admin)
+      await api.post(`/admin/combos/${combos.combos[0].id}`, { is_active: false }, admin)
+      expect((await api.get("/store/gifting/experience", store)).data.combos).toEqual([])
+
+      // Ventas: sin pedidos completos todavia
+      const { data: sales } = await api.get("/admin/sales?days=7", admin)
+      expect(sales.report).toMatchObject({ days: 7, orders: 0, revenue: 0 })
+      expect(sales.report.by_day).toHaveLength(7)
     })
   },
 })

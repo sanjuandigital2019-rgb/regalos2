@@ -114,9 +114,7 @@ export const XP_STEPS = [
   { id: "elegir", name: "Elegí" },
   { id: "dedicatoria", name: "Dedicatoria" },
   { id: "caja", name: "La caja" },
-  { id: "viaje", name: "El viaje" },
-  { id: "pago", name: "Pago" },
-  { id: "listo", name: "¡Listo!" },
+  { id: "listo", name: "Al carrito" },
 ] as const
 export type XpStep = (typeof XP_STEPS)[number]["id"]
 

@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import CatalogProvider from "@modules/experience/catalog-provider"
 import Welcome from "@modules/experience/welcome"
 import ComboGrid from "@modules/home/components/combo-grid"
 import ComboHero from "@modules/home/components/combo-hero"
@@ -7,6 +8,7 @@ import FeaturedProducts from "@modules/home/components/featured-products"
 import GiftPaths from "@modules/home/components/gift-paths"
 import WhatIs from "@modules/home/components/what-is"
 import { listCollections } from "@lib/data/collections"
+import { getExperienceCatalog } from "@lib/data/experience"
 import { getRegion } from "@lib/data/regions"
 
 export const metadata: Metadata = {
@@ -24,9 +26,10 @@ export default async function Home(props: {
 
   const region = await getRegion(countryCode)
 
-  const { collections } = await listCollections({
-    fields: "id, handle, title",
-  })
+  const [{ collections }, catalog] = await Promise.all([
+    listCollections({ fields: "id, handle, title" }),
+    getExperienceCatalog(),
+  ])
 
   if (!collections || !region) {
     return null
@@ -35,9 +38,11 @@ export default async function Home(props: {
   return (
     <>
       <Welcome />
-      <ComboHero />
-      <GiftPaths />
-      <ComboGrid />
+      <CatalogProvider catalog={catalog}>
+        {catalog.combos.length > 0 && <ComboHero />}
+        <GiftPaths />
+        {catalog.combos.length > 0 && <ComboGrid />}
+      </CatalogProvider>
       <WhatIs />
       {collections.length > 0 && (
         <div className="py-12">

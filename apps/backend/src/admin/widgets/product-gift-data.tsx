@@ -1,6 +1,6 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
-import { Badge, Button, Checkbox, Container, Drawer, Heading, Label, RadioGroup, Text, toast } from "@medusajs/ui"
+import { Badge, Button, Checkbox, Container, Drawer, Heading, Input, Label, RadioGroup, Select, Text, toast } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import {
@@ -10,6 +10,7 @@ import {
   GiftKind,
   giftTag,
 } from "../../modules/gifting/vocabulary"
+import { readXp, XP_AUDIENCES, XP_SHAPES, XpData } from "../../modules/gifting/experience"
 import { errorMessage, sdk } from "../lib/sdk"
 
 type ProductGiftInfo = {
@@ -47,6 +48,11 @@ const EditDrawer = ({ info, onClose }: { info: ProductGiftInfo; onClose: () => v
   const [selected, setSelected] = useState<Set<string>>(
     new Set(info.tags.map((t) => t.value).filter((v) => describeGiftTag(v)))
   )
+  // Datos de la Experiencia (armado 3D): sin forma ni publico, el producto no aparece ahi
+  const saved = readXp(info.metadata)
+  const [xp, setXp] = useState<Partial<XpData>>(
+    saved ?? { short: "", color: "#4e023f", detail: "#fec203", size: 1, audience: [] }
+  )
   const queryClient = useQueryClient()
 
   const toggle = (value: string, checked: boolean) =>
@@ -66,7 +72,11 @@ const EditDrawer = ({ info, onClose }: { info: ProductGiftInfo; onClose: () => v
       const otherTagIds = info.tags.filter((t) => !describeGiftTag(t.value)).map((t) => t.id)
       await sdk.admin.product.update(info.id, {
         tags: [...otherTagIds, ...giftTagIds].map((id) => ({ id })),
-        metadata: { ...(info.metadata ?? {}), gift_kind: kind },
+        metadata: {
+          ...(info.metadata ?? {}),
+          gift_kind: kind,
+          xp: kind === "product" && xp.shape && xp.audience?.length ? xp : null,
+        },
       })
     },
     onSuccess: () => {
@@ -99,6 +109,76 @@ const EditDrawer = ({ info, onClose }: { info: ProductGiftInfo; onClose: () => v
               ))}
             </RadioGroup>
           </div>
+          {kind === "product" && (
+            <div className="flex flex-col gap-y-3 rounded-md border p-3">
+              <div>
+                <Label>Experiencia (caja en 3D)</Label>
+                <Text size="xsmall" className="text-ui-fg-subtle">
+                  Con forma y público, el producto aparece en la Experiencia y se puede usar en combos.
+                </Text>
+              </div>
+              <div className="flex flex-col gap-y-1">
+                <Label htmlFor="xp-short">Nombre corto</Label>
+                <Input id="xp-short" maxLength={40} value={xp.short ?? ""} onChange={(e) => setXp({ ...xp, short: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-y-1">
+                  <Label>Forma</Label>
+                  <Select value={xp.shape ?? "none"} onValueChange={(v) => setXp({ ...xp, shape: v === "none" ? undefined : (v as XpData["shape"]) })}>
+                    <Select.Trigger>
+                      <Select.Value />
+                    </Select.Trigger>
+                    <Select.Content>
+                      <Select.Item value="none">Sin forma (no va a la Experiencia)</Select.Item>
+                      {XP_SHAPES.map((s) => (
+                        <Select.Item key={s.value} value={s.value}>{s.label}</Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select>
+                </div>
+                <div className="flex flex-col gap-y-1">
+                  <Label>Lugar en la caja</Label>
+                  <Select value={String(xp.size ?? 1)} onValueChange={(v) => setXp({ ...xp, size: v === "2" ? 2 : 1 })}>
+                    <Select.Trigger>
+                      <Select.Value />
+                    </Select.Trigger>
+                    <Select.Content>
+                      <Select.Item value="1">Normal</Select.Item>
+                      <Select.Item value="2">Grande (ocupa dos)</Select.Item>
+                    </Select.Content>
+                  </Select>
+                </div>
+                <div className="flex flex-col gap-y-1">
+                  <Label htmlFor="xp-color">Color principal</Label>
+                  <input id="xp-color" type="color" value={xp.color ?? "#4e023f"} onChange={(e) => setXp({ ...xp, color: e.target.value })} />
+                </div>
+                <div className="flex flex-col gap-y-1">
+                  <Label htmlFor="xp-detail">Color del detalle</Label>
+                  <input id="xp-detail" type="color" value={xp.detail ?? "#fec203"} onChange={(e) => setXp({ ...xp, detail: e.target.value })} />
+                </div>
+              </div>
+              <div className="flex flex-col gap-y-1">
+                <Label>Público</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {XP_AUDIENCES.map((a) => (
+                    <div key={a.value} className="flex items-center gap-x-2">
+                      <Checkbox
+                        id={`xp-${a.value}`}
+                        checked={xp.audience?.includes(a.value) ?? false}
+                        onCheckedChange={(c) =>
+                          setXp({
+                            ...xp,
+                            audience: c === true ? [...(xp.audience ?? []), a.value] : (xp.audience ?? []).filter((x) => x !== a.value),
+                          })
+                        }
+                      />
+                      <Label htmlFor={`xp-${a.value}`} className="txt-compact-small font-normal">{a.label}</Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
           {GIFT_TAG_GROUPS.map((group) => (
             <div key={group.key} className="flex flex-col gap-y-2">
               <Label>{group.label}</Label>

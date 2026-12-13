@@ -27,10 +27,10 @@ type AnyService = Record<string, (...args: unknown[]) => Promise<unknown>>
  * corresponde; reciben el servicio para consultar lo que ya hay cargado.
  */
 export type RecordRules = {
-  create?: (input: Record<string, unknown>, svc: AnyService) => Promise<void> | void
+  create?: (input: Record<string, unknown>, svc: AnyService, container: MedusaContainer) => Promise<void> | void
   /** next = como quedaria el dato despues del cambio */
-  update?: (next: Row, svc: AnyService) => Promise<void> | void
-  remove?: (current: Row, svc: AnyService) => Promise<void> | void
+  update?: (next: Row, svc: AnyService, container: MedusaContainer) => Promise<void> | void
+  remove?: (current: Row, svc: AnyService, container: MedusaContainer) => Promise<void> | void
   /** Campos que hacen falta leer para aplicar las reglas de update y remove */
   fields?: string[]
 }
@@ -43,7 +43,7 @@ export function recordWorkflows(name: string, target: RecordTarget, rules: Recor
     `create-${name}`,
     async (input: Record<string, unknown>, { container }) => {
       const svc = service(container, target)
-      await rules.create?.(input, svc)
+      await rules.create?.(input, svc, container)
       const created = (await svc[`create${target.plural}`](input)) as Row
       return new StepResponse(created, created.id)
     },
@@ -61,7 +61,7 @@ export function recordWorkflows(name: string, target: RecordTarget, rules: Recor
       const current = (await svc[`retrieve${target.singular}`](input.id, {
         select: ["id", ...new Set([...fields, ...ruleFields])],
       })) as Row
-      await rules.update?.({ ...current, ...input }, svc)
+      await rules.update?.({ ...current, ...input }, svc, container)
       const before = Object.fromEntries(Object.entries(current).filter(([k]) => k === "id" || fields.includes(k))) as Row
       const updated = (await svc[`update${target.plural}`](input)) as Row
       return new StepResponse(updated, before)
@@ -79,7 +79,7 @@ export function recordWorkflows(name: string, target: RecordTarget, rules: Recor
       const current = (await svc[`retrieve${target.singular}`](input.id, {
         select: ["id", ...(rules.fields ?? [])],
       })) as Row
-      await rules.remove?.(current, svc)
+      await rules.remove?.(current, svc, container)
       await svc[`softDelete${target.plural}`]([input.id])
       return new StepResponse({ id: input.id, deleted: true }, input.id)
     },

@@ -39,7 +39,7 @@ export default async function Nav() {
               </LocalizedClientLink>
               <LocalizedClientLink
                 className="hover:text-ui-fg-base"
-                href="/mi-regalaria"
+                href="/account/personas"
                 data-testid="nav-account-link"
               >
                 Mi RegalarIA

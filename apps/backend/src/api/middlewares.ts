@@ -18,6 +18,8 @@ import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveri
 import { restrictGuardians } from "./admin/middlewares/restrict-guardians"
 import { AdminSetRole } from "./admin/team/validators"
 import { AdminCreateBoxSize, AdminUpdateBoxSize } from "./admin/box-sizes/validators"
+import { AdminCreateCombo, AdminUpdateCombo } from "./admin/combos/validators"
+import { AdminSalesSummary } from "./admin/sales/validators"
 import {
   AdminCreateHoliday,
   AdminCreateRate,
@@ -103,6 +105,21 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/admin/box-sizes/:id",
       middlewares: [validateAndTransformBody(AdminUpdateBoxSize)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/combos",
+      middlewares: [validateAndTransformBody(AdminCreateCombo)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/combos/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateCombo)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/sales/summary",
+      middlewares: [validateAndTransformBody(AdminSalesSummary)],
     },
     // Lo que cuesta menos que el minimo solo se vende dentro de una caja
     {

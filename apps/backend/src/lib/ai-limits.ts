@@ -144,3 +144,18 @@ export const allowAiCall = (req: MedusaRequest) => allow(req, PER_VISITOR)
 
 /** Igual, para el chat de Chispa. */
 export const allowChatCall = (req: MedusaRequest) => allow(req, PER_VISITOR_CHAT)
+
+const PER_ADMIN: Rule[] = [
+  { name: "a-min", windowSeconds: 60, max: 3 },
+  { name: "a-day", windowSeconds: 86_400, max: 30 },
+]
+
+/** Para el resumen de ventas del admin: cuenta por usuario del panel y contra el total. */
+export async function allowAdminAiCall(userId: string): Promise<boolean> {
+  try {
+    const c = getCounter()
+    return (await withinLimits(c, `admin:${userId}`, PER_ADMIN)) && (await withinLimits(c, "global", overallRules()))
+  } catch {
+    return false
+  }
+}

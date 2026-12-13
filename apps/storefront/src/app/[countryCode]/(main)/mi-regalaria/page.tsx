@@ -1,13 +1,7 @@
-import { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import ClientPanel from "@modules/experience/client-panel"
-
-export const metadata: Metadata = {
-  title: "Mi RegalarIA | Tus fechas importantes",
-  description: "Guardá los cumpleaños y aniversarios de la gente que querés y te avisamos antes, con ideas para regalar.",
-  robots: { index: false },
-}
-
-export default function MyRegalarIAPage() {
-  return <ClientPanel />
+/** Mi RegalarIA ahora es la sección de personas y fechas de la cuenta */
+export default async function MyRegalarIAPage(props: { params: Promise<{ countryCode: string }> }) {
+  const { countryCode } = await props.params
+  redirect(`/${countryCode}/account/personas`)
 }

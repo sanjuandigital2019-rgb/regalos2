@@ -251,6 +251,36 @@ export async function initiatePaymentSession(
 }
 
 /**
+ * Agrega al carrito una caja armada en la Experiencia (POST /store/carts/:id/gift-box).
+ * El servidor vuelve a validar precios, stock y largo del mensaje. Devuelve el error
+ * como dato para mostrarlo tal cual.
+ */
+export async function addGiftBoxToCart(input: {
+  countryCode: string
+  size_code: string
+  lines: { variant_id: string; quantity: number }[]
+  message: string | null
+  finish: string
+}): Promise<{ error: string | null }> {
+  try {
+    const cart = await getOrSetCart(input.countryCode)
+    if (!cart) {
+      return { error: "No pudimos crear tu carrito. Probá de nuevo." }
+    }
+    const { countryCode: _countryCode, ...body } = input
+    await sdk.client.fetch(`/store/carts/${cart.id}/gift-box`, {
+      method: "POST",
+      body,
+      headers: { ...(await getAuthHeaders()) },
+    })
+    revalidateTag(await getCacheTag("carts"))
+    return { error: null }
+  } catch (e) {
+    return { error: e instanceof Error && e.message ? e.message : "No pudimos agregar la caja. Probá de nuevo." }
+  }
+}
+
+/**
  * Inicia el pago y devuelve el error como dato: antes de cobrar el servidor
  * recotiza el envio y, si el precio cambio, lo avisa con un mensaje que el
  * cliente tiene que ver.

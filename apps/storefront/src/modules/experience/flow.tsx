@@ -8,16 +8,12 @@ import StepCaja from "./step-caja"
 import StepDedicatoria from "./step-dedicatoria"
 import StepElegir from "./step-elegir"
 import StepListo from "./step-listo"
-import StepPago from "./step-pago"
-import StepViaje from "./step-viaje"
 import { GoldDust, StepBar } from "./ui"
 
 const STEPS = {
   elegir: StepElegir,
   caja: StepCaja,
   dedicatoria: StepDedicatoria,
-  viaje: StepViaje,
-  pago: StepPago,
   listo: StepListo,
 }
 
@@ -56,7 +52,7 @@ function Inner() {
   )
 }
 
-/** La experiencia completa: elegir, armar la caja en 3D, la dedicatoria, el viaje y el pago */
+/** La experiencia completa: elegir, la dedicatoria y armar la caja en 3D. El envío y el pago siguen en el checkout. */
 export default function ExperienceFlow({ combo, forMe }: { combo?: string; forMe?: boolean }) {
   return (
     <XpProvider initialCombo={combo} forMe={forMe}>

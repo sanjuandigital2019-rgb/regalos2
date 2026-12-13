@@ -1,12 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
-
+import { useState } from "react"
 
 import { Category, improveLetter, Tone, writeLetter } from "./ai"
-import { giftByHandle } from "./catalog"
-import { giftUrl, qrDataUrl } from "./gift-link"
-import { LETTER_FONTS, LetterPaper, useHandwriting, useRecorder, WaxSeal } from "./letter"
+import { giftByHandle, letterLimit } from "./catalog"
+import { LETTER_FONTS, LetterPaper, useHandwriting, WaxSeal } from "./letter"
 import { useSound } from "./sound"
 import { useXp } from "./state"
 import { ChispitaSays, GoldButton } from "./ui"
@@ -34,26 +32,11 @@ export default function StepDedicatoria() {
   const [category, setCategory] = useState<Category | null>(null)
   const [thinking, setThinking] = useState<"" | "escribir" | "mejorar">("")
   const [note, setNote] = useState("")
-  const [qr, setQr] = useState<string | null>(null)
   const [sealing, setSealing] = useState(false)
   const hand = useHandwriting(() => sound.play("write"))
-  const rec = useRecorder(60)
   const shown = hand.value ?? L.text
-
-  // El QR se rehace cuando cambia el mensaje (con una pausa, para no recalcular en cada letra)
-  useEffect(() => {
-    const id = setTimeout(async () => {
-      const url = await giftUrl({ t: L.to, f: L.from, m: L.text, ft: L.font, i: s.items, b: s.box, fi: s.finish, r: s.ribbon, a: L.audioSeconds ? Math.round(L.audioSeconds) : undefined })
-      setQr(await qrDataUrl(url))
-    }, 500)
-    return () => clearTimeout(id)
-  }, [L.to, L.from, L.text, L.font, L.audioSeconds, s.items, s.box, s.finish, s.ribbon])
-
-  // Cuando termina de grabar, el audio queda en la carta
-  useEffect(() => {
-    if (rec.state === "done" && rec.url) set({ letter: { ...L, audioUrl: rec.url, audioSeconds: rec.seconds } })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rec.state, rec.url])
+  const limit = letterLimit(s.box, L.to, L.from)
+  const tooLong = L.text.trim().length > limit
 
   async function aiWrite() {
     setThinking("escribir")
@@ -82,10 +65,8 @@ export default function StepDedicatoria() {
     next()
   }
 
-  const chispa = rec.state === "recording"
-    ? "Te escucho… hablá tranquilo, como si estuvieras frente a esa persona."
-    : L.text
-      ? "¡Qué lindo queda a mano! Si querés, lo mejoro, o le sumás un audio con tu voz. El QR de la tarjeta abre esta carta."
+  const chispa = L.text
+      ? "¡Qué lindo queda a mano! Si querés, lo mejoro. La tarjeta lleva un QR que le abre esta dedicatoria a quien la recibe."
       : category
         ? "¡Buena elección! Ahora decime cómo lo querés: emotivo, corto o divertido, y te la escribo. O escribila vos y mirá cómo aparece a mano."
         : "Contame qué querés transmitir: amor, amistad o algo del trabajo. Con eso te ayudo a escribirla, o escribila vos y mirá cómo aparece a mano."
@@ -93,7 +74,7 @@ export default function StepDedicatoria() {
   return (
     <div className="grid gap-8 pb-10 small:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] small:items-start">
       <div className={`relative transition-all duration-700 ${sealing ? "scale-[0.82] opacity-0 [transform:perspective(900px)_rotateX(70deg)_scale(0.6)]" : ""}`}>
-        <LetterPaper to={L.to} from={L.from} text={shown} font={L.font} caret={hand.writing} audioSeconds={L.audioSeconds} qr={qr} />
+        <LetterPaper to={L.to} from={L.from} text={shown} font={L.font} caret={hand.writing} />
       </div>
       {sealing && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
@@ -121,7 +102,7 @@ export default function StepDedicatoria() {
           <textarea
             className={`${input} min-h-[130px] resize-y normal-case tracking-normal`}
             value={shown}
-            maxLength={600}
+            maxLength={limit}
             disabled={hand.writing}
             placeholder="Escribí acá…"
             onChange={(e) => {
@@ -129,7 +110,12 @@ export default function StepDedicatoria() {
               setL({ text: e.target.value })
             }}
           />
-          <span className="self-end text-[11px] normal-case tracking-normal text-[rgba(245,230,210,0.45)]">{shown.length} / 600</span>
+          <span className="self-end text-[11px] normal-case tracking-normal text-[rgba(245,230,210,0.45)]">{shown.length} / {limit}</span>
+          {tooLong && (
+            <span role="alert" className="text-[12px] normal-case tracking-normal text-[#ffb4a6]">
+              No entra en la tarjeta: acortala un poco.
+            </span>
+          )}
         </label>
 
         <div className="flex flex-col gap-4 rounded-[24px] xp-glass p-4">
@@ -180,59 +166,6 @@ export default function StepDedicatoria() {
           {note && <p className="text-xs text-[rgba(245,230,210,0.6)]">{note}</p>}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-[24px] xp-glass p-4">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Mensaje de voz</span>
-          {rec.state === "recording" ? (
-            <div className="flex items-center gap-4">
-              <button type="button" onClick={rec.stop} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e2553f] shadow-[0_0_0_6px_rgba(226,85,63,0.25)]" aria-label="Terminar la grabación">
-                <span className="h-4 w-4 rounded-sm bg-white" />
-              </button>
-              <div className="flex h-10 flex-1 items-center gap-[3px]" aria-hidden>
-                {rec.levels.map((v, i) => (
-                  <span key={i} className="flex-1 rounded-full bg-[var(--brand-accent)]" style={{ height: `${Math.round(v * 100)}%` }} />
-                ))}
-              </div>
-              <span className="w-12 text-right font-mono text-sm">0:{String(Math.floor(rec.seconds)).padStart(2, "0")}</span>
-            </div>
-          ) : L.audioUrl ? (
-            <div className="flex flex-col gap-3">
-              <audio src={L.audioUrl} controls className="w-full" />
-              {rec.transcript && (
-                <div className="rounded-2xl bg-[rgba(245,230,210,0.06)] p-3 text-sm italic text-[rgba(245,230,210,0.85)]">“{rec.transcript}”</div>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {rec.transcript && (
-                  <GoldButton variant="ivory" className="!min-h-[40px] !px-4 !text-sm" onClick={() => aiImprove(rec.transcript)} disabled={!!thinking || hand.writing}>
-                    Pasalo a la carta, Chispita
-                  </GoldButton>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    rec.discard()
-                    setL({ audioUrl: null, audioSeconds: 0 })
-                  }}
-                  className="text-sm font-semibold text-[rgba(245,230,210,0.7)] hover:text-[var(--brand-ivory)]"
-                >
-                  Borrar y grabar otro
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center gap-4">
-              <button type="button" onClick={rec.start} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent)] text-[#3a0230] transition hover:scale-105" aria-label="Grabar un mensaje de voz">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                </svg>
-              </button>
-              <p className="text-sm text-[rgba(245,230,210,0.75)]">
-                {rec.state === "denied" ? "No pudimos usar el micrófono. Revisá el permiso del navegador." : "Grabá hasta un minuto con tu voz. Se escucha al escanear el QR, y si querés Chispita lo pasa a la carta."}
-              </p>
-            </div>
-          )}
-        </div>
-
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.6)]">Letra</span>
           {LETTER_FONTS.map((f) => (
@@ -248,10 +181,10 @@ export default function StepDedicatoria() {
           ))}
         </div>
 
-        <GoldButton onClick={seal} disabled={(!L.text.trim() && !L.audioUrl) || hand.writing || sealing}>
+        <GoldButton onClick={seal} disabled={!L.text.trim() || tooLong || hand.writing || sealing}>
           Cerrar la carta y armar la caja <span aria-hidden>→</span>
         </GoldButton>
-        {!L.text.trim() && !L.audioUrl && (
+        {!L.text.trim() && (
           <button type="button" onClick={next} className="-mt-2 text-sm font-semibold text-[rgba(245,230,210,0.6)] hover:text-[var(--brand-ivory)]">
             Seguir sin dedicatoria
           </button>
