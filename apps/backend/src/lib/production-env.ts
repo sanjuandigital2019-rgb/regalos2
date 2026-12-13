@@ -83,6 +83,15 @@ export function productionEnvProblems(env: Env): string[] {
     problems.push("Falta GOOGLE_MAPS_API_KEY.")
   }
 
+  // Emails: confirmacion de compra, aviso de entrega y recuperacion de clave
+  if (!present(env, "RESEND_API_KEY")) problems.push("Falta RESEND_API_KEY: sin ella no salen los emails a los clientes.")
+  if (!present(env, "RESEND_FROM")) problems.push("Falta RESEND_FROM (remitente del dominio verificado en Resend).")
+
+  // El catalogo, los puntos y el stock de muestra no pueden aparecer en la tienda real
+  if (env.SEED_SAMPLE_DATA?.trim() !== "false") {
+    problems.push("SEED_SAMPLE_DATA tiene que ser false en produccion.")
+  }
+
   // Fotos: el disco del servidor se borra en cada deploy
   for (const key of ["S3_BUCKET", "S3_FILE_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) {
     if (!present(env, key)) problems.push(`Falta ${key}.`)

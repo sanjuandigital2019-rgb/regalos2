@@ -1,11 +1,13 @@
-# Backend (Medusa: API + admin) en Render, plan gratis.
-# En Render: New + -> Blueprint -> elegir este repo. Pide solo las variables
-# marcadas con "sync: false". Guia completa: docs/prueba-gratis.md
+# Backend (Medusa: API + admin) en Render.
+# En Render: New + -> Blueprint -> elegir este repo. Pide las variables
+# marcadas con "sync: false". Guia completa: docs/produccion.md
+# El plan es "starter" (pago): el gratis se duerme a los 15 minutos, pierde
+# las tareas programadas y tarda en despertar, asi que no sirve para vender.
 services:
   - type: web
     name: regalos2-api
     runtime: node
-    plan: free
+    plan: starter
     # Misma zona que la base de Supabase (East US - North Virginia)
     region: virginia
     branch: main
@@ -27,19 +29,58 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.22.0
-      # El plan gratis tiene 512 MB: se limita la memoria de Node para que no lo corten
+      # El plan starter tiene 512 MB: se limita la memoria de Node para que no lo corten
       - key: NODE_OPTIONS
         value: --max-old-space-size=400
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL
         value: "true"
+      # Redis administrado (Upstash o Render Key Value con persistencia): eventos, tareas y bloqueos
+      - key: REDIS_URL
+        sync: false
+      # La tienda real nunca carga el catalogo de muestra
+      - key: SEED_SAMPLE_DATA
+        value: "false"
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECRET
         generateValue: true
       - key: GIFT_CODE_SECRET
         generateValue: true
+      # La misma clave va en Vercel: la tienda firma la IP de cada visitante para los limites de la IA
+      - key: STOREFRONT_SHARED_SECRET
+        sync: false
+      # Mercado Pago de la cuenta del negocio (APP_USR-..., no TEST-) y la clave del webhook
+      - key: MERCADOPAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADOPAGO_WEBHOOK_SECRET
+        sync: false
+      # Emails desde el dominio verificado en Resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
+      # Fotos en Cloudflare R2 (compatible con S3)
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_FILE_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ACL
+        value: "false"
+      # Ingreso con Google (opcional): sin estas dos, la tienda no muestra el boton
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # Google Maps: ubica la direccion para cotizar el envio (Geocoding API)
       - key: GOOGLE_MAPS_API_KEY
         sync: false

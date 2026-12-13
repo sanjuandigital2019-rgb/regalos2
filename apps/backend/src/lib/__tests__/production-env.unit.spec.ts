@@ -18,6 +18,9 @@ const complete = {
   S3_ACCESS_KEY_ID: "id",
   S3_SECRET_ACCESS_KEY: "key",
   GOOGLE_MAPS_API_KEY: "AIza",
+  RESEND_API_KEY: "re_123",
+  RESEND_FROM: "RegalarIA <hola@regalaria.com.ar>",
+  SEED_SAMPLE_DATA: "false",
 }
 
 describe("productionEnvProblems", () => {
@@ -30,6 +33,14 @@ describe("productionEnvProblems", () => {
     expect(problems).toHaveLength(2)
     expect(problems[0]).toContain("JWT_SECRET")
     expect(problems[1]).toContain("COOKIE_SECRET")
+  })
+
+  it("exige los emails y que no se carguen datos de muestra", () => {
+    const { RESEND_API_KEY: _key, SEED_SAMPLE_DATA: _seed, ...env } = complete
+    const problems = productionEnvProblems(env)
+    expect(problems).toHaveLength(2)
+    expect(problems[0]).toContain("RESEND_API_KEY")
+    expect(problems[1]).toContain("SEED_SAMPLE_DATA")
   })
 
   it("exige la clave propia de los codigos de regalo", () => {

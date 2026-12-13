@@ -4,6 +4,7 @@ Tienda online con lógica de asistente: ayuda a encontrar, armar, programar y en
 
 - **Presupuesto y plan por hitos:** [docs/presupuesto.md](docs/presupuesto.md)
 - **Arquitectura y modelo de datos:** [docs/arquitectura.md](docs/arquitectura.md)
+- **Puesta en producción paso a paso (cuentas, claves, DNS y monitoreo):** [docs/produccion.md](docs/produccion.md)
 - **Despliegue (web, no APK) y operación:** [docs/despliegue.md](docs/despliegue.md)
 - **Probar gratis (Supabase + Render + Vercel):** [docs/prueba-gratis.md](docs/prueba-gratis.md)
 - **Manuales** (HTML, se abren en el navegador y en el celular): [del sistema](docs/manuales/manual-sistema.html), [de pruebas](docs/manuales/manual-pruebas.html) y [de despliegue](docs/manuales/manual-despliegue.html). Se generan con `python3 docs/manuales/fuente/build.py <carpeta>`; el panel de administración trae el manual del sistema en la sección Ayuda.

@@ -12,9 +12,7 @@ Guía para dejar la plataforma andando completa (tienda, admin, carrito, compra 
 
 Vercel no puede correr el backend: Medusa es un servidor que tiene que estar siempre encendido.
 
-## Modo demo (lo que se ve hoy)
-
-Mientras la tienda en Vercel no tenga `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, funciona en **modo demo**: muestra el catálogo de muestra con sus fotos, el asistente, "Necesito un regalo ya" y el armador de cajas con precios, y una franja avisa que todavía no se puede comprar. Cuando cargás las variables del paso 3 y hacés Redeploy, el modo demo se apaga solo. También se puede forzar con `NEXT_PUBLIC_DEMO_MODE=true`.
+> **Ya no hay modo demo.** La tienda necesita su backend para construirse y funcionar. Para vender de verdad seguí [produccion.md](produccion.md): el plan gratis de Render se duerme y no sirve para producción.
 
 ## Paso 1 · Supabase (la base de datos)
 

@@ -107,6 +107,14 @@
 5. Hosting del backend sin suspensión: el plan gratis de Render se duerme y no sirve para producción.
 6. Registro de errores y monitoreo: logs, alertas y uptime.
 
+**Estado (13/12/2026): hecha la parte de código y configuración**, en la rama `produccion`. Falta lo que solo pueden hacer los dueños: crear las cuentas a nombre del negocio, cargar las claves y apuntar el dominio. Todo está en [produccion.md](produccion.md). Notas:
+
+- `render.yaml` pasa al plan **Starter** (pago, ~7 USD/mes) y pide todas las variables de producción: Redis, Mercado Pago, Resend, R2, Google y la clave compartida con la tienda. `SEED_SAMPLE_DATA` queda en `false`. Render cobra recién cuando se aplique el blueprint desde `main`.
+- El backend no arranca en producción sin `RESEND_API_KEY` y `RESEND_FROM`, ni con `SEED_SAMPLE_DATA` distinto de `false` (se suman a lo que ya exigía).
+- Nuevo `GET /ready` para el monitor de disponibilidad: prueba la base y Redis y responde 503 si alguna falla. `/health` sigue siendo el chequeo de Render.
+- La tienda ya no pide permiso de micrófono: se quitó el audio de la carta.
+- Mercado Pago ya tenía el webhook con firma verificada, las cuotas configurables y las devoluciones. Falta la prueba de punta a punta con la cuenta real (Fase 6).
+
 ## Fase 6: calidad y lanzamiento
 
 1. Tests de lo nuevo (unitarios y de integración) y una prueba de punta a punta de la compra en la tienda.
@@ -126,5 +134,5 @@
 | 4 | ¿Cuáles son los combos reales? Se cargan en el admin, en Combos. |
 | 4 | ¿La caja se cobra aparte o va incluida? Hoy se cobra el precio de su producto; para incluirla se pone en 0. |
 | 3 | Geocodificación: ¿Google Maps (con costo, más precisa) o Nominatim (gratis, con límites)? |
-| 5 | ¿Qué hosting se contrata para el backend y la base? ¿Cuál es el dominio final? |
+| 5 | Se propone Render Starter, Supabase o Neon con backups, Upstash y Cloudflare. ¿Se aprueba? ¿Cuál es el dominio final? |
 | 5 | ¿Quién tiene las cuentas de Mercado Pago, Resend, Google y el bucket a nombre del negocio? |
