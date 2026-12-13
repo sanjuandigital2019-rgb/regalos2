@@ -164,6 +164,14 @@ medusaIntegrationTestRunner({
         `Pedido nuevo #${delivery.order_display_id} para preparar`
       )
 
+      // Busqueda en la base (por nombre o numero de pedido) y conteos por estado
+      const byName = (await api.get("/admin/deliveries?q=p%C3%A9rez", admin)).data
+      expect(byName.deliveries).toHaveLength(1)
+      expect(byName.counts).toMatchObject({ received: 1, delivered: 0 })
+      expect((await api.get(`/admin/deliveries?q=%23${delivery.order_display_id}`, admin)).data.deliveries).toHaveLength(1)
+      expect((await api.get("/admin/deliveries?q=nadie", admin)).data.deliveries).toHaveLength(0)
+      expect((await api.get("/admin/deliveries?q=100%25", admin)).data.deliveries).toHaveLength(0)
+
       const id = delivery.id
       const move = (status: string, extra: object = {}) => api.post(`/admin/deliveries/${id}/status`, { status, ...extra }, admin)
 

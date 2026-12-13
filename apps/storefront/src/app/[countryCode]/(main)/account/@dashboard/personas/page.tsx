@@ -5,14 +5,12 @@ import { getGiftVocabulary } from "@lib/data/gifting"
 import { retrieveCustomer } from "@lib/data/customer"
 import { listRecipients } from "@lib/data/recipients"
 import PersonasForm from "@modules/account/components/personas-form"
-import DeleteRecipientButton from "@modules/account/components/personas-form/delete-button"
+import PersonItem from "@modules/account/components/personas-form/person-item"
 
 export const metadata: Metadata = {
   title: "Personas y fechas | RegalarIA",
   description: "Guardá a quienes querés y te avisamos antes de cada fecha.",
 }
-
-const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 export default async function PersonasPage() {
   const customer = await retrieveCustomer()
@@ -33,19 +31,7 @@ export default async function PersonasPage() {
       {recipients.length > 0 && (
         <ul className="flex flex-col">
           {recipients.map((person) => (
-            <li key={person.id} className="flex items-start justify-between gap-4 border-t border-ui-border-base py-5">
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-xl">{person.name}</span>
-                {person.relationship && <span className="text-ui-fg-subtle text-small-regular">{person.relationship}</span>}
-                {person.important_dates.map((d) => (
-                  <span key={d.id} className="text-base-regular">
-                    {d.label}: {d.day} de {MONTHS[d.month - 1]}
-                    <span className="text-ui-fg-muted"> · aviso {d.remind_days_before} días antes</span>
-                  </span>
-                ))}
-              </div>
-              <DeleteRecipientButton id={person.id} name={person.name} />
-            </li>
+            <PersonItem key={person.id} person={person} tastes={tastes} ages={ages} />
           ))}
         </ul>
       )}

@@ -87,7 +87,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         "title": "Personas y fechas",
-        "text": "En Mi cuenta, el cliente guarda a las personas que quiere (nombre, quién es, gustos) con una fecha: cumpleaños, aniversario u otra. Elige con cuánta anticipación quiere el aviso (3, 7 o 14 días). Solo el dueño ve y borra lo suyo.",
+        "text": "En Mi cuenta, el cliente guarda a las personas que quiere (nombre, quién es, gustos) con una fecha: cumpleaños, aniversario u otra. Elige con cuánta anticipación quiere el aviso (3, 7 o 14 días). Desde la lista puede editar a cada persona y su fecha. Solo el dueño ve, edita y borra lo suyo.",
         "status": "ok"
       },
       {
@@ -164,13 +164,18 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         "title": "Tamaños de caja",
-        "text": "Hoy se cargan con los datos iniciales o por la API. Falta la pantalla del panel para crearlos y editarlos.",
-        "status": "pend"
+        "text": "En Cajas: código, nombre, cuántos productos y extras entran, largo de la tarjeta y qué producto de tipo caja se cobra (define precio y stock). Se pueden pausar o borrar; los pedidos hechos no cambian.",
+        "status": "ok"
+      },
+      {
+        "title": "Tarifas, franjas y feriados",
+        "text": "En Envíos: la tarifa que cotiza (base, por km, distancia máxima, demanda), sus recargos por día, horario o feriado, las franjas que elige el cliente y los feriados. Solo una tarifa está activa; para cambiarla se activa otra. Los feriados nacionales de 2027 ya están cargados; el 20 de noviembre se ajusta si el decreto lo traslada.",
+        "status": "ok"
       },
       {
         "title": "Permisos separados para el Guardián",
-        "text": "Hoy todos los usuarios del panel ven todo. Falta que el Guardián vea solo Entregas.",
-        "status": "pend"
+        "text": "En Equipo se elige el rol de cada usuario. El Guardián solo puede usar Entregas: el resto del panel le responde que no tiene permiso. Siempre queda al menos un administrador.",
+        "status": "ok"
       }
     ]
   },
@@ -223,7 +228,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     "items": [
       {
         "title": "Estados",
-        "text": "Programado (si la fecha es futura), Pedido recibido, Preparando, Listo para retirar, Enviado, Entregado. Desde cualquier estado activo se puede pasar a Problema o a Cancelado. Al resolver un problema se vuelve al estado en que estaba.",
+        "text": "Programado (si la fecha es futura), Pedido recibido, Preparando, Listo para retirar, Enviado, Entregado. Desde cualquier estado activo se puede pasar a Problema o a Cancelado. Al resolver un problema se vuelve al estado en que estaba. Los programados pasan solos a Pedido recibido el día de la entrega.",
         "status": "ok"
       },
       {

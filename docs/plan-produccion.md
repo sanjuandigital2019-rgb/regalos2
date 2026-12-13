@@ -53,6 +53,13 @@
    - La búsqueda se aplica antes de paginar.
 5. **Tareas programadas paginadas:** recordatorios y agradecimientos procesan por lotes, para que no carguen todos los clientes en memoria.
 
+**Estado (13/12/2026): hecha**, en la rama `produccion`. Notas:
+
+- Pantallas nuevas en el panel: **Envíos** (tarifa, recargos, franjas, feriados) y **Cajas**. Solo una tarifa está activa; para cambiarla se activa otra, y la activa no se borra.
+- Feriados 2027 por el script `seed-holidays-2027`, que corre una vez con las migraciones. El 20/11/2027 cae sábado y su traslado todavía no tiene decreto: si cambia, se mueve desde Envíos.
+- Las coordenadas del destino se toman de `metadata.delivery_coordinates` del pedido. Las va a completar el checkout en la Fase 3; con ellas se calcula la distancia desde el punto.
+- La tarea que pasa los programados a "Pedido recibido" corre cada 30 minutos, así se pone al día aunque el servidor haya estado apagado.
+
 ## Fase 3: logística real en el checkout
 
 1. **Proveedor de envío propio:** el checkout muestra una sola opción, "Envío a domicilio", con el precio que calcula el motor (distancia, franja, demanda y feriados), en lugar del precio fijo de 3.900.

@@ -1,4 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { DELIVERY_MODULE } from "../../../modules/delivery"
 import DeliveryModuleService from "../../../modules/delivery/service"
 import { DELIVERY_STATUS_LABELS, DeliveryStatus } from "../../../modules/delivery/types"
@@ -24,24 +25,44 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     filters.stock_location_id = String(req.query.stock_location_id)
   }
 
+  // La busqueda va en la consulta, antes de paginar: si no, solo buscaba en la primera pagina
+  const q = String(req.query.q ?? "").trim().slice(0, 80)
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+    const number = /^#?\d+$/.test(q) ? Number(q.replace("#", "")) : null
+    filters.$or = [
+      { recipient_name: { $ilike: like } },
+      { pickup_name: { $ilike: like } },
+      ...(number !== null ? [{ order_display_id: number }] : []),
+    ]
+  }
+
+  const take = Math.min(Number(req.query.limit ?? 100) || 100, 200)
+  const skip = Math.max(Number(req.query.offset ?? 0) || 0, 0)
   const [deliveries, count] = await deliveryService.listAndCountDeliveries(filters, {
     relations: ["events"],
     order: { scheduled_date: "ASC", created_at: "ASC" },
-    take: Math.min(Number(req.query.limit ?? 100) || 100, 200),
+    take,
+    skip,
   })
+  const rows = deliveries.map((d) => ({ ...d, status_label: DELIVERY_STATUS_LABELS[d.status as DeliveryStatus] }))
 
-  const q = String(req.query.q ?? "").trim().toLowerCase()
-  const rows = deliveries
-    .filter((d) => !q || `${d.order_display_id} ${d.recipient_name} ${d.pickup_name}`.toLowerCase().includes(q))
-    .map((d) => ({ ...d, status_label: DELIVERY_STATUS_LABELS[d.status as DeliveryStatus] }))
+  res.json({ deliveries: rows, count: rows.length, total: count, offset: skip, limit: take, counts: await countByStatus(req) })
+}
 
+/** Cuantas entregas hay en cada estado, en una sola consulta agrupada. */
+async function countByStatus(req: AuthenticatedMedusaRequest): Promise<Record<DeliveryStatus, number>> {
+  const knex = req.scope.resolve(ContainerRegistrationKeys.PG_CONNECTION)
+  const rows: { status: DeliveryStatus; n: string | number }[] = await knex("delivery")
+    .select("status")
+    .count({ n: "*" })
+    .whereNull("deleted_at")
+    .groupBy("status")
   const counts = Object.fromEntries(
-    await Promise.all(
-      (Object.keys(DELIVERY_STATUS_LABELS) as DeliveryStatus[]).map(async (s) => [
-        s,
-        (await deliveryService.listAndCountDeliveries({ status: s }, { take: 1 }))[1],
-      ])
-    )
-  )
-  res.json({ deliveries: rows, count: rows.length, total: count, counts })
+    (Object.keys(DELIVERY_STATUS_LABELS) as DeliveryStatus[]).map((s) => [s, 0])
+  ) as Record<DeliveryStatus, number>
+  for (const row of rows) {
+    if (row.status in counts) counts[row.status] = Number(row.n)
+  }
+  return counts
 }

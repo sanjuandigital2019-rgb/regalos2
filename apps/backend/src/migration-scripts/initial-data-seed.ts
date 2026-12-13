@@ -174,11 +174,19 @@ export default async function initial_data_seed({
     { label: "Tarde (14 a 17 h)", starts_at: "14:00", ends_at: "17:00", sort_order: 2 },
     { label: "Noche (18 a 21 h)", starts_at: "18:00", ends_at: "21:00", sort_order: 3 },
   ])
-  await deliveryService.createHolidays([
+  // Puede que otro script ya haya cargado alguna (por ejemplo, los feriados 2027)
+  const holidays = [
     { date: "2026-12-08", label: "Inmaculada Concepción de María" },
     { date: "2026-12-25", label: "Navidad" },
     { date: "2027-01-01", label: "Año Nuevo" },
-  ])
+  ]
+  const loadedHolidays = new Set(
+    (await deliveryService.listHolidays({ date: holidays.map((h) => h.date) }, { select: ["date"] })).map((h) => h.date)
+  )
+  const newHolidays = holidays.filter((h) => !loadedHolidays.has(h.date))
+  if (newHolidays.length) {
+    await deliveryService.createHolidays(newHolidays)
+  }
 
   // En produccion se arranca sin datos de muestra (SEED_SAMPLE_DATA=false): los
   // puntos, productos y cajas reales se cargan desde el admin.

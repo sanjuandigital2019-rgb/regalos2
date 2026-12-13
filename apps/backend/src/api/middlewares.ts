@@ -17,7 +17,18 @@ import {
 import { AdminChangeDeliveryStatus, AdminUpdateDelivery } from "./admin/deliveries/validators"
 import { restrictGuardians } from "./admin/middlewares/restrict-guardians"
 import { AdminSetRole } from "./admin/team/validators"
-import { StoreCreateRecipient } from "./store/customers/me/recipients/validators"
+import { AdminCreateBoxSize, AdminUpdateBoxSize } from "./admin/box-sizes/validators"
+import {
+  AdminCreateHoliday,
+  AdminCreateRate,
+  AdminCreateSurcharge,
+  AdminCreateWindow,
+  AdminUpdateHoliday,
+  AdminUpdateRate,
+  AdminUpdateSurcharge,
+  AdminUpdateWindow,
+} from "./admin/delivery-settings/validators"
+import { StoreCreateRecipient, StoreUpdateRecipient } from "./store/customers/me/recipients/validators"
 import { StoreAdvice, StoreBoxQuote, StoreChat, StoreDedication } from "./store/gifting/validators"
 import { StoreQuoteDelivery } from "./store/delivery/validators"
 import { requireAccountToComplete } from "./store/carts/middlewares/require-account"
@@ -40,6 +51,57 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/admin/team/:id",
       middlewares: [validateAndTransformBody(AdminSetRole)],
+    },
+    // Configuracion de envios y cajas
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/rates",
+      middlewares: [validateAndTransformBody(AdminCreateRate)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/rates/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateRate)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/rates/:id/surcharges",
+      middlewares: [validateAndTransformBody(AdminCreateSurcharge)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/surcharges/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateSurcharge)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/windows",
+      middlewares: [validateAndTransformBody(AdminCreateWindow)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/windows/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateWindow)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/holidays",
+      middlewares: [validateAndTransformBody(AdminCreateHoliday)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-settings/holidays/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateHoliday)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/box-sizes",
+      middlewares: [validateAndTransformBody(AdminCreateBoxSize)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/box-sizes/:id",
+      middlewares: [validateAndTransformBody(AdminUpdateBoxSize)],
     },
     // Lo que cuesta menos que el minimo solo se vende dentro de una caja
     {
@@ -86,6 +148,11 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/store/customers/me/recipients",
       middlewares: [validateAndTransformBody(StoreCreateRecipient)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/customers/me/recipients/:id",
+      middlewares: [validateAndTransformBody(StoreUpdateRecipient)],
     },
     {
       method: ["POST"],

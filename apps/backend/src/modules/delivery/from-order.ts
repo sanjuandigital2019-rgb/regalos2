@@ -1,3 +1,5 @@
+import { roadDistanceKm } from "./engine/geo"
+
 /** Datos del pedido que hacen falta para armar la ficha de entrega. */
 export type OrderForDelivery = {
   id: string
@@ -26,7 +28,30 @@ export type OrderForDelivery = {
   }[]
 }
 
-export type PickupLocation = { id: string; name: string; address?: string | null }
+export type PickupLocation = {
+  id: string
+  name: string
+  address?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+/** Factor calle / linea recta cuando no hay tarifa a mano (el mismo valor por defecto que la tarifa). */
+export const DEFAULT_ROAD_FACTOR = 1.3
+
+/**
+ * Coordenadas del destino que guardo el checkout en metadata.delivery_coordinates.
+ * Se descartan si no son numeros validos.
+ */
+export function destinationOf(meta: Record<string, unknown> | null | undefined): { latitude: number; longitude: number } | null {
+  const c = (meta ?? {}).delivery_coordinates as { latitude?: unknown; longitude?: unknown } | null | undefined
+  const lat = Number(c?.latitude)
+  const lng = Number(c?.longitude)
+  if (!c || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    return null
+  }
+  return { latitude: lat, longitude: lng }
+}
 
 export type DeliveryItem = {
   title: string
@@ -56,12 +81,22 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
  * Arma los datos de la entrega de un pedido. Hasta que el cliente elija fecha
  * y franja en el checkout, la entrega queda "para hoy, sin franja" (todo el dia).
  */
-export function buildDeliveryFromOrder(order: OrderForDelivery, location: PickupLocation, today: string) {
+export function buildDeliveryFromOrder(
+  order: OrderForDelivery,
+  location: PickupLocation,
+  today: string,
+  roadFactor = DEFAULT_ROAD_FACTOR
+) {
   const a = order.shipping_address
   const meta = order.metadata ?? {}
   const window = (meta.delivery_window ?? {}) as { starts_at?: string; ends_at?: string }
   const date = text(meta.delivery_date) ?? today
   const scheduled = date > today
+  const destination = destinationOf(meta)
+  const origin =
+    typeof location.latitude === "number" && typeof location.longitude === "number"
+      ? { latitude: location.latitude, longitude: location.longitude }
+      : null
 
   const street = [a?.address_1, a?.address_2].filter(Boolean).join(" ")
   return {
@@ -84,6 +119,9 @@ export function buildDeliveryFromOrder(order: OrderForDelivery, location: Pickup
       postal_code: a?.postal_code ?? null,
       country_code: a?.country_code ?? null,
     },
+    latitude: destination?.latitude ?? null,
+    longitude: destination?.longitude ?? null,
+    distance_km: destination && origin ? roadDistanceKm(origin, destination, roadFactor) : null,
     special_instructions: text(meta.delivery_instructions),
     currency_code: order.currency_code,
     estimated_cost: Number(order.shipping_methods?.[0]?.amount ?? 0),

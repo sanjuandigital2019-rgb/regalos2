@@ -45,3 +45,23 @@ export function dueReminder(
   }
   return { occurrence, days_until }
 }
+
+/**
+ * Dias del calendario (mes y dia) desde hoy hasta dentro de `days` dias. Sirve
+ * para pedirle a la base solo las fechas que pueden tocar aviso. En anos comunes
+ * el 28/2 suma el 29/2, porque esos cumpleanos se avisan ese dia.
+ */
+export function upcomingMonthDays(today: string, days: number): { month: number; day: number }[] {
+  const start = toUtc(today)
+  const out: { month: number; day: number }[] = []
+  for (let i = 0; i <= days; i++) {
+    const d = new Date(start + i * 86_400_000)
+    const month = d.getUTCMonth() + 1
+    const day = d.getUTCDate()
+    out.push({ month, day })
+    if (month === 2 && day === 28 && !isLeap(d.getUTCFullYear())) {
+      out.push({ month: 2, day: 29 })
+    }
+  }
+  return out
+}

@@ -63,4 +63,26 @@ describe("buildDeliveryFromOrder", () => {
   it("usa el email si no hay nombre", () => {
     expect(buildDeliveryFromOrder({ ...order, shipping_address: null }, centro, "2026-10-13").recipient_name).toBe("ana@mail.com")
   })
+
+  it("guarda las coordenadas del destino y la distancia desde el punto", () => {
+    const d = buildDeliveryFromOrder(
+      { ...order, metadata: { delivery_coordinates: { latitude: -34.5889, longitude: -58.4108 } } },
+      { ...centro, latitude: -34.6037, longitude: -58.3816 },
+      "2026-10-13",
+      1.3
+    )
+    expect(d.latitude).toBe(-34.5889)
+    expect(d.longitude).toBe(-58.4108)
+    expect(d.distance_km).toBeGreaterThan(3)
+    expect(d.distance_km).toBeLessThan(5)
+  })
+
+  it("sin coordenadas validas no inventa distancia", () => {
+    const d = buildDeliveryFromOrder(
+      { ...order, metadata: { delivery_coordinates: { latitude: "x", longitude: 200 } } },
+      { ...centro, latitude: -34.6, longitude: -58.38 },
+      "2026-10-13"
+    )
+    expect([d.latitude, d.longitude, d.distance_km]).toEqual([null, null, null])
+  })
 })

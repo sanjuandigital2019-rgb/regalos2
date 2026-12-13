@@ -1,4 +1,4 @@
-import { dueReminder, nextOccurrence } from "../reminders"
+import { dueReminder, nextOccurrence, upcomingMonthDays } from "../reminders"
 
 const base = { remind_days_before: 7, last_reminded_year: null }
 
@@ -29,5 +29,24 @@ describe("recordatorios de fechas", () => {
     expect(dueReminder({ ...base, month: 1, day: 3 }, "2026-12-30")).toEqual({ occurrence: "2027-01-03", days_until: 4 })
     // avisado en 2026 por el cumple de enero de 2027? no: el ano de la ocurrencia es 2027
     expect(dueReminder({ ...base, month: 1, day: 3, last_reminded_year: 2026 }, "2026-12-30")).not.toBeNull()
+  })
+})
+
+describe("upcomingMonthDays", () => {
+  it("cubre el rango y cruza el fin de anio", () => {
+    expect(upcomingMonthDays("2026-12-30", 3)).toEqual([
+      { month: 12, day: 30 },
+      { month: 12, day: 31 },
+      { month: 1, day: 1 },
+      { month: 1, day: 2 },
+    ])
+  })
+
+  it("en anios comunes el 28/2 incluye a los nacidos el 29/2", () => {
+    expect(upcomingMonthDays("2027-02-28", 0)).toEqual([
+      { month: 2, day: 28 },
+      { month: 2, day: 29 },
+    ])
+    expect(upcomingMonthDays("2028-02-28", 0)).toEqual([{ month: 2, day: 28 }])
   })
 })

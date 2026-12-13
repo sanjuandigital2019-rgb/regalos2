@@ -1,7 +1,12 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { DELIVERY_MODULE } from "../../../modules/delivery"
-import { buildDeliveryFromOrder, OrderForDelivery } from "../../../modules/delivery/from-order"
+import {
+  buildDeliveryFromOrder,
+  DEFAULT_ROAD_FACTOR,
+  OrderForDelivery,
+  PickupLocation,
+} from "../../../modules/delivery/from-order"
 import DeliveryModuleService from "../../../modules/delivery/service"
 import { localNow } from "../../../modules/delivery/engine"
 import { DeliveryStatus } from "../../../modules/delivery/types"
@@ -44,7 +49,7 @@ export const createDeliveryForOrderStep = createStep(
     })
 
     const optionId = order.shipping_methods?.[0]?.shipping_option_id
-    let location: { id: string; name: string; address: string | null } | null = null
+    let location: PickupLocation | null = null
     if (optionId) {
       const { data } = await query.graph({
         entity: "shipping_option",
@@ -56,16 +61,32 @@ export const createDeliveryForOrderStep = createStep(
       if (locationId) {
         const stock = container.resolve(Modules.STOCK_LOCATION)
         const loc = await stock.retrieveStockLocation(locationId, { relations: ["address"] })
+        // Coordenadas del punto aliado, para la distancia hasta el destino
+        const { data: withPoint } = await query.graph({
+          entity: "stock_location",
+          fields: ["id", "partner_point.latitude", "partner_point.longitude"],
+          filters: { id: loc.id },
+        })
+        const point = (withPoint[0] as { partner_point?: { latitude?: number; longitude?: number } | null } | undefined)
+          ?.partner_point
         location = {
           id: loc.id,
           name: loc.name,
           address: [loc.address?.address_1, loc.address?.city].filter(Boolean).join(", ") || null,
+          latitude: point?.latitude ?? null,
+          longitude: point?.longitude ?? null,
         }
       }
     }
     location ??= { id: "sin_punto", name: "Sin punto asignado", address: null }
 
-    const data = buildDeliveryFromOrder(order as unknown as OrderForDelivery, location, localNow().date)
+    const [rate] = await deliveryService.listDeliveryRates({ is_active: true }, { select: ["road_factor"], take: 1 })
+    const data = buildDeliveryFromOrder(
+      order as unknown as OrderForDelivery,
+      location,
+      localNow().date,
+      rate?.road_factor ?? DEFAULT_ROAD_FACTOR
+    )
     const created = await deliveryService.createDeliveries(data)
     await deliveryService.createDeliveryEvents({
       delivery_id: created.id,
