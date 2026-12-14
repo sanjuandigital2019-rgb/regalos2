@@ -137,6 +137,7 @@ Se cargan en Settings → **Environment Variables**, marcando solo **Production*
 | `MERCADOPAGO_MAX_INSTALLMENTS` | Por ejemplo `6` | No |
 | `MIN_SINGLE_ITEM_PRICE` | Precio mínimo para vender un producto suelto, fuera de una caja (por defecto 10000) | No (lo decide Alejandro) |
 | `REQUIRE_ACCOUNT_TO_BUY` | `true` (por defecto) o `false` | No |
+| `MODO_DEMO` | `true` para mostrar la tienda y el panel sin Mercado Pago, Resend ni Google Maps (no cobra ni manda mails). Borrala para vender | No |
 
 `CRON_SECRET` lo usa Vercel solo para llamar a la tarea diaria.
 

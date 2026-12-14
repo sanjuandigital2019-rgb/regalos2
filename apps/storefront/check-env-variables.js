@@ -6,7 +6,7 @@ const c = require("ansi-colors")
  * mejor un build que falla que una tienda que no vende.
  */
 const always = [
-  { key: "DATABASE_URL", description: "Conexion a Postgres (Supabase: Connect > Session pooler)" },
+  { key: "DATABASE_URL", description: "Conexion a Postgres (Supabase: Connect > Transaction pooler)" },
   { key: "SESSION_SECRET", description: "Clave larga al azar para firmar sesiones y cotizaciones" },
   { key: "NEXT_PUBLIC_BASE_URL", description: "URL publica de la tienda, por ejemplo https://regalaria.com.ar" },
 ]
@@ -32,9 +32,16 @@ const isLocal = (url) => {
   }
 }
 
+// MODO_DEMO=true: la tienda y el panel andan para mostrarlos (fotos incluidas),
+// pero todavia sin cobrar, mandar mails ni ubicar direcciones. Para vender, se borra.
+const demoProduction = ["GIFT_CODE_SECRET", "CRON_SECRET", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]
+
 function problems() {
   const isProduction = process.env.VERCEL_ENV === "production"
-  const required = isProduction ? [...always, ...production] : always
+  const demo = process.env.MODO_DEMO === "true"
+  if (isProduction && demo) console.warn(c.yellow("MODO_DEMO activo: no se cobra ni se mandan mails."))
+  const extra = demo ? production.filter((env) => demoProduction.includes(env.key)) : production
+  const required = isProduction ? [...always, ...extra] : always
   const list = required.filter((env) => !process.env[env.key]).map((env) => `${c.bold(env.key)}: ${env.description}`)
 
   for (const key of ["SESSION_SECRET", "GIFT_CODE_SECRET", "CRON_SECRET"]) {
