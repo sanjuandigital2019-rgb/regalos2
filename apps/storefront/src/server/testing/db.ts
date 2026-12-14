@@ -4,7 +4,7 @@ import { db } from "../db"
 
 /** Vacia todas las tablas entre tests. */
 export async function resetDb() {
-  const rows = await db().execute<{ tablename: string }>(
+  const { rows } = await db().execute<{ tablename: string }>(
     sql`select tablename from pg_tables where schemaname = 'public'`
   )
   if (rows.length) {

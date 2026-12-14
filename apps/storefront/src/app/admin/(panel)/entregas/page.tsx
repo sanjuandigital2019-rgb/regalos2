@@ -87,7 +87,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
               {rows.map((d) => (
                 <tr key={d.id}>
                   <td>
-                    <Link href={`/admin/entregas/${d.id}`} className="adm-link font-medium">
+                    <Link href={`/admin/entregas/${d.id}`} prefetch={false} className="adm-link font-medium">
                       #{d.orderDisplayId}
                     </Link>
                   </td>

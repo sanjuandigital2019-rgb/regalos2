@@ -1,5 +1,5 @@
 import { count, inArray } from "drizzle-orm"
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js"
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core"
 
 import { hashPassword, passwordProblem } from "../auth/password"
 import * as s from "../db/schema"
@@ -7,7 +7,8 @@ import { newId } from "../ids"
 import catalog from "./catalogo-muestra.json"
 import { COMBOS, HOLIDAYS, XP_BY_HANDLE } from "./data"
 
-type Db = PostgresJsDatabase<typeof s>
+// Sirve con postgres.js (scripts de build) y con node-postgres (la app y los tests)
+type Db = PgDatabase<PgQueryResultHKT, typeof s>
 type Log = (message: string) => void
 
 type PointKey = "centro" | "norte" | "sur"

@@ -42,7 +42,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               {rows.map((o) => (
                 <tr key={o.id}>
                   <td>
-                    <Link href={`/admin/pedidos/${o.id}`} className="adm-link font-medium">
+                    <Link href={`/admin/pedidos/${o.id}`} prefetch={false} className="adm-link font-medium">
                       #{o.displayId}
                     </Link>
                   </td>

@@ -27,6 +27,7 @@
     "@medusajs/ui-preset": "2.21.2",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-slider": "^1.4.7",
+    "@vercel/functions": "^4.0.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
     "instantsearch.js": "4.113.0",

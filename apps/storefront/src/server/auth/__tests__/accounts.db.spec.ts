@@ -19,7 +19,7 @@ beforeEach(resetDb)
 
 describe("todas las tablas", () => {
   it("tienen RLS activado, así la Data API de Supabase no ve nada", async () => {
-    const rows = await db().execute<{ tablename: string }>(
+    const { rows } = await db().execute<{ tablename: string }>(
       sql`select tablename from pg_tables where schemaname = 'public' and not rowsecurity`
     )
     expect(rows.map((r) => r.tablename)).toEqual([])

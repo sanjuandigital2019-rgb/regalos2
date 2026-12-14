@@ -44,6 +44,10 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    // El navegador pide /favicon.ico por su cuenta: sin esto caeria en la tienda como si fuera un pais
+    return [{ source: "/favicon.ico", destination: "/icon.svg", permanent: true }]
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

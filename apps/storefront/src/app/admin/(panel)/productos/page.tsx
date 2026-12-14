@@ -46,7 +46,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     )}
                   </td>
                   <td>
-                    <Link href={`/admin/productos/${p.id}`} className="adm-link font-medium">
+                    <Link href={`/admin/productos/${p.id}`} prefetch={false} className="adm-link font-medium">
                       {p.title}
                     </Link>
                   </td>

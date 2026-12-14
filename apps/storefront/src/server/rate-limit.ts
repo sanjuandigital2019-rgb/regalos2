@@ -31,7 +31,7 @@ export async function hit(
 /** Cuantos usos lleva `key` en la ventana actual, sin sumar uno. */
 export async function used(db: DbOrTx, key: string, windowSeconds: number, now = new Date()): Promise<number> {
   const windowStart = new Date(Math.floor(now.getTime() / (windowSeconds * 1000)) * windowSeconds * 1000)
-  const rows = await db.execute<{ count: number }>(
+  const { rows } = await db.execute<{ count: number }>(
     sql`select count from ${rateCounter} where ${rateCounter.key} = ${key} and ${rateCounter.windowStart} = ${windowStart}`
   )
   return Number(rows[0]?.count ?? 0)
