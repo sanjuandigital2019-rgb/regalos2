@@ -1,5 +1,11 @@
-import { sdk } from "@lib/config"
-import { clientIpHeaders } from "@lib/util/client-ip"
+"use server"
+
+import { allowAiCall } from "@server/ai/limits"
+import { db } from "@server/db"
+import { clientIp } from "@server/http/client-ip"
+import { adviseGifts } from "@server/lib/advice-ai"
+import { dedicationsEnabled } from "@server/lib/dedication-ai"
+import { StoreAdvice } from "@server/validators/gifting"
 
 export type AdviceAnswers = {
   para?: string
@@ -22,20 +28,12 @@ export async function getGiftAdvice(
   answers: AdviceAnswers,
   candidates: AdviceCandidate[]
 ): Promise<{ handle: string; reason: string }[]> {
-  if (!candidates.length) {
-    return []
-  }
+  if (!candidates.length || !dedicationsEnabled()) return []
+  const parsed = StoreAdvice.safeParse({ answers, candidates: candidates.slice(0, 12) })
+  if (!parsed.success) return []
   try {
-    const { picks } = await sdk.client.fetch<{ picks: { handle: string; reason: string }[] }>(
-      "/store/gifting/advice",
-      {
-        method: "POST",
-        body: { answers, candidates: candidates.slice(0, 12) },
-        headers: await clientIpHeaders(),
-        cache: "no-store",
-      }
-    )
-    return picks
+    if (!(await allowAiCall(db(), await clientIp()))) return []
+    return await adviseGifts(parsed.data.answers, parsed.data.candidates)
   } catch {
     return []
   }

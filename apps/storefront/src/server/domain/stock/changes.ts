@@ -8,11 +8,7 @@ export function indexLevels(levels: LevelSnapshot[]): Map<string, LevelSnapshot>
   return new Map(levels.map((l) => [key(l.inventory_item_id, l.location_id), l]))
 }
 
-function current(
-  levels: Map<string, LevelSnapshot>,
-  itemId: string,
-  locationId: string
-): LevelSnapshot {
+function current(levels: Map<string, LevelSnapshot>, itemId: string, locationId: string): LevelSnapshot {
   return (
     levels.get(key(itemId, locationId)) ?? {
       inventory_item_id: itemId,
@@ -48,7 +44,11 @@ export function validateChanges(
       errors.push(`${describe(itemId)}: el stock no puede quedar negativo (quedaría en ${after}).`)
     } else if (after < level.reserved_quantity) {
       errors.push(
-        `${describe(itemId)}: hay ${units(level.reserved_quantity, "unidad reservada", "unidades reservadas")} por pedidos; el stock no puede bajar a ${after}.`
+        `${describe(itemId)}: hay ${units(
+          level.reserved_quantity,
+          "unidad reservada",
+          "unidades reservadas"
+        )} por pedidos; el stock no puede bajar a ${after}.`
       )
     }
   }
@@ -111,7 +111,11 @@ export function planTransfer(
     const available = source.stocked_quantity - source.reserved_quantity
     if (item.quantity > available) {
       errors.push(
-        `${describe(item.inventory_item_id)}: hay ${units(available, "disponible", "disponibles")} en el origen y se quieren transferir ${item.quantity}.`
+        `${describe(item.inventory_item_id)}: hay ${units(
+          available,
+          "disponible",
+          "disponibles"
+        )} en el origen y se quieren transferir ${item.quantity}.`
       )
       continue
     }

@@ -1,6 +1,6 @@
 import { readQuote, signQuote } from "../delivery-quote-token"
 
-const env = { JWT_SECRET: "x".repeat(40) }
+const env = { SESSION_SECRET: "x".repeat(40) }
 const payload = {
   cart_id: "cart_1",
   location_id: "sloc_1",
@@ -28,7 +28,7 @@ describe("cotizacion firmada", () => {
     const [, signature] = token.split(".")
     const cheaper = Buffer.from(JSON.stringify({ ...payload, amount: 1 })).toString("base64url")
     expect(readQuote(`${cheaper}.${signature}`, 1_000, env)).toBeNull()
-    expect(readQuote(signQuote(payload, { JWT_SECRET: "y".repeat(40) }), 1_000, env)).toBeNull()
+    expect(readQuote(signQuote(payload, { SESSION_SECRET: "y".repeat(40) }), 1_000, env)).toBeNull()
     expect(readQuote("basura", 1_000, env)).toBeNull()
     expect(readQuote(undefined, 1_000, env)).toBeNull()
   })

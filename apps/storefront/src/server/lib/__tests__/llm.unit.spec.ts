@@ -25,7 +25,14 @@ beforeEach(() => {
   fetchMock.mockReset()
   ;(global as unknown as { fetch: unknown }).fetch = fetchMock
   process.env = { ...ORIGINAL_ENV }
-  for (const key of ["DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY", "AI_PROVIDER", "DEEPSEEK_MODEL", "AI_MODEL", "DEDICATION_MODEL"]) {
+  for (const key of [
+    "DEEPSEEK_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "AI_PROVIDER",
+    "DEEPSEEK_MODEL",
+    "AI_MODEL",
+    "DEDICATION_MODEL",
+  ]) {
     delete process.env[key]
   }
 })
@@ -58,7 +65,11 @@ describe("DeepSeek", () => {
 
   it("manda el pedido con el formato de DeepSeek, sin pensar y con la clave en el encabezado", async () => {
     fetchMock.mockResolvedValue(deepseekReply("Hola, ¿cómo estás?"))
-    const result = await llmComplete({ system: "Sos Chispa", messages: [{ role: "user", content: "Hola" }], maxTokens: 300 })
+    const result = await llmComplete({
+      system: "Sos Chispa",
+      messages: [{ role: "user", content: "Hola" }],
+      maxTokens: 300,
+    })
 
     expect(result).toEqual({ text: "Hola, ¿cómo estás?", refused: false })
     const [url, init] = fetchMock.mock.calls[0]
@@ -78,7 +89,12 @@ describe("DeepSeek", () => {
   it("pide JSON cuando hace falta y permite cambiar de modelo", async () => {
     process.env.DEEPSEEK_MODEL = "deepseek-v4-pro"
     fetchMock.mockResolvedValue(deepseekReply('{"picks":[]}'))
-    await llmComplete({ system: "json", messages: [{ role: "user", content: "x" }], maxTokens: 100, json: { schema: {} } })
+    await llmComplete({
+      system: "json",
+      messages: [{ role: "user", content: "x" }],
+      maxTokens: 100,
+      json: { schema: {} },
+    })
     const body = JSON.parse(fetchMock.mock.calls[0][1].body)
     expect(body.response_format).toEqual({ type: "json_object" })
     expect(body.model).toBe("deepseek-v4-pro")
@@ -92,23 +108,31 @@ describe("DeepSeek", () => {
 
   it("devuelve texto vacío si la respuesta no trae contenido", async () => {
     fetchMock.mockResolvedValue(deepseekReply(null))
-    expect((await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 })).text).toBe("")
+    expect((await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 })).text).toBe(
+      ""
+    )
   })
 
   it("los errores no filtran la clave ni detalles", async () => {
     fetchMock.mockResolvedValue(deepseekReply(null, "stop", 401))
-    const error = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch((e) => e)
+    const error = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch(
+      (e) => e
+    )
     expect(error.message).toBe("No pudimos usar la inteligencia artificial ahora.")
     expect(error.message).not.toMatch(/sk-/)
 
     fetchMock.mockRejectedValue(new Error("connect ECONNREFUSED sk-secreto"))
-    const network = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch((e) => e)
+    const network = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch(
+      (e) => e
+    )
     expect(network.message).toBe("No pudimos usar la inteligencia artificial ahora.")
   })
 
   it("distingue el exceso de demanda", async () => {
     fetchMock.mockResolvedValue(deepseekReply(null, "stop", 429))
-    const error = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch((e) => e)
+    const error = await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 }).catch(
+      (e) => e
+    )
     expect(error.message).toMatch(/mucha demanda/)
   })
 })
@@ -134,7 +158,12 @@ describe("Claude", () => {
   it("con un modelo chico no pide fallbacks, y pide JSON con esquema", async () => {
     process.env.AI_MODEL = "claude-haiku-5-5"
     create.mockResolvedValue({ stop_reason: "end_turn", content: [{ type: "text", text: "{}" }] })
-    await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 200, json: { schema: { type: "object" } } })
+    await llmComplete({
+      system: "s",
+      messages: [{ role: "user", content: "x" }],
+      maxTokens: 200,
+      json: { schema: { type: "object" } },
+    })
     const params = create.mock.calls[0][0]
     expect(params.model).toBe("claude-haiku-5-5")
     expect(params).not.toHaveProperty("fallbacks")
@@ -143,6 +172,8 @@ describe("Claude", () => {
 
   it("marca la negativa del modelo", async () => {
     create.mockResolvedValue({ stop_reason: "refusal", content: [] })
-    expect((await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 })).refused).toBe(true)
+    expect(
+      (await llmComplete({ system: "s", messages: [{ role: "user", content: "x" }], maxTokens: 10 })).refused
+    ).toBe(true)
   })
 })

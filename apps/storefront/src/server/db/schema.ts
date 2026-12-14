@@ -35,7 +35,9 @@ export const staffUser = pgTable("staff_user", {
   name: text("name").notNull().default(""),
   passwordHash: text("password_hash").notNull(),
   // admin: todo el panel; guardian: solo Entregas
-  role: text("role", { enum: ["admin", "guardian"] }).notNull().default("guardian"),
+  role: text("role", { enum: ["admin", "guardian"] })
+    .notNull()
+    .default("guardian"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -131,9 +133,13 @@ export const product = pgTable(
     subtitle: text("subtitle"),
     description: text("description"),
     thumbnail: text("thumbnail"),
-    status: text("status", { enum: ["draft", "published"] }).notNull().default("draft"),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
     // product (va en caja o suelto), extra, card (tarjeta), box (caja fisica)
-    giftKind: text("gift_kind", { enum: ["product", "extra", "card", "box"] }).notNull().default("product"),
+    giftKind: text("gift_kind", { enum: ["product", "extra", "card", "box"] })
+      .notNull()
+      .default("product"),
     // ocasion:*, para:*, gusto:*, edad:*
     tags: text("tags")
       .array()
@@ -407,7 +413,9 @@ export const importantDate = pgTable(
     recipientId: text("recipient_id")
       .notNull()
       .references(() => recipient.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["birthday", "anniversary", "other"] }).notNull().default("other"),
+    kind: text("kind", { enum: ["birthday", "anniversary", "other"] })
+      .notNull()
+      .default("other"),
     label: text("label").notNull(),
     month: integer("month").notNull(),
     day: integer("day").notNull(),
@@ -509,7 +517,10 @@ export const order = pgTable(
     index("order_customer_idx").on(t.customerId),
     index("order_status_idx").on(t.status),
     index("order_created_idx").on(t.createdAt),
-    uniqueIndex("order_cart_unique").on(t.cartId),
+    // Un carrito tiene a lo sumo un pedido vivo (esperando el pago o pagado)
+    uniqueIndex("order_cart_live_unique")
+      .on(t.cartId)
+      .where(sql`status in ('pending_payment', 'paid')`),
   ]
 )
 
@@ -558,11 +569,11 @@ export const DELIVERY_STATUSES = [
   "scheduled",
   "received",
   "preparing",
-  "ready",
+  "ready_for_pickup",
   "shipped",
   "delivered",
   "problem",
-  "canceled",
+  "cancelled",
 ] as const
 
 export const delivery = pgTable(
@@ -633,7 +644,9 @@ export const notification = pgTable(
     title: text("title").notNull(),
     body: text("body"),
     // Quien la ve: todos, o solo administradores
-    audience: text("audience", { enum: ["all", "admin"] }).notNull().default("admin"),
+    audience: text("audience", { enum: ["all", "admin"] })
+      .notNull()
+      .default("admin"),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: createdAt(),
   },

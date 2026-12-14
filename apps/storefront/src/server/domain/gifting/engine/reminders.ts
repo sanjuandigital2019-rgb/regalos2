@@ -33,10 +33,7 @@ export function nextOccurrence(month: number, day: number, today: string): strin
 export const daysBetween = (from: string, to: string) => Math.round((toUtc(to) - toUtc(from)) / 86_400_000)
 
 /** Hay que avisar si falta la anticipacion elegida (o menos) y no se avisó ya por esta ocurrencia. */
-export function dueReminder(
-  date: ReminderDate,
-  today: string
-): { occurrence: string; days_until: number } | null {
+export function dueReminder(date: ReminderDate, today: string): { occurrence: string; days_until: number } | null {
   const occurrence = nextOccurrence(date.month, date.day, today)
   const days_until = daysBetween(today, occurrence)
   const year = Number(occurrence.slice(0, 4))

@@ -1,25 +1,15 @@
 import { CreditCard } from "@medusajs/icons"
 import React from "react"
 
-/* Medios de pago que puede ofrecer la region, por provider_id. */
-export const paymentInfoMap: Record<
-  string,
-  { title: string; icon: React.JSX.Element }
-> = {
-  pp_mercadopago_mercadopago: {
+/* Medios de pago de un pedido, por proveedor. */
+export const paymentInfoMap: Record<string, { title: string; icon: React.JSX.Element }> = {
+  mercadopago: {
     title: "Mercado Pago",
     icon: <CreditCard />,
   },
   // Solo en desarrollo local, cuando no hay credenciales de Mercado Pago
-  pp_system_default: {
+  prueba: {
     title: "Pago de prueba",
     icon: <CreditCard />,
   },
-}
-
-export const isMercadoPago = (providerId?: string) => {
-  return providerId?.startsWith("pp_mercadopago_")
-}
-export const isManual = (providerId?: string) => {
-  return providerId?.startsWith("pp_system_default")
 }

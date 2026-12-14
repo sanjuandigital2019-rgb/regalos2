@@ -1,24 +1,40 @@
-"use server"
+import "server-only"
 
-import { sdk } from "@lib/config"
+import { HttpTypes } from "@lib/store-types"
 import { OptionValueIds } from "@lib/util/product-option-filters"
 import { sortProducts } from "@lib/util/sort-products"
-import { HttpTypes } from "@medusajs/types"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
-import { getAuthHeaders, getCacheOptions } from "./cookies"
-import { getRegion, retrieveRegion } from "./regions"
+import { allProducts } from "@server/store/catalog"
 
-type ProductListQueryParams = (HttpTypes.FindParams &
-  HttpTypes.StoreProductListParams) & {
-  options?: string[]
+type ProductListQueryParams = HttpTypes.StoreProductListParams & {
   option_value_id?: string | string[]
+  is_giftcard?: boolean
+  region_id?: string
+}
+
+const asList = (v: string | string[] | undefined) => (v === undefined ? undefined : Array.isArray(v) ? v : [v])
+
+/** Filtra el catalogo publicado (cacheado) como lo pedia la tienda. */
+function filterProducts(products: HttpTypes.StoreProduct[], q: ProductListQueryParams = {}) {
+  const ids = asList(q.id)
+  const categories = asList(q.category_id)
+  const collections = asList(q.collection_id)
+  const tags = asList(q.tag_id)
+  const optionValues = asList(q.option_value_id)
+  return products.filter(
+    (p) =>
+      (!ids || ids.includes(p.id)) &&
+      (!q.handle || p.handle === q.handle) &&
+      (!categories || p.categories?.some((c) => categories.includes(c.id))) &&
+      (!collections || (p.collection_id && collections.includes(p.collection_id))) &&
+      (!tags || p.tags?.some((t) => tags.includes(t.id))) &&
+      (!optionValues || p.options?.some((o) => o.values?.some((v) => optionValues.includes(v.id))))
+  )
 }
 
 export const listProducts = async ({
   pageParam = 1,
   queryParams,
-  countryCode,
-  regionId,
 }: {
   pageParam?: number
   queryParams?: ProductListQueryParams
@@ -29,78 +45,22 @@ export const listProducts = async ({
   nextPage: number | null
   queryParams?: ProductListQueryParams
 }> => {
-  if (!countryCode && !regionId) {
-    throw new Error("Country code or region ID is required")
+  const limit = Math.min(queryParams?.limit || 12, 200)
+  const page = Math.max(pageParam, 1)
+  const offset = (page - 1) * limit
+  const list = filterProducts(await allProducts(), queryParams)
+  return {
+    response: { products: list.slice(offset, offset + limit), count: list.length },
+    nextPage: list.length > offset + limit ? page + 1 : null,
+    queryParams,
   }
-
-  const limit = queryParams?.limit || 12
-  const _pageParam = Math.max(pageParam, 1)
-  const offset = _pageParam === 1 ? 0 : (_pageParam - 1) * limit
-
-  let region: HttpTypes.StoreRegion | undefined | null
-
-  if (countryCode) {
-    region = await getRegion(countryCode)
-  } else {
-    region = await retrieveRegion(regionId!)
-  }
-
-  if (!region) {
-    return {
-      response: { products: [], count: 0 },
-      nextPage: null,
-    }
-  }
-
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  const next = {
-    ...(await getCacheOptions("products")),
-  }
-
-  return sdk.client
-    .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
-      `/store/products`,
-      {
-        method: "GET",
-        query: {
-          limit,
-          offset,
-          region_id: region?.id,
-          fields:
-            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,",
-          ...queryParams,
-        },
-        headers,
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ products, count }) => {
-      const nextPage = count > offset + limit ? pageParam + 1 : null
-
-      return {
-        response: {
-          products,
-          count,
-        },
-        nextPage: nextPage,
-        queryParams,
-      }
-    })
 }
 
-/**
- * This will fetch 100 products to the Next.js cache and sort them based on the sortBy parameter.
- * It will then return the paginated products based on the page and limit parameters.
- */
+/** Productos filtrados, ordenados y paginados. */
 export const listProductsWithSort = async ({
-  page = 0,
+  page = 1,
   queryParams,
   sortBy = "created_at",
-  countryCode,
   optionValueIds,
 }: {
   page?: number
@@ -114,38 +74,16 @@ export const listProductsWithSort = async ({
   queryParams?: ProductListQueryParams
 }> => {
   const limit = queryParams?.limit || 12
-  const optionFilters = Array.from(
-    new Set((optionValueIds || []).filter(Boolean))
-  )
-
-  const {
-    response: { products },
-  } = await listProducts({
-    pageParam: 0,
-    queryParams: {
-      ...queryParams,
-      ...(optionFilters.length ? { option_value_id: optionFilters } : {}),
-      limit: 100,
-    },
-    countryCode,
+  const optionFilters = Array.from(new Set((optionValueIds || []).filter(Boolean)))
+  const list = filterProducts(await allProducts(), {
+    ...queryParams,
+    ...(optionFilters.length ? { option_value_id: optionFilters } : {}),
   })
-
-  const sortedProducts = sortProducts(products, sortBy)
-
-  const pageParam = (page - 1) * limit
-
-  const filteredCount = products.length
-
-  const nextPage = filteredCount > pageParam + limit ? pageParam + limit : null
-
-  const paginatedProducts = sortedProducts.slice(pageParam, pageParam + limit)
-
+  const sorted = sortProducts(list, sortBy)
+  const start = (Math.max(page, 1) - 1) * limit
   return {
-    response: {
-      products: paginatedProducts,
-      count: filteredCount,
-    },
-    nextPage,
+    response: { products: sorted.slice(start, start + limit), count: list.length },
+    nextPage: list.length > start + limit ? start + limit : null,
     queryParams,
   }
 }

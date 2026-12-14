@@ -37,24 +37,14 @@ const FORWARD: Record<DeliveryStatus, DeliveryStatus[]> = {
   cancelled: [],
 }
 
-const CAN_FAIL: DeliveryStatus[] = [
-  "scheduled",
-  "received",
-  "preparing",
-  "ready_for_pickup",
-  "shipped",
-]
+const CAN_FAIL: DeliveryStatus[] = ["scheduled", "received", "preparing", "ready_for_pickup", "shipped"]
 
 /**
  * Indica si una entrega puede pasar de `from` a `to`.
  * Cualquier estado activo puede derivar en Problema o Cancelado; desde Problema
  * solo se vuelve al estado en que estaba (`previous`) o se cancela.
  */
-export function canTransition(
-  from: DeliveryStatus,
-  to: DeliveryStatus,
-  previous?: DeliveryStatus | null
-): boolean {
+export function canTransition(from: DeliveryStatus, to: DeliveryStatus, previous?: DeliveryStatus | null): boolean {
   if (from === to) {
     return false
   }

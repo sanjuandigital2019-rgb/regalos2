@@ -54,10 +54,7 @@ describe("validateBox", () => {
   it("no cuenta extras ni tarjeta como productos, pero limita los extras", () => {
     const ok = validateBox(
       draft({
-        lines: [
-          ...draft().lines,
-          { variant_id: "var_globo", kind: "extra", quantity: 2, unit_price: 1200 },
-        ],
+        lines: [...draft().lines, { variant_id: "var_globo", kind: "extra", quantity: 2, unit_price: 1200 }],
       })
     )
     expect(ok.valid).toBe(true)
@@ -65,10 +62,7 @@ describe("validateBox", () => {
 
     const tooMany = validateBox(
       draft({
-        lines: [
-          ...draft().lines,
-          { variant_id: "var_globo", kind: "extra", quantity: 3, unit_price: 1200 },
-        ],
+        lines: [...draft().lines, { variant_id: "var_globo", kind: "extra", quantity: 3, unit_price: 1200 }],
       })
     )
     expect(tooMany.issues.map((i) => i.code)).toEqual(["too_many_extras"])
@@ -96,9 +90,7 @@ describe("validateBox", () => {
   })
 
   it("exige tarjeta para el mensaje y respeta el largo maximo", () => {
-    const noCard = validateBox(
-      draft({ lines: draft().lines.filter((l) => l.kind !== "card"), message: "Hola" })
-    )
+    const noCard = validateBox(draft({ lines: draft().lines.filter((l) => l.kind !== "card"), message: "Hola" }))
     expect(noCard.issues.map((i) => i.code)).toEqual(["message_without_card"])
 
     const long = validateBox(draft({ message: "x".repeat(121) }))
@@ -106,9 +98,7 @@ describe("validateBox", () => {
   })
 
   it("rechaza cajas vacias, cantidades invalidas y mas de una tarjeta", () => {
-    expect(validateBox(draft({ lines: [], message: null })).issues.map((i) => i.code)).toEqual([
-      "empty",
-    ])
+    expect(validateBox(draft({ lines: [], message: null })).issues.map((i) => i.code)).toEqual(["empty"])
 
     const invalid = validateBox(
       draft({
@@ -135,18 +125,33 @@ describe("pointsWithWholeBox", () => {
   }
 
   it("la suma alcanza pero ningun punto tiene todo", () => {
-    const needed = boxNeeds([{ variant_id: "vino", quantity: 1 }, { variant_id: "chocolate", quantity: 1 }], "caja")
+    const needed = boxNeeds(
+      [
+        { variant_id: "vino", quantity: 1 },
+        { variant_id: "chocolate", quantity: 1 },
+      ],
+      "caja"
+    )
     expect(pointsWithWholeBox(needed, perPoint)).toEqual([])
   })
 
   it("encuentra el punto que tiene todo, contando la caja", () => {
-    const needed = boxNeeds([{ variant_id: "vino", quantity: 1 }, { variant_id: "chocolate", quantity: 1 }])
+    const needed = boxNeeds([
+      { variant_id: "vino", quantity: 1 },
+      { variant_id: "chocolate", quantity: 1 },
+    ])
     expect(pointsWithWholeBox(needed, perPoint)).toEqual(["centro"])
     expect(pointsWithWholeBox(boxNeeds([{ variant_id: "vino", quantity: 2 }], "caja"), perPoint)).toEqual(["palermo"])
   })
 
   it("lo que no controla stock no limita", () => {
-    const needed = boxNeeds([{ variant_id: "tarjeta", quantity: 1 }, { variant_id: "chocolate", quantity: 2 }], "caja")
+    const needed = boxNeeds(
+      [
+        { variant_id: "tarjeta", quantity: 1 },
+        { variant_id: "chocolate", quantity: 2 },
+      ],
+      "caja"
+    )
     expect(pointsWithWholeBox(needed, perPoint, new Set(["tarjeta"]))).toEqual(["belgrano"])
   })
 })

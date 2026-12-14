@@ -22,10 +22,12 @@ type LocationLevel = {
 export type StockVariant = {
   manage_inventory?: boolean | null
   allow_backorder?: boolean | null
-  inventory_items?: ({
-    required_quantity?: number | null
-    inventory?: { location_levels?: LocationLevel[] | null } | null
-  } | null)[] | null
+  inventory_items?:
+    | ({
+        required_quantity?: number | null
+        inventory?: { location_levels?: LocationLevel[] | null } | null
+      } | null)[]
+    | null
 } | null
 
 const num = (value: unknown) => {

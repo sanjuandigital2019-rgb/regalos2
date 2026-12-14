@@ -15,7 +15,10 @@ describe("recordatorios de fechas", () => {
   })
 
   it("avisa cuando falta la anticipacion o menos", () => {
-    expect(dueReminder({ ...base, month: 10, day: 18 }, "2026-10-11")).toEqual({ occurrence: "2026-10-18", days_until: 7 })
+    expect(dueReminder({ ...base, month: 10, day: 18 }, "2026-10-11")).toEqual({
+      occurrence: "2026-10-18",
+      days_until: 7,
+    })
     expect(dueReminder({ ...base, month: 10, day: 12 }, "2026-10-11")?.days_until).toBe(1)
     expect(dueReminder({ ...base, month: 10, day: 11 }, "2026-10-11")?.days_until).toBe(0)
   })
@@ -26,7 +29,10 @@ describe("recordatorios de fechas", () => {
   })
 
   it("cruza el cambio de ano", () => {
-    expect(dueReminder({ ...base, month: 1, day: 3 }, "2026-12-30")).toEqual({ occurrence: "2027-01-03", days_until: 4 })
+    expect(dueReminder({ ...base, month: 1, day: 3 }, "2026-12-30")).toEqual({
+      occurrence: "2027-01-03",
+      days_until: 4,
+    })
     // avisado en 2026 por el cumple de enero de 2027? no: el ano de la ocurrencia es 2027
     expect(dueReminder({ ...base, month: 1, day: 3, last_reminded_year: 2026 }, "2026-12-30")).not.toBeNull()
   })

@@ -61,7 +61,11 @@ describe("emails de después de la compra", () => {
   })
 
   it("escapa lo que escribió el cliente", () => {
-    const email = renderOrderDelivered({ display_id: 1, customer_name: "<script>x</script>", recipient_name: "<b>Eli</b>" })
+    const email = renderOrderDelivered({
+      display_id: 1,
+      customer_name: "<script>x</script>",
+      recipient_name: "<b>Eli</b>",
+    })
     expect(email.html).not.toContain("<script>")
     expect(email.html).not.toContain("<b>Eli</b>")
     expect(email.html).toContain("&lt;b&gt;Eli&lt;/b&gt;")

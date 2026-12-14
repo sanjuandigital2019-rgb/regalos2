@@ -2,7 +2,13 @@ import { eq, sql } from "drizzle-orm"
 
 import { authToken, customer, staffUser } from "../../db/schema"
 import { db, resetDb } from "../../testing/db"
-import { authenticateCustomer, authenticateStaff, registerCustomer, requestPasswordReset, resetPassword } from "../accounts"
+import {
+  authenticateCustomer,
+  authenticateStaff,
+  registerCustomer,
+  requestPasswordReset,
+  resetPassword,
+} from "../accounts"
 import { customerFromGoogle } from "../google"
 import { hashPassword } from "../password"
 import { openSession, sessionSubject } from "../sessions"
@@ -22,7 +28,11 @@ describe("todas las tablas", () => {
 
 describe("cuentas de clientes", () => {
   it("registra, ingresa y rechaza la contraseña equivocada con el mismo mensaje", async () => {
-    const created = await registerCustomer(db(), { email: "  Ana@Mail.com ", password: PASSWORD, firstName: "Ana" }, "1.1.1.1")
+    const created = await registerCustomer(
+      db(),
+      { email: "  Ana@Mail.com ", password: PASSWORD, firstName: "Ana" },
+      "1.1.1.1"
+    )
     expect(created.email).toBe("ana@mail.com")
     expect(created.passwordHash).not.toContain(PASSWORD)
 
@@ -52,7 +62,9 @@ describe("cuentas de clientes", () => {
     for (let i = 0; i < 8; i++) {
       await authenticateCustomer(db(), "ana@mail.com", "mal-mal-mal-mal", `9.9.9.${i}`).catch(() => {})
     }
-    await expect(authenticateCustomer(db(), "ana@mail.com", PASSWORD, "9.9.9.99")).rejects.toThrow("demasiados intentos")
+    await expect(authenticateCustomer(db(), "ana@mail.com", PASSWORD, "9.9.9.99")).rejects.toThrow(
+      "demasiados intentos"
+    )
   })
 
   it("cambia la contraseña con el link una sola vez y cierra las sesiones", async () => {
@@ -97,7 +109,9 @@ describe("sesiones", () => {
 
 describe("equipo", () => {
   it("alguien desactivado no puede ingresar", async () => {
-    await db().insert(staffUser).values({ id: "staff_1", email: "g@regalaria.com", passwordHash: await hashPassword(PASSWORD) })
+    await db()
+      .insert(staffUser)
+      .values({ id: "staff_1", email: "g@regalaria.com", passwordHash: await hashPassword(PASSWORD) })
     await authenticateStaff(db(), "g@regalaria.com", PASSWORD, "1.1.1.1")
     await db().update(staffUser).set({ isActive: false }).where(eq(staffUser.id, "staff_1"))
     await expect(authenticateStaff(db(), "g@regalaria.com", PASSWORD, "1.1.1.1")).rejects.toThrow("no coinciden")

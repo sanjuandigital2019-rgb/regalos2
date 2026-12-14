@@ -29,15 +29,6 @@ const Register = ({ setCurrentView }: Props) => {
         importantes.
       </p>
       <GoogleButton />
-      {message?.state === "verification_required" && (
-        <div
-          className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
-          data-testid="register-verification-message"
-        >
-          Te mandamos un link de verificación a <strong>{message.email}</strong>.
-          Revisá tu casilla para verificar tu email y después ingresá.
-        </div>
-      )}
       <form className="w-full flex flex-col" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input

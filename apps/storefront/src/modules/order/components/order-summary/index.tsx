@@ -1,5 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 
 type OrderSummaryProps = {
   order: HttpTypes.StoreOrder
@@ -32,10 +32,10 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
               <span>- {getAmount(order.discount_total)}</span>
             </div>
           )}
-          {order.gift_card_total > 0 && (
+          {(order.gift_card_total ?? 0) > 0 && (
             <div className="flex items-center justify-between">
               <span>Descuento</span>
-              <span>- {getAmount(order.gift_card_total)}</span>
+              <span>- {getAmount(order.gift_card_total ?? 0)}</span>
             </div>
           )}
           <div className="flex items-center justify-between">

@@ -1,43 +1,33 @@
 "use client"
 
-import React from "react"
+import React, { useActionState, useEffect } from "react"
+
+import { changePassword } from "@lib/data/customer"
+import { HttpTypes } from "@lib/store-types"
 import Input from "@modules/common/components/input"
 import AccountInfo from "../account-info"
-import { HttpTypes } from "@medusajs/types"
-// TODO: Re-add toast notifications when Toaster component is implemented
 
 type MyInformationProps = {
   customer: HttpTypes.StoreCustomer
 }
 
-const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) => {
+const ProfilePassword: React.FC<MyInformationProps> = () => {
   const [successState, setSuccessState] = React.useState(false)
+  const [state, formAction] = useActionState(changePassword, { success: false, error: null })
 
-  // TODO: Add support for password updates
-  const updatePassword = async () => {
-    // TODO: Re-add toast notification when Toaster component is implemented
-    console.info("Todavía no se puede cambiar la contraseña desde acá")
-  }
-
-  const clearState = () => {
-    setSuccessState(false)
-  }
+  useEffect(() => {
+    setSuccessState(state.success)
+  }, [state])
 
   return (
-    <form
-      action={updatePassword}
-      onReset={() => clearState()}
-      className="w-full"
-    >
+    <form action={formAction} onReset={() => setSuccessState(false)} className="w-full">
       <AccountInfo
         label="Contraseña"
-        currentInfo={
-          <span>Por seguridad la contraseña no se muestra</span>
-        }
+        currentInfo={<span>Por seguridad la contraseña no se muestra</span>}
         isSuccess={successState}
-        isError={false}
-        errorMessage={undefined}
-        clearState={clearState}
+        isError={!!state.error}
+        errorMessage={state.error ?? undefined}
+        clearState={() => setSuccessState(false)}
         data-testid="account-password-editor"
       >
         <div className="grid grid-cols-2 gap-4">
@@ -46,13 +36,16 @@ const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) 
             name="old_password"
             required
             type="password"
+            autoComplete="current-password"
             data-testid="old-password-input"
           />
           <Input
-            label="Contraseña nueva"
+            label="Contraseña nueva (10 caracteres o más)"
             type="password"
             name="new_password"
             required
+            minLength={10}
+            autoComplete="new-password"
             data-testid="new-password-input"
           />
           <Input
@@ -60,6 +53,8 @@ const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) 
             type="password"
             name="confirm_password"
             required
+            minLength={10}
+            autoComplete="new-password"
             data-testid="confirm-password-input"
           />
         </div>

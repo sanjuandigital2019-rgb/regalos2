@@ -14,10 +14,7 @@ export function toMinutes(hhmm: string): number {
   }
   const match = HHMM.exec(hhmm)
   if (!match) {
-    throw new AppError(
-      AppError.Types.INVALID_DATA,
-      `Hora invalida: "${hhmm}" (se espera HH:MM)`
-    )
+    throw new AppError(AppError.Types.INVALID_DATA, `Hora invalida: "${hhmm}" (se espera HH:MM)`)
   }
   return Number(match[1]) * 60 + Number(match[2])
 }
@@ -32,10 +29,7 @@ export function fromMinutes(minutes: number): string {
 function parseDate(ymd: string): [number, number, number] {
   const match = YMD.exec(ymd)
   if (!match) {
-    throw new AppError(
-      AppError.Types.INVALID_DATA,
-      `Fecha invalida: "${ymd}" (se espera YYYY-MM-DD)`
-    )
+    throw new AppError(AppError.Types.INVALID_DATA, `Fecha invalida: "${ymd}" (se espera YYYY-MM-DD)`)
   }
   return [Number(match[1]), Number(match[2]), Number(match[3])]
 }

@@ -31,6 +31,8 @@ export type PreferenceInput = {
   notificationUrl?: string
   returnUrl?: string
   maxInstallments?: number
+  /** Hasta cuando se puede pagar (despues el pedido vence y se libera el stock) */
+  expiresAt?: Date
 }
 
 /** Cliente minimo de la API de Mercado Pago (Checkout Pro). */
@@ -40,6 +42,7 @@ export class MercadoPagoClient {
   private async request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
     const response = await fetch(`${API}${path}`, {
       method,
+      signal: AbortSignal.timeout(15_000),
       headers: {
         Authorization: `Bearer ${this.options.accessToken}`,
         "Content-Type": "application/json",
@@ -77,11 +80,18 @@ export class MercadoPagoClient {
         ? { back_urls: { success: returnUrl, pending: returnUrl, failure: returnUrl }, auto_return: "approved" }
         : {}),
       ...(input.maxInstallments ? { payment_methods: { installments: input.maxInstallments } } : {}),
+      ...(input.expiresAt ? { expires: true, expiration_date_to: input.expiresAt.toISOString() } : {}),
+      statement_descriptor: "REGALARIA",
     }
   }
 
   createPreference(input: PreferenceInput) {
-    return this.request<Preference>("POST", "/checkout/preferences", this.preferenceBody(input), input.externalReference)
+    return this.request<Preference>(
+      "POST",
+      "/checkout/preferences",
+      this.preferenceBody(input),
+      input.externalReference
+    )
   }
 
   updatePreference(id: string, input: PreferenceInput) {

@@ -1,6 +1,6 @@
 import { getFeatures } from "@lib/data/google-auth"
 import { listProducts } from "@lib/data/products"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import ProductActions from "@modules/products/components/product-actions"
 
 /**

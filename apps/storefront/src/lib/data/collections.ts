@@ -1,59 +1,19 @@
-"use server"
+import "server-only"
 
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
-import { getCacheOptions } from "./cookies"
+import { HttpTypes } from "@lib/store-types"
+import { allCollections, allProducts } from "@server/store/catalog"
 
-export const retrieveCollection = async (id: string) => {
-  const next = {
-    ...(await getCacheOptions("collections")),
-  }
-
-  return await sdk.client
-    .fetch<{ collection: HttpTypes.StoreCollection }>(
-      `/store/collections/${id}`,
-      {
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ collection }) => collection)
-}
+export const retrieveCollection = async (id: string) => (await allCollections()).find((c) => c.id === id) ?? null
 
 export const listCollections = async (
-  queryParams: Record<string, string> = {}
+  _queryParams: Record<string, string> = {}
 ): Promise<{ collections: HttpTypes.StoreCollection[]; count: number }> => {
-  const next = {
-    ...(await getCacheOptions("collections")),
-  }
-
-  queryParams.limit = queryParams.limit || "100"
-  queryParams.offset = queryParams.offset || "0"
-
-  return await sdk.client
-    .fetch<{ collections: HttpTypes.StoreCollection[]; count: number }>(
-      "/store/collections",
-      {
-        query: queryParams,
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ collections }) => ({ collections, count: collections.length }))
+  const collections = await allCollections()
+  return { collections, count: collections.length }
 }
 
-export const getCollectionByHandle = async (
-  handle: string
-): Promise<HttpTypes.StoreCollection | null> => {
-  const next = {
-    ...(await getCacheOptions("collections")),
-  }
-
-  return await sdk.client
-    .fetch<HttpTypes.StoreCollectionListResponse>(`/store/collections`, {
-      query: { handle, fields: "*products" },
-      next,
-      cache: "force-cache",
-    })
-    .then(({ collections }) => collections[0] || null)
+export const getCollectionByHandle = async (handle: string): Promise<HttpTypes.StoreCollection | null> => {
+  const collection = (await allCollections()).find((c) => c.handle === handle)
+  if (!collection) return null
+  return { ...collection, products: (await allProducts()).filter((p) => p.collection_id === collection.id) }
 }

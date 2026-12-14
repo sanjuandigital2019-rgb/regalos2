@@ -23,15 +23,6 @@ const Login = ({ setCurrentView }: Props) => {
         Ingresá para ver tus personas, fechas y regalos anteriores.
       </p>
       <GoogleButton />
-      {message?.state === "verification_required" && (
-        <div
-          className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
-          data-testid="login-verification-message"
-        >
-          Te mandamos un link de verificación a <strong>{message.email}</strong>.
-          Verificá tu email y después ingresá.
-        </div>
-      )}
       <form className="w-full" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input
@@ -60,6 +51,13 @@ const Login = ({ setCurrentView }: Props) => {
           Ingresar
         </SubmitButton>
       </form>
+      <button
+        onClick={() => setCurrentView(LOGIN_VIEW.FORGOT)}
+        className="underline text-small-regular mt-4"
+        data-testid="forgot-password-link"
+      >
+        Me olvidé la contraseña
+      </button>
       <span className="text-center text-ui-fg-base text-small-regular mt-6">
         ¿Todavía no tenés cuenta?{" "}
         <button

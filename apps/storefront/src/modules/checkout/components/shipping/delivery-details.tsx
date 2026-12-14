@@ -1,7 +1,6 @@
 "use client"
-import { saveDeliveryChoice } from "@lib/data/cart"
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { listDeliveryWindows, saveDeliveryChoice } from "@lib/data/checkout"
+import { HttpTypes } from "@lib/store-types"
 import { useEffect, useState } from "react"
 
 type DeliveryWindow = { id: string; label: string; starts_at: string; ends_at: string }
@@ -37,9 +36,8 @@ export default function DeliveryDetails({
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    sdk.client
-      .fetch<{ windows: DeliveryWindow[] }>("/store/delivery/windows")
-      .then(({ windows }) => setWindows(windows))
+    listDeliveryWindows()
+      .then(setWindows)
       .catch(() => setWindows([]))
   }, [])
 

@@ -28,19 +28,65 @@ describe("computeReplenishment", () => {
     // Ordenado por cuanto falta para el minimo: lo mas urgente primero
     expect(lines).toEqual([
       // Sur no tiene chocolate cargado: 0 contra un minimo de 4
-      { inventory_item_id: "choco", location_id: "sur", available: 0, min_quantity: 4, target_quantity: 12, suggested: 12 },
-      { inventory_item_id: "choco", location_id: "centro", available: 10, min_quantity: 12, target_quantity: 20, suggested: 10 },
-      { inventory_item_id: "vino", location_id: "centro", available: 0, min_quantity: 2, target_quantity: 6, suggested: 6 },
-      { inventory_item_id: "vino", location_id: "norte", available: 0, min_quantity: 2, target_quantity: 6, suggested: 6 },
+      {
+        inventory_item_id: "choco",
+        location_id: "sur",
+        available: 0,
+        min_quantity: 4,
+        target_quantity: 12,
+        suggested: 12,
+      },
+      {
+        inventory_item_id: "choco",
+        location_id: "centro",
+        available: 10,
+        min_quantity: 12,
+        target_quantity: 20,
+        suggested: 10,
+      },
+      {
+        inventory_item_id: "vino",
+        location_id: "centro",
+        available: 0,
+        min_quantity: 2,
+        target_quantity: 6,
+        suggested: 6,
+      },
+      {
+        inventory_item_id: "vino",
+        location_id: "norte",
+        available: 0,
+        min_quantity: 2,
+        target_quantity: 6,
+        suggested: 6,
+      },
       // Norte: 5 en stock menos 2 reservados = 3 disponibles
-      { inventory_item_id: "choco", location_id: "norte", available: 3, min_quantity: 4, target_quantity: 12, suggested: 9 },
-      { inventory_item_id: "vino", location_id: "sur", available: 1, min_quantity: 2, target_quantity: 6, suggested: 5 },
+      {
+        inventory_item_id: "choco",
+        location_id: "norte",
+        available: 3,
+        min_quantity: 4,
+        target_quantity: 12,
+        suggested: 9,
+      },
+      {
+        inventory_item_id: "vino",
+        location_id: "sur",
+        available: 1,
+        min_quantity: 2,
+        target_quantity: 6,
+        suggested: 5,
+      },
     ])
   })
 
   it("ignora umbrales con minimo cero", () => {
     expect(
-      computeReplenishment(levels, [{ inventory_item_id: "vino", location_id: null, min_quantity: 0, target_quantity: 5 }], ["sur"])
+      computeReplenishment(
+        levels,
+        [{ inventory_item_id: "vino", location_id: null, min_quantity: 0, target_quantity: 5 }],
+        ["sur"]
+      )
     ).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import { Text } from "@modules/common/components/ui"
 
 type LineItemOptionsProps = {

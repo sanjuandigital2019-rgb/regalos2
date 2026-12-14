@@ -25,10 +25,7 @@ const STATUS: Record<AppErrorType, number> = {
 export class AppError extends Error {
   static Types = TYPES
 
-  constructor(
-    public readonly type: AppErrorType,
-    message: string
-  ) {
+  constructor(public readonly type: AppErrorType, message: string) {
     super(message)
     this.name = "AppError"
   }

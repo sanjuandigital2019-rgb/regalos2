@@ -1,18 +1,7 @@
-"use server"
-
-import { sdk } from "@lib/config"
 import { GiftVocabulary } from "@lib/util/gift-tags"
+import { GIFT_KINDS, GIFT_TAG_GROUPS } from "@server/domain/gifting/vocabulary"
 
-const EMPTY: GiftVocabulary = { groups: [], kinds: [] }
-
-/** Grupos de etiquetas de regalo (ocasion, para quien, gustos, edad) del backend. */
+/** Grupos de etiquetas de regalo (ocasion, para quien, gustos, edad). */
 export async function getGiftVocabulary(): Promise<GiftVocabulary> {
-  try {
-    return await sdk.client.fetch<GiftVocabulary>("/store/gifting/vocabulary", {
-      next: { revalidate: 3600, tags: ["gift-vocabulary"] },
-      cache: "force-cache",
-    })
-  } catch {
-    return EMPTY
-  }
+  return { groups: GIFT_TAG_GROUPS, kinds: GIFT_KINDS } as GiftVocabulary
 }

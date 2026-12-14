@@ -47,7 +47,10 @@ describe("deliveryChoiceProblem", () => {
     expect(deliveryChoiceProblem({ delivery_date: "2026-12-11", delivery_window: morning }, ctx)).toBeNull()
     // La que esta en curso sigue valiendo
     expect(
-      deliveryChoiceProblem({ delivery_date: "2026-12-10", delivery_window: { starts_at: "13:00", ends_at: "17:00" } }, ctx)
+      deliveryChoiceProblem(
+        { delivery_date: "2026-12-10", delivery_window: { starts_at: "13:00", ends_at: "17:00" } },
+        ctx
+      )
     ).toBeNull()
   })
 

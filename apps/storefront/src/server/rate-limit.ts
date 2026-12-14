@@ -9,7 +9,13 @@ import { rateCounter } from "./db/schema"
  * con "on conflict do update"), asi que vale aunque haya varias funciones de
  * Vercel atendiendo a la vez.
  */
-export async function hit(db: DbOrTx, key: string, limit: number, windowSeconds: number, now = new Date()): Promise<boolean> {
+export async function hit(
+  db: DbOrTx,
+  key: string,
+  limit: number,
+  windowSeconds: number,
+  now = new Date()
+): Promise<boolean> {
   const windowStart = new Date(Math.floor(now.getTime() / (windowSeconds * 1000)) * windowSeconds * 1000)
   const [row] = await db
     .insert(rateCounter)

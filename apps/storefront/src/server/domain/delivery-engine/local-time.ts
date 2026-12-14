@@ -1,10 +1,7 @@
 export const ARGENTINA_TIMEZONE = "America/Argentina/Buenos_Aires"
 
 /** Fecha y hora local actuales ("YYYY-MM-DD", "HH:MM") en la zona indicada. */
-export function localNow(
-  timeZone = ARGENTINA_TIMEZONE,
-  at: Date = new Date()
-): { date: string; time: string } {
+export function localNow(timeZone = ARGENTINA_TIMEZONE, at: Date = new Date()): { date: string; time: string } {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
       timeZone,

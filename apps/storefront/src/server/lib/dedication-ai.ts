@@ -18,7 +18,10 @@ export async function writeDedication(request: DedicationRequest): Promise<strin
     maxTokens: 600,
   })
   if (result.refused) {
-    throw new AppError(AppError.Types.INVALID_DATA, "No pudimos escribir una dedicatoria con eso. Probá contándolo de otra forma.")
+    throw new AppError(
+      AppError.Types.INVALID_DATA,
+      "No pudimos escribir una dedicatoria con eso. Probá contándolo de otra forma."
+    )
   }
   const message = cleanDedication(result.text, request.max_length)
   if (message.length < MIN_LENGTH / 2) {

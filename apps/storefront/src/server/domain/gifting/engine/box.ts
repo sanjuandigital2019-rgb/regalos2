@@ -89,10 +89,7 @@ export function priceBox(draft: BoxDraft): BoxTotals {
  * Valida una caja armada por el cliente.
  * @param available stock disponible por variante, sumando todos los puntos
  */
-export function validateBox(
-  draft: BoxDraft,
-  available?: Record<string, number>
-): BoxValidation {
+export function validateBox(draft: BoxDraft, available?: Record<string, number>): BoxValidation {
   const issues: BoxIssue[] = []
   const totals = priceBox(draft)
   const { size } = draft
@@ -162,7 +159,10 @@ export function validateBox(
 }
 
 /** Cantidad de cada variante que lleva la caja (mas la caja misma, si se indica). */
-export function boxNeeds(lines: Pick<BoxLine, "variant_id" | "quantity">[], boxVariantId?: string): Map<string, number> {
+export function boxNeeds(
+  lines: Pick<BoxLine, "variant_id" | "quantity">[],
+  boxVariantId?: string
+): Map<string, number> {
   const needed = new Map<string, number>()
   for (const line of lines) {
     needed.set(line.variant_id, (needed.get(line.variant_id) ?? 0) + line.quantity)

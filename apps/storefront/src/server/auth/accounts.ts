@@ -175,5 +175,8 @@ export async function changeCustomerPassword(db: DbOrTx, customerId: string, cur
   if (row.passwordHash && !(await verifyPassword(current, row.passwordHash))) {
     throw new AppError(AppError.Types.INVALID_DATA, "La contraseña actual no coincide.")
   }
-  await db.update(customer).set({ passwordHash: await hashPassword(next) }).where(eq(customer.id, customerId))
+  await db
+    .update(customer)
+    .set({ passwordHash: await hashPassword(next) })
+    .where(eq(customer.id, customerId))
 }

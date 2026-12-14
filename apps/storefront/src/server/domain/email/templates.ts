@@ -36,7 +36,9 @@ export function renderOrderPlaced(data: OrderEmailData): Email {
       (i) =>
         `<tr><td style="padding:6px 0">${escapeHtml(i.title)}${
           i.gift_message ? `<br><em style="color:#6b7280">Mensaje: “${escapeHtml(i.gift_message)}”</em>` : ""
-        }</td><td style="padding:6px 8px;text-align:right">× ${i.quantity}</td><td style="padding:6px 0;text-align:right">${money(
+        }</td><td style="padding:6px 8px;text-align:right">× ${
+          i.quantity
+        }</td><td style="padding:6px 0;text-align:right">${money(
           i.unit_price * i.quantity,
           data.currency_code
         )}</td></tr>`
@@ -48,16 +50,18 @@ export function renderOrderPlaced(data: OrderEmailData): Email {
         .map((v) => escapeHtml(String(v)))
         .join(" · ")}</p>`
     : ""
-  const link = data.storefront_url
-    ? `<p><a href="${escapeHtml(data.storefront_url)}">Volver a la tienda</a></p>`
-    : ""
+  const link = data.storefront_url ? `<p><a href="${escapeHtml(data.storefront_url)}">Volver a la tienda</a></p>` : ""
 
   const html = `<!doctype html><html lang="es"><body style="font-family:Arial,sans-serif;color:#111827;max-width:560px;margin:0 auto;padding:16px">
 <h1 style="font-size:20px">¡Gracias por tu compra!</h1>
-<p>${escapeHtml(greeting)}, recibimos tu pedido <strong>#${escapeHtml(String(data.display_id))}</strong> y ya lo estamos preparando.</p>
+<p>${escapeHtml(greeting)}, recibimos tu pedido <strong>#${escapeHtml(
+    String(data.display_id)
+  )}</strong> y ya lo estamos preparando.</p>
 <table style="width:100%;border-collapse:collapse;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb">${rows}</table>
 <p style="text-align:right"><strong>Total: ${money(data.total, data.currency_code)}</strong>${
-    data.shipping_total !== undefined ? `<br><span style="color:#6b7280">Incluye envío ${money(data.shipping_total, data.currency_code)}</span>` : ""
+    data.shipping_total !== undefined
+      ? `<br><span style="color:#6b7280">Incluye envío ${money(data.shipping_total, data.currency_code)}</span>`
+      : ""
   }</p>
 ${delivery}${link}
 </body></html>`
@@ -66,7 +70,10 @@ ${delivery}${link}
     `${greeting}, recibimos tu pedido #${data.display_id} y ya lo estamos preparando.`,
     "",
     ...data.items.map(
-      (i) => `- ${i.title} × ${i.quantity}: ${money(i.unit_price * i.quantity, data.currency_code)}${i.gift_message ? ` (Mensaje: "${i.gift_message}")` : ""}`
+      (i) =>
+        `- ${i.title} × ${i.quantity}: ${money(i.unit_price * i.quantity, data.currency_code)}${
+          i.gift_message ? ` (Mensaje: "${i.gift_message}")` : ""
+        }`
     ),
     "",
     `Total: ${money(data.total, data.currency_code)}`,
@@ -87,7 +94,11 @@ export type ReminderEmailData = {
 /** Email que avisa de una fecha importante que se acerca. */
 export function renderGiftReminder(data: ReminderEmailData): Email {
   const when =
-    data.days_until === 0 ? "es hoy" : data.days_until === 1 ? "es mañana" : `es en ${data.days_until} días (${data.date_text})`
+    data.days_until === 0
+      ? "es hoy"
+      : data.days_until === 1
+      ? "es mañana"
+      : `es en ${data.days_until} días (${data.date_text})`
   const name = data.customer_name?.trim()
   const subject = `${data.label} de ${data.recipient_name} ${when}`
   const link = data.suggestions_url ? `${data.suggestions_url}/asistente` : null
@@ -97,12 +108,15 @@ export function renderGiftReminder(data: ReminderEmailData): Email {
 <p>Todavía estás a tiempo de elegir un regalo.</p>${
     link ? `<p><a href="${escapeHtml(link)}" style="color:#1e6b45">Ver sugerencias</a></p>` : ""
   }</div>`
-  const text = `${name ? `Hola ${name}` : "Hola"}. ${data.label} de ${data.recipient_name} ${when}.${link ? ` Mirá sugerencias en ${link}` : ""}`
+  const text = `${name ? `Hola ${name}` : "Hola"}. ${data.label} de ${data.recipient_name} ${when}.${
+    link ? ` Mirá sugerencias en ${link}` : ""
+  }`
   return { subject, html, text }
 }
 
-
-const wrap = (inner: string) => `<!doctype html><html lang="es"><body style="margin:0;background:#f5f7f2;font-family:Arial,sans-serif;color:#13201a">
+const wrap = (
+  inner: string
+) => `<!doctype html><html lang="es"><body style="margin:0;background:#f5f7f2;font-family:Arial,sans-serif;color:#13201a">
 <div style="max-width:540px;margin:0 auto;padding:24px 16px">
 <p style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 16px">Regalar<span style="color:#1e6b45">IA</span></p>
 <div style="background:#ffffff;border-radius:16px;padding:24px">${inner}</div>
@@ -110,7 +124,11 @@ const wrap = (inner: string) => `<!doctype html><html lang="es"><body style="mar
 </div></body></html>`
 
 const button = (url: string, label: string) =>
-  `<p style="margin:20px 0 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#1e6b45;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px">${escapeHtml(label)}</a></p>`
+  `<p style="margin:20px 0 0"><a href="${escapeHtml(
+    url
+  )}" style="display:inline-block;background:#1e6b45;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px">${escapeHtml(
+    label
+  )}</a></p>`
 
 export type DeliveredEmailData = {
   display_id: number | string
@@ -124,9 +142,7 @@ export function renderOrderDelivered(data: DeliveredEmailData): Email {
   const name = data.customer_name?.trim()
   const hello = name ? `Hola ${name}` : "Hola"
   const who = data.recipient_name?.trim()
-  const line = who
-    ? `Tu regalo para ${who} ya llegó a destino.`
-    : "Tu regalo ya llegó a destino."
+  const line = who ? `Tu regalo para ${who} ya llegó a destino.` : "Tu regalo ya llegó a destino."
   const html = wrap(
     `<h1 style="font-size:22px;margin:0 0 12px">¡Tu regalo llegó!</h1>
 <p>${escapeHtml(hello)}. ${escapeHtml(line)} Es el pedido <strong>#${escapeHtml(String(data.display_id))}</strong>.</p>
@@ -157,7 +173,9 @@ export function renderOrderThanks(data: ThanksEmailData): Email {
     : ""
   const html = wrap(
     `<h1 style="font-size:22px;margin:0 0 12px">Gracias por tu compra</h1>
-<p>${escapeHtml(hello)}. Gracias por elegirnos para tu pedido <strong>#${escapeHtml(String(data.display_id))}</strong>. Nos alegra haber sido parte de tu regalo.</p>${welcome}
+<p>${escapeHtml(hello)}. Gracias por elegirnos para tu pedido <strong>#${escapeHtml(
+      String(data.display_id)
+    )}</strong>. Nos alegra haber sido parte de tu regalo.</p>${welcome}
 <p>Si querés, guardá a las personas importantes y sus fechas en tu cuenta, y te avisamos antes de cada cumpleaños.</p>${
       data.storefront_url ? button(`${data.storefront_url}/ar/asistente`, "Buscar otro regalo") : ""
     }`
@@ -169,7 +187,11 @@ export function renderOrderThanks(data: ThanksEmailData): Email {
   ]
     .filter(Boolean)
     .join("\n")
-  return { subject: data.welcome ? "Gracias por tu compra y bienvenido a RegalarIA" : "Gracias por tu compra", html, text }
+  return {
+    subject: data.welcome ? "Gracias por tu compra y bienvenido a RegalarIA" : "Gracias por tu compra",
+    html,
+    text,
+  }
 }
 
 export type PasswordResetEmailData = { url: string; minutes: number }

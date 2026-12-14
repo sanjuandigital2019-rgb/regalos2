@@ -1,4 +1,10 @@
-import { accountRequiredToBuy, DEFAULT_MIN_SINGLE_PRICE, isBelowSingleMinimum, minSingleItemPrice, singleMinimumMessage } from "../sale-rules"
+import {
+  accountRequiredToBuy,
+  DEFAULT_MIN_SINGLE_PRICE,
+  isBelowSingleMinimum,
+  minSingleItemPrice,
+  singleMinimumMessage,
+} from "../sale-rules"
 
 describe("minimo para comprar suelto", () => {
   it("por defecto es $10.000", () => {

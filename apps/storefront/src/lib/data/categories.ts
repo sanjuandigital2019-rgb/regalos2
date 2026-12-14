@@ -1,49 +1,17 @@
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
-import { getCacheOptions } from "./cookies"
+import "server-only"
 
-export const listCategories = async (query?: Record<string, unknown>) => {
-  const next = {
-    ...(await getCacheOptions("categories")),
-  }
+import { HttpTypes } from "@lib/store-types"
+import { allCategories, allProducts } from "@server/store/catalog"
 
-  const limit = query?.limit || 100
-
-  return sdk.client
-    .fetch<{ product_categories: HttpTypes.StoreProductCategory[] }>(
-      "/store/product-categories",
-      {
-        query: {
-          fields:
-            "*category_children, *products, *parent_category, *parent_category.parent_category",
-          limit,
-          ...query,
-        },
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ product_categories }) => product_categories)
+export const listCategories = async (_query?: Record<string, unknown>): Promise<HttpTypes.StoreProductCategory[]> => {
+  return allCategories()
 }
 
+/** Categoria por su ruta (la ultima parte es el handle), con sus productos. */
 export const getCategoryByHandle = async (categoryHandle: string[]) => {
-  const handle = `${categoryHandle.join("/")}`
-
-  const next = {
-    ...(await getCacheOptions("categories")),
-  }
-
-  return sdk.client
-    .fetch<HttpTypes.StoreProductCategoryListResponse>(
-      `/store/product-categories`,
-      {
-        query: {
-          fields: "*category_children, *products",
-          handle,
-        },
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ product_categories }) => product_categories[0])
+  const handle = categoryHandle[categoryHandle.length - 1]
+  const category = (await allCategories()).find((c) => c.handle === handle)
+  if (!category) return undefined
+  const products = (await allProducts()).filter((p) => p.categories?.some((c) => c.id === category.id))
+  return { ...category, products }
 }

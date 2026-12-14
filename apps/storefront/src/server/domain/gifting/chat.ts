@@ -12,7 +12,13 @@ export type ChatCatalogItem = {
   description?: string | null
 }
 
-export type ChatBox = { name: string; max_items: number; max_extras: number; max_message_length: number; box_price: number }
+export type ChatBox = {
+  name: string
+  max_items: number
+  max_extras: number
+  max_message_length: number
+  box_price: number
+}
 
 export type ChatProductCard = { handle: string; title: string; price: number }
 
@@ -67,7 +73,11 @@ export function buildChatSystem(input: { boxes: ChatBox[]; catalog: ChatCatalogI
     ? input.boxes
         .map(
           (b) =>
-            `- Caja ${b.name.toLowerCase()}: hasta ${b.max_items} productos y ${b.max_extras} extras, dedicatoria de hasta ${b.max_message_length} caracteres, la caja sola cuesta ${pesos(b.box_price)}.`
+            `- Caja ${b.name.toLowerCase()}: hasta ${b.max_items} productos y ${
+              b.max_extras
+            } extras, dedicatoria de hasta ${b.max_message_length} caracteres, la caja sola cuesta ${pesos(
+              b.box_price
+            )}.`
         )
         .join("\n")
     : "- (No hay tamaños cargados ahora.)"

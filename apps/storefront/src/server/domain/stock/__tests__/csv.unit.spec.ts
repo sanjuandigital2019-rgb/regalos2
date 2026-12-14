@@ -27,9 +27,7 @@ describe("parseStockCsv", () => {
   })
 
   it("avisa si faltan columnas o la planilla esta vacia", () => {
-    expect(parseStockCsv("sku;cantidad\nA;1").errors).toEqual([
-      { line: 1, message: "Faltan columnas: punto." },
-    ])
+    expect(parseStockCsv("sku;cantidad\nA;1").errors).toEqual([{ line: 1, message: "Faltan columnas: punto." }])
     expect(parseStockCsv("  \n").errors).toEqual([{ line: 1, message: "La planilla está vacía." }])
   })
 })

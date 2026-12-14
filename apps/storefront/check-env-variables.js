@@ -1,22 +1,26 @@
 const c = require("ansi-colors")
 
 /**
- * La tienda no arranca ni se construye sin su backend: no hay catalogo de
- * muestra ni modo demo. Mejor un build que falla que una tienda que no vende.
+ * La tienda no arranca ni se construye sin lo minimo. En el deploy de
+ * produccion de Vercel ademas exige lo que hace falta para cobrar y entregar:
+ * mejor un build que falla que una tienda que no vende.
  */
-const requiredEnvs = [
-  {
-    key: "NEXT_PUBLIC_MEDUSA_BACKEND_URL",
-    description: "URL del backend de Medusa, por ejemplo https://api.regalaria.com.ar",
-  },
-  {
-    key: "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY",
-    description: "Clave publicable (pk_...) del canal de venta, desde el panel: Configuracion > Claves publicables",
-  },
-  {
-    key: "NEXT_PUBLIC_BASE_URL",
-    description: "URL publica de la tienda, por ejemplo https://regalaria.com.ar",
-  },
+const always = [
+  { key: "DATABASE_URL", description: "Conexion a Postgres (Supabase: Connect > Session pooler)" },
+  { key: "SESSION_SECRET", description: "Clave larga al azar para firmar sesiones y cotizaciones" },
+  { key: "NEXT_PUBLIC_BASE_URL", description: "URL publica de la tienda, por ejemplo https://regalaria.com.ar" },
+]
+
+const production = [
+  { key: "GIFT_CODE_SECRET", description: "Clave larga al azar para el QR del regalo" },
+  { key: "CRON_SECRET", description: "Clave larga al azar para las tareas programadas de Vercel" },
+  { key: "MERCADOPAGO_ACCESS_TOKEN", description: "Access token de produccion de Mercado Pago" },
+  { key: "MERCADOPAGO_WEBHOOK_SECRET", description: "Clave secreta de las notificaciones de Mercado Pago" },
+  { key: "RESEND_API_KEY", description: "Clave de Resend para mandar mails" },
+  { key: "RESEND_FROM", description: "Remitente de los mails, por ejemplo RegalarIA <hola@regalaria.com.ar>" },
+  { key: "GOOGLE_MAPS_API_KEY", description: "Clave de Google Maps (Geocoding API) para ubicar direcciones" },
+  { key: "SUPABASE_URL", description: "URL del proyecto de Supabase, para las fotos" },
+  { key: "SUPABASE_SERVICE_ROLE_KEY", description: "Clave service_role de Supabase, para subir fotos" },
 ]
 
 const isLocal = (url) => {
@@ -29,20 +33,20 @@ const isLocal = (url) => {
 }
 
 function problems() {
-  const list = requiredEnvs
-    .filter((env) => !process.env[env.key])
-    .map((env) => `${c.bold(env.key)}: ${env.description}`)
+  const isProduction = process.env.VERCEL_ENV === "production"
+  const required = isProduction ? [...always, ...production] : always
+  const list = required.filter((env) => !process.env[env.key]).map((env) => `${c.bold(env.key)}: ${env.description}`)
 
-  // En produccion las URLs publicas van con https (salvo un build local o de CI contra localhost)
-  if (process.env.NODE_ENV === "production") {
-    for (const key of ["NEXT_PUBLIC_MEDUSA_BACKEND_URL", "NEXT_PUBLIC_BASE_URL"]) {
-      const value = process.env[key]
-      if (!value || isLocal(value)) continue
-      try {
-        if (new URL(value).protocol !== "https:") list.push(`${c.bold(key)} tiene que usar https.`)
-      } catch {
-        list.push(`${c.bold(key)} no es una URL valida.`)
-      }
+  for (const key of ["SESSION_SECRET", "GIFT_CODE_SECRET", "CRON_SECRET"]) {
+    const value = process.env[key]
+    if (value && value.length < 32) list.push(`${c.bold(key)} tiene que tener 32 caracteres o mas.`)
+  }
+  if (isProduction) {
+    const base = process.env.NEXT_PUBLIC_BASE_URL
+    if (base && !isLocal(base) && !base.startsWith("https://"))
+      list.push(`${c.bold("NEXT_PUBLIC_BASE_URL")} tiene que usar https.`)
+    if ((process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").startsWith("TEST-")) {
+      list.push(`${c.bold("MERCADOPAGO_ACCESS_TOKEN")} es de prueba: en produccion va el de produccion (APP_USR-...).`)
     }
   }
   return list
@@ -54,7 +58,7 @@ function checkEnvVariables() {
 
   console.error(c.red.bold("\nFalta configurar la tienda:\n"))
   list.forEach((p) => console.error(`  - ${p}`))
-  console.error(c.yellow("\nCargalas en .env.local (desarrollo) o en las variables del hosting.\n"))
+  console.error(c.yellow("\nCargalas en .env.local (desarrollo) o en Vercel > Settings > Environment Variables.\n"))
   process.exit(1)
 }
 

@@ -43,13 +43,9 @@ describe("planAdjustment", () => {
         [{ inventory_item_id: "choco", location_id: "centro", mode: "set", quantity: 1 }],
         () => "Chocolate"
       ).errors
-    ).toEqual([
-      "Chocolate: hay 2 unidades reservadas por pedidos; el stock no puede bajar a 1.",
-    ])
+    ).toEqual(["Chocolate: hay 2 unidades reservadas por pedidos; el stock no puede bajar a 1."])
     expect(
-      planAdjustment(levels, [
-        { inventory_item_id: "choco", location_id: "norte", mode: "add", quantity: -6 },
-      ]).errors
+      planAdjustment(levels, [{ inventory_item_id: "choco", location_id: "norte", mode: "add", quantity: -6 }]).errors
     ).toEqual(["choco: el stock no puede quedar negativo (quedaría en -1)."])
   })
 
@@ -76,10 +72,14 @@ describe("planTransfer", () => {
   })
 
   it("solo transfiere lo disponible, sin tocar lo reservado", () => {
-    const plan = planTransfer(levels, "centro", "norte", [{ inventory_item_id: "choco", quantity: 9 }], () => "Chocolate")
-    expect(plan.errors).toEqual([
-      "Chocolate: hay 8 disponibles en el origen y se quieren transferir 9.",
-    ])
+    const plan = planTransfer(
+      levels,
+      "centro",
+      "norte",
+      [{ inventory_item_id: "choco", quantity: 9 }],
+      () => "Chocolate"
+    )
+    expect(plan.errors).toEqual(["Chocolate: hay 8 disponibles en el origen y se quieren transferir 9."])
     expect(plan.changes).toEqual([])
   })
 

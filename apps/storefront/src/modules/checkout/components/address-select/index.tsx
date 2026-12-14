@@ -4,23 +4,16 @@ import { clx } from "@modules/common/components/ui"
 import { Fragment, useMemo } from "react"
 
 import compareAddresses from "@lib/util/compare-addresses"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import Radio from "@modules/common/components/radio"
 
 type AddressSelectProps = {
   addresses: HttpTypes.StoreCustomerAddress[]
   addressInput: HttpTypes.StoreCartAddress | null
-  onSelect: (
-    address: HttpTypes.StoreCartAddress | undefined,
-    email?: string
-  ) => void
+  onSelect: (address: HttpTypes.StoreCartAddress | undefined, email?: string) => void
 }
 
-const AddressSelect = ({
-  addresses,
-  addressInput,
-  onSelect,
-}: AddressSelectProps) => {
+const AddressSelect = ({ addresses, addressInput, onSelect }: AddressSelectProps) => {
   const handleSelect = (id: string) => {
     const savedAddress = addresses.find((a) => a.id === id)
     if (savedAddress) {
@@ -42,9 +35,7 @@ const AddressSelect = ({
           {({ open }) => (
             <>
               <span className="block truncate">
-                {selectedAddress
-                  ? selectedAddress.address_1
-                  : "Elegí una dirección"}
+                {selectedAddress ? selectedAddress.address_1 : "Elegí una dirección"}
               </span>
               <ChevronUpDown
                 className={clx("transition-rotate duration-200", {
@@ -54,12 +45,7 @@ const AddressSelect = ({
             </>
           )}
         </Listbox.Button>
-        <Transition
-          as={Fragment}
-          leave="transition ease-in duration-100"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
+        <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
           <Listbox.Options
             className="absolute z-20 w-full overflow-auto text-small-regular bg-white border border-top-0 max-h-60 focus:outline-none sm:text-sm"
             data-testid="shipping-address-options"
@@ -73,25 +59,16 @@ const AddressSelect = ({
                   data-testid="shipping-address-option"
                 >
                   <div className="flex gap-x-4 items-start">
-                    <Radio
-                      checked={selectedAddress?.id === address.id}
-                      data-testid="shipping-address-radio"
-                    />
+                    <Radio checked={selectedAddress?.id === address.id} data-testid="shipping-address-radio" />
                     <div className="flex flex-col">
                       <span className="text-left text-base-semi">
                         {address.first_name} {address.last_name}
                       </span>
-                      {address.company && (
-                        <span className="text-small-regular text-ui-fg-base">
-                          {address.company}
-                        </span>
-                      )}
+                      {address.company && <span className="text-small-regular text-ui-fg-base">{address.company}</span>}
                       <div className="flex flex-col text-left text-base-regular mt-2">
                         <span>
                           {address.address_1}
-                          {address.address_2 && (
-                            <span>, {address.address_2}</span>
-                          )}
+                          {address.address_2 && <span>, {address.address_2}</span>}
                         </span>
                         <span>
                           {address.postal_code}, {address.city}

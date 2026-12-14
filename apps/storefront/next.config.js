@@ -2,25 +2,10 @@ const checkEnvVariables = require("./check-env-variables")
 
 checkEnvVariables()
 
-/**
- * Medusa Cloud-related environment variables
- */
-const S3_HOSTNAME = process.env.MEDUSA_CLOUD_S3_HOSTNAME
-const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
-
 const isProduction = process.env.NODE_ENV === "production"
 
-const origin = (url) => {
-  try {
-    return new URL(url).origin
-  } catch {
-    return ""
-  }
-}
-const BACKEND_ORIGIN = origin(process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL)
-
 /**
- * Politica de contenido: la tienda solo carga codigo propio y habla con su backend.
+ * Politica de contenido: la tienda solo carga codigo propio y habla con su propio servidor.
  * Los scripts admiten 'unsafe-inline' porque Next los inyecta en paginas que se
  * generan sin nonce; el resto (frames, objetos, formularios, base) va cerrado.
  */
@@ -31,7 +16,7 @@ const contentSecurityPolicy = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:" + (isProduction ? "" : " http:"),
   "media-src 'self' data: blob: https:",
-  `connect-src 'self' ${BACKEND_ORIGIN}`.trim(),
+  "connect-src 'self'",
   "frame-src 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -50,9 +35,7 @@ const securityHeaders = [
   // La tienda no usa camara, microfono, ubicacion ni pagos del navegador
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-  ...(isProduction
-    ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]
-    : []),
+  ...(isProduction ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
 ]
 
 /**
@@ -63,6 +46,10 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
+  },
+  experimental: {
+    // Fotos del panel: hasta 5 MB cada una (upload-guard las vuelve a controlar)
+    serverActions: { bodySizeLimit: "6mb" },
   },
   logging: {
     fetches: {
@@ -78,21 +65,8 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.s3.*.amazonaws.com",
+        hostname: "*.supabase.co",
       },
-      {
-        protocol: "https",
-        hostname: "*.s3.amazonaws.com",
-      },
-      ...(S3_HOSTNAME && S3_PATHNAME
-        ? [
-            {
-              protocol: "https",
-              hostname: S3_HOSTNAME,
-              pathname: S3_PATHNAME,
-            },
-          ]
-        : []),
     ],
   },
 }

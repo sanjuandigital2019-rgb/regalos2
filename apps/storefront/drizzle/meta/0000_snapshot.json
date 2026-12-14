@@ -1,5 +1,5 @@
 {
-  "id": "1cb8944c-c152-4ad2-b1c8-dfce30fdd50c",
+  "id": "06cd4749-568a-426b-8e92-00ba3a5b677a",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1708,8 +1708,8 @@
           "method": "btree",
           "with": {}
         },
-        "order_cart_unique": {
-          "name": "order_cart_unique",
+        "order_cart_live_unique": {
+          "name": "order_cart_live_unique",
           "columns": [
             {
               "expression": "cart_id",
@@ -1719,6 +1719,7 @@
             }
           ],
           "isUnique": true,
+          "where": "status in ('pending_payment', 'paid')",
           "concurrently": false,
           "method": "btree",
           "with": {}

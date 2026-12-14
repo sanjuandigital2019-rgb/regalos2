@@ -9,7 +9,7 @@ import { createHmac, timingSafeEqual } from "crypto"
 
 export type QuotePayload = {
   cart_id: string
-  /** Stock location del punto que despacha */
+  /** Punto aliado que despacha */
   location_id: string
   amount: number
   /** Vence a los QUOTE_TTL_MS: despues hay que volver a cotizar */
@@ -28,15 +28,12 @@ export type QuotePayload = {
 
 export const QUOTE_TTL_MS = 6 * 60 * 60 * 1000
 
-/** Clave para firmar: la misma de los codigos de regalo no; una derivada de JWT_SECRET. */
+/** Clave para firmar: la misma de los codigos de regalo no; una derivada de SESSION_SECRET. */
 function secret(env: Record<string, string | undefined> = process.env): string {
-  const base = env.JWT_SECRET
+  const base = env.SESSION_SECRET
   if (!base) {
     if (env.NODE_ENV === "production") {
-      throw new AppError(
-        AppError.Types.UNEXPECTED_STATE,
-        "Falta JWT_SECRET para firmar las cotizaciones de envío."
-      )
+      throw new AppError(AppError.Types.UNEXPECTED_STATE, "Falta SESSION_SECRET para firmar las cotizaciones de envío.")
     }
     return "solo-desarrollo-cotizaciones"
   }

@@ -1,31 +1,25 @@
 "use server"
 
-import { sdk } from "@lib/config"
-import medusaError from "@lib/util/medusa-error"
-import { revalidateTag } from "next/cache"
-import { getAuthHeaders, getCacheTag } from "./cookies"
-import { getOrSetCart } from "./cart"
 import { BoxQuote, BoxRequest, BoxSize, BuilderProduct } from "@lib/util/gift-box"
-import { deleteLineItem } from "./cart"
-import { listProducts } from "./products"
+import { db } from "@server/db"
+import { errorMessage } from "@server/http/errors"
+import { loadBoxSizes, quoteBox } from "@server/store/gift-box"
+import { allProducts } from "@server/store/catalog"
+import { addGiftBoxToCart as addBox, deleteLineItem } from "./cart"
 
 /** Tamaños de caja activos, con el precio de la caja fisica. */
 export async function getBoxSizes(): Promise<BoxSize[]> {
   try {
-    const { box_sizes } = await sdk.client.fetch<{ box_sizes: BoxSize[] }>("/store/gifting/box-sizes", {
-      cache: "no-store",
-    })
-    return box_sizes
+    return await loadBoxSizes(db())
   } catch {
     return []
   }
 }
 
 /** Productos que se pueden poner en una caja: productos, extras y tarjetas. */
-export async function getBuilderProducts(countryCode: string): Promise<BuilderProduct[]> {
-  const { response } = await listProducts({ countryCode, queryParams: { limit: 100 } })
+export async function getBuilderProducts(_countryCode: string): Promise<BuilderProduct[]> {
   const products: BuilderProduct[] = []
-  for (const product of response.products) {
+  for (const product of await allProducts()) {
     const kind = product.metadata?.gift_kind
     const variant = product.variants?.[0]
     const price = variant?.calculated_price?.calculated_amount
@@ -38,8 +32,8 @@ export async function getBuilderProducts(countryCode: string): Promise<BuilderPr
       thumbnail: product.thumbnail ?? null,
       kind,
       price,
-      currency_code: variant.calculated_price?.currency_code ?? "ars",
-      available: variant.manage_inventory ? (variant.inventory_quantity ?? 0) : Number.MAX_SAFE_INTEGER,
+      currency_code: "ars",
+      available: variant.manage_inventory ? variant.inventory_quantity ?? 0 : Number.MAX_SAFE_INTEGER,
     })
   }
   return products.sort((a, b) => a.title.localeCompare(b.title, "es"))
@@ -47,33 +41,27 @@ export async function getBuilderProducts(countryCode: string): Promise<BuilderPr
 
 /** Valida la caja y calcula el precio final en el servidor. */
 export async function quoteGiftBox(body: BoxRequest): Promise<BoxQuote> {
-  return sdk.client
-    .fetch<{ quote: BoxQuote }>("/store/gifting/box/quote", { method: "POST", body, cache: "no-store" })
-    .then(({ quote }) => quote)
-    .catch(medusaError)
+  try {
+    return (await quoteBox(db(), {
+      size_code: String(body?.size_code ?? ""),
+      lines: (body?.lines ?? [])
+        .slice(0, 30)
+        .map((l) => ({ variant_id: String(l.variant_id), quantity: Number(l.quantity) })),
+      message: typeof body?.message === "string" ? body.message.slice(0, 1000) : null,
+    })) as unknown as BoxQuote
+  } catch (e) {
+    throw new Error(errorMessage(e, "No pudimos calcular la caja."))
+  }
 }
 
 export async function addGiftBoxToCart(countryCode: string, body: BoxRequest) {
-  const cart = await getOrSetCart(countryCode)
-  if (!cart) {
-    throw new Error("No se pudo crear el carrito.")
-  }
-  await sdk.client
-    .fetch(`/store/carts/${cart.id}/gift-box`, {
-      method: "POST",
-      body,
-      headers: { ...(await getAuthHeaders()) },
-    })
-    .then(async () => {
-      revalidateTag(await getCacheTag("carts"))
-      revalidateTag(await getCacheTag("fulfillment"))
-    })
-    .catch(medusaError)
+  const { error } = await addBox({ countryCode, ...body, message: body.message ?? null })
+  if (error) throw new Error(error)
 }
 
 /** Quita del carrito la caja entera: la caja fisica y todo lo que lleva adentro. */
 export async function removeGiftBox(lineIds: string[]) {
-  for (const lineId of lineIds) {
-    await deleteLineItem(lineId)
+  for (const lineId of (lineIds ?? []).slice(0, 60)) {
+    await deleteLineItem(String(lineId)).catch(() => {})
   }
 }

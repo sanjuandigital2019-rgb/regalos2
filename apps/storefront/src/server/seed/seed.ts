@@ -24,10 +24,38 @@ type ProductSeed = {
   stock: Record<PointKey, number>
 }
 
-const POINTS: { key: PointKey; name: string; address: string; lat: number; lng: number; hours: [number, number, string, string][] }[] = [
-  { key: "centro", name: "Punto Centro", address: "Av. Corrientes 1200, CABA", lat: -34.6037, lng: -58.3816, hours: [[1, 6, "09:00", "20:00"]] },
-  { key: "norte", name: "Punto Norte", address: "Av. Cabildo 2000, CABA", lat: -34.5627, lng: -58.4563, hours: [[0, 6, "10:00", "21:00"]] },
-  { key: "sur", name: "Punto Sur", address: "Av. Montes de Oca 800, CABA", lat: -34.6448, lng: -58.3796, hours: [[1, 5, "09:00", "18:00"]] },
+const POINTS: {
+  key: PointKey
+  name: string
+  address: string
+  lat: number
+  lng: number
+  hours: [number, number, string, string][]
+}[] = [
+  {
+    key: "centro",
+    name: "Punto Centro",
+    address: "Av. Corrientes 1200, CABA",
+    lat: -34.6037,
+    lng: -58.3816,
+    hours: [[1, 6, "09:00", "20:00"]],
+  },
+  {
+    key: "norte",
+    name: "Punto Norte",
+    address: "Av. Cabildo 2000, CABA",
+    lat: -34.5627,
+    lng: -58.4563,
+    hours: [[0, 6, "10:00", "21:00"]],
+  },
+  {
+    key: "sur",
+    name: "Punto Sur",
+    address: "Av. Montes de Oca 800, CABA",
+    lat: -34.6448,
+    lng: -58.3796,
+    hours: [[1, 5, "09:00", "18:00"]],
+  },
 ]
 
 const BOX_SIZES = [
@@ -44,8 +72,10 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
 
-const isEmpty = async (db: Db, table: typeof s.deliveryRate | typeof s.deliveryWindow | typeof s.product | typeof s.staffUser) =>
-  (await db.select({ n: count() }).from(table))[0].n === 0
+const isEmpty = async (
+  db: Db,
+  table: typeof s.deliveryRate | typeof s.deliveryWindow | typeof s.product | typeof s.staffUser
+) => (await db.select({ n: count() }).from(table))[0].n === 0
 
 /**
  * Datos iniciales. Se puede correr las veces que haga falta: cada parte se
@@ -87,9 +117,17 @@ export async function seed(db: Db, opts: { sample: boolean; env?: Record<string,
   }
 
   const loaded = new Set(
-    (await db.select({ date: s.deliveryHoliday.date }).from(s.deliveryHoliday).where(inArray(s.deliveryHoliday.date, HOLIDAYS.map((h) => h.date)))).map(
-      (h) => h.date
-    )
+    (
+      await db
+        .select({ date: s.deliveryHoliday.date })
+        .from(s.deliveryHoliday)
+        .where(
+          inArray(
+            s.deliveryHoliday.date,
+            HOLIDAYS.map((h) => h.date)
+          )
+        )
+    ).map((h) => h.date)
   )
   const missing = HOLIDAYS.filter((h) => !loaded.has(h.date))
   if (missing.length) {
@@ -134,12 +172,22 @@ async function seedSample(db: Db, env: Record<string, string | undefined>, log: 
     for (const p of POINTS) {
       const id = newId("ppt")
       pointIds[p.key] = id
-      await tx.insert(s.partnerPoint).values({ id, name: p.name, address: p.address, latitude: p.lat, longitude: p.lng })
-      await tx.insert(s.partnerPointOpeningHour).values(
-        p.hours.flatMap(([from, to, opensAt, closesAt]) =>
-          Array.from({ length: to - from + 1 }, (_, i) => ({ id: newId("ppoh"), pointId: id, weekday: from + i, opensAt, closesAt }))
+      await tx
+        .insert(s.partnerPoint)
+        .values({ id, name: p.name, address: p.address, latitude: p.lat, longitude: p.lng })
+      await tx
+        .insert(s.partnerPointOpeningHour)
+        .values(
+          p.hours.flatMap(([from, to, opensAt, closesAt]) =>
+            Array.from({ length: to - from + 1 }, (_, i) => ({
+              id: newId("ppoh"),
+              pointId: id,
+              weekday: from + i,
+              opensAt,
+              closesAt,
+            }))
+          )
         )
-      )
     }
 
     const categoryIds = new Map<string, string>()
@@ -174,7 +222,7 @@ async function seedSample(db: Db, env: Record<string, string | undefined>, log: 
         title: p.title,
         sku: p.sku,
         price: p.price,
-        options: { "Presentación": "Única" },
+        options: { Presentación: "Única" },
         manageInventory: p.kind !== "card",
       })
       if (p.kind !== "card") {
@@ -202,5 +250,7 @@ async function seedSample(db: Db, env: Record<string, string | undefined>, log: 
       await tx.insert(s.giftCombo).values(combos.map((c) => ({ id: newId("gcmb"), ...c })))
     }
   })
-  log(`Datos de muestra: ${POINTS.length} puntos, ${products.length} productos con stock, ${BOX_SIZES.length} cajas y combos.`)
+  log(
+    `Datos de muestra: ${POINTS.length} puntos, ${products.length} productos con stock, ${BOX_SIZES.length} cajas y combos.`
+  )
 }

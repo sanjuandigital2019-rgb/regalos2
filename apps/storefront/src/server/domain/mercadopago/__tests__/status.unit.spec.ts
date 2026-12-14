@@ -23,7 +23,9 @@ describe("verifySignature", () => {
   })
   it("rechaza si cambia el id, la clave o falta la firma", () => {
     expect(verifySignature({ secret, signatureHeader: header, requestId: "req-1", dataId: "otro" })).toBe(false)
-    expect(verifySignature({ secret: "otra", signatureHeader: header, requestId: "req-1", dataId: "abc123" })).toBe(false)
+    expect(verifySignature({ secret: "otra", signatureHeader: header, requestId: "req-1", dataId: "abc123" })).toBe(
+      false
+    )
     expect(verifySignature({ secret, requestId: "req-1", dataId: "abc123" })).toBe(false)
     expect(verifySignature({ secret, signatureHeader: "basura", requestId: "req-1", dataId: "abc123" })).toBe(false)
   })

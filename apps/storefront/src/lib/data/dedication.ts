@@ -1,22 +1,18 @@
 "use server"
 
-import { sdk } from "@lib/config"
-import { clientIpHeaders } from "@lib/util/client-ip"
+import { allowAiCall } from "@server/ai/limits"
+import { db } from "@server/db"
+import { clientIp } from "@server/http/client-ip"
+import { dedicationsEnabled, writeDedication } from "@server/lib/dedication-ai"
+import { StoreDedication } from "@server/validators/gifting"
 
 export type DedicationTone = "carinoso" | "divertido" | "emotivo" | "formal"
 
 export type DedicationResult = { message: string } | { error: string }
 
-/** Si la tienda puede escribir dedicatorias con IA (hay clave configurada en el backend). */
+/** Si la tienda puede escribir dedicatorias con IA (hay clave configurada). */
 export async function getDedicationEnabled(): Promise<boolean> {
-  try {
-    const { enabled } = await sdk.client.fetch<{ enabled: boolean }>("/store/gifting/dedication", {
-      cache: "no-store",
-    })
-    return enabled
-  } catch {
-    return false
-  }
+  return dedicationsEnabled()
 }
 
 /** Pide una dedicatoria. Devuelve el error como dato: los errores lanzados no llegan con su mensaje a la pantalla. */
@@ -28,29 +24,37 @@ export async function suggestDedication(input: {
   draft?: string
   max_length: number
 }): Promise<DedicationResult> {
+  if (!dedicationsEnabled()) {
+    return { error: "Las dedicatorias con IA no están disponibles ahora. Podés escribirla vos." }
+  }
+  const parsed = StoreDedication.safeParse({
+    tone: input?.tone,
+    about: String(input?.about ?? "").trim() || null,
+    items: (Array.isArray(input?.items) ? input.items : []).slice(0, 12).map((i) => String(i).slice(0, 80)),
+    draft:
+      String(input?.draft ?? "")
+        .trim()
+        .slice(0, 300) || null,
+    max_length: Math.min(300, Math.max(60, Number(input?.max_length) || 160)),
+  })
+  if (!parsed.success) {
+    return { error: "Revisá lo que escribiste sobre la persona: es muy largo." }
+  }
   try {
-    const { message } = await sdk.client.fetch<{ message: string }>("/store/gifting/dedication", {
-      method: "POST",
-      body: {
-        tone: input.tone,
-        about: input.about.trim() || null,
-        items: input.items.slice(0, 12),
-        draft: input.draft?.trim().slice(0, 300) || null,
-        max_length: Math.min(300, Math.max(60, input.max_length)),
-      },
-      headers: await clientIpHeaders(),
-      cache: "no-store",
+    if (!(await allowAiCall(db(), await clientIp()))) {
+      return { error: "Pediste varias dedicatorias seguidas. Esperá un momento y probá de nuevo." }
+    }
+    const body = parsed.data
+    const message = await writeDedication({
+      tone: body.tone,
+      about: body.about ?? null,
+      items: body.items ?? [],
+      draft: body.draft ?? null,
+      max_length: body.max_length,
     })
     return { message }
   } catch (error) {
-    const status = (error as { status?: number }).status
-    const detail = (error as { message?: string }).message
-    if (status === 429) {
-      return { error: "Pediste varias dedicatorias seguidas. Esperá un momento y probá de nuevo." }
-    }
-    if (status === 503) {
-      return { error: "Las dedicatorias con IA no están disponibles ahora. Podés escribirla vos." }
-    }
-    return { error: detail && status && status < 500 ? detail : "No pudimos escribir la dedicatoria. Probá de nuevo." }
+    console.error("No se pudo escribir la dedicatoria:", (error as Error).message)
+    return { error: "No pudimos escribir la dedicatoria. Probá de nuevo." }
   }
 }

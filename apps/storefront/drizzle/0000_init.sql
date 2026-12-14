@@ -452,7 +452,7 @@ CREATE INDEX "notification_created_idx" ON "notification" USING btree ("created_
 CREATE INDEX "order_customer_idx" ON "orders" USING btree ("customer_id");--> statement-breakpoint
 CREATE INDEX "order_status_idx" ON "orders" USING btree ("status");--> statement-breakpoint
 CREATE INDEX "order_created_idx" ON "orders" USING btree ("created_at");--> statement-breakpoint
-CREATE UNIQUE INDEX "order_cart_unique" ON "orders" USING btree ("cart_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "order_cart_live_unique" ON "orders" USING btree ("cart_id") WHERE status in ('pending_payment', 'paid');--> statement-breakpoint
 CREATE INDEX "order_item_order_idx" ON "order_item" USING btree ("order_id");--> statement-breakpoint
 CREATE INDEX "opening_hour_point_idx" ON "partner_point_opening_hour" USING btree ("point_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "payment_provider_unique" ON "payment" USING btree ("provider","provider_payment_id");--> statement-breakpoint

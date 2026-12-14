@@ -28,7 +28,9 @@ export function isBelowSingleMinimum(input: {
 }
 
 export const singleMinimumMessage = (min: number) =>
-  `Los productos de menos de $${min.toLocaleString("es-AR")} se compran dentro de una caja de regalo. Armá una caja para sumarlo.`
+  `Los productos de menos de $${min.toLocaleString(
+    "es-AR"
+  )} se compran dentro de una caja de regalo. Armá una caja para sumarlo.`
 
 /**
  * Si hace falta una cuenta para pagar. Por defecto si: se explora y se arma el

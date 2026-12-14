@@ -19,11 +19,7 @@ export type ReplenishmentLine = {
 }
 
 /** Umbral que aplica a un item en un punto: el del punto o, si no hay, el general. */
-export function resolveThreshold(
-  thresholds: Threshold[],
-  itemId: string,
-  locationId: string
-): Threshold | null {
+export function resolveThreshold(thresholds: Threshold[], itemId: string, locationId: string): Threshold | null {
   return (
     thresholds.find((t) => t.inventory_item_id === itemId && t.location_id === locationId) ??
     thresholds.find((t) => t.inventory_item_id === itemId && t.location_id === null) ??
@@ -53,9 +49,7 @@ export function computeReplenishment(
       if (!threshold || threshold.min_quantity <= 0) {
         continue
       }
-      const level = levels.find(
-        (l) => l.inventory_item_id === itemId && l.location_id === locationId
-      )
+      const level = levels.find((l) => l.inventory_item_id === itemId && l.location_id === locationId)
       const qty = level ? available(level) : 0
       if (qty < threshold.min_quantity) {
         const target = Math.max(threshold.target_quantity, threshold.min_quantity)

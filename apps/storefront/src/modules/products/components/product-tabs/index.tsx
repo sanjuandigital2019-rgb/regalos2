@@ -1,7 +1,7 @@
 "use client"
 
 import FastDelivery from "@modules/common/icons/fast-delivery"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 
 import { describeGiftTag, GiftVocabulary } from "@lib/util/gift-tags"
 import Accordion from "./accordion"

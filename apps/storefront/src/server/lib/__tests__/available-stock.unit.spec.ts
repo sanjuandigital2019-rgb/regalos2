@@ -26,9 +26,9 @@ describe("stock para el filtro del catalogo", () => {
   })
 
   it("con varios items de inventario, falta stock si falta uno", () => {
-    expect(
-      productInStock([{ manage_inventory: true, inventory_items: [item([level(5)]), item([level(0)])] }])
-    ).toBe(false)
+    expect(productInStock([{ manage_inventory: true, inventory_items: [item([level(5)]), item([level(0)])] }])).toBe(
+      false
+    )
   })
 
   it("sin manejo de inventario o con pedidos sin stock, siempre se puede comprar", () => {

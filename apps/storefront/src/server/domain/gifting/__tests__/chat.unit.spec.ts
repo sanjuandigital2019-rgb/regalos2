@@ -1,7 +1,14 @@
 import { buildChatSystem, resolveMentions, sanitizeHistory } from "../chat"
 
 const catalog = [
-  { handle: "chocolate-premium", title: "Chocolate Premium", price: 4500, category: "Chocolates y dulces", tags: ["Ocasión: Cumpleaños"], description: "Tableta 70%" },
+  {
+    handle: "chocolate-premium",
+    title: "Chocolate Premium",
+    price: 4500,
+    category: "Chocolates y dulces",
+    tags: ["Ocasión: Cumpleaños"],
+    description: "Tableta 70%",
+  },
   { handle: "vela", title: "Vela aromática", price: 6000, category: "Aromas", tags: [] },
 ]
 const boxes = [{ name: "Mediana", max_items: 3, max_extras: 3, max_message_length: 300, box_price: 2500 }]
@@ -20,7 +27,9 @@ describe("lo que sabe Chispa", () => {
   it("lleva los tamaños de caja y el catálogo en vivo", () => {
     expect(system).toContain("Caja mediana: hasta 3 productos y 3 extras")
     expect(system).toContain("hasta 300 caracteres")
-    expect(system).toContain("[[chocolate-premium]] Chocolate Premium | $4.500 | Chocolates y dulces | Ocasión: Cumpleaños | Tableta 70%")
+    expect(system).toContain(
+      "[[chocolate-premium]] Chocolate Premium | $4.500 | Chocolates y dulces | Ocasión: Cumpleaños | Tableta 70%"
+    )
   })
 
   it("reconoce lo que no sabe en vez de inventarlo", () => {
@@ -53,7 +62,10 @@ describe("historial de la conversación", () => {
   })
 
   it("se queda con los últimos 10 mensajes", () => {
-    const many = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 === 0 ? "user" : "assistant", content: `m${i}` })) as never[]
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: `m${i}`,
+    })) as never[]
     const out = sanitizeHistory(many)
     expect(out.length).toBeLessThanOrEqual(10)
     expect(out[out.length - 1].content).toBe("m28")

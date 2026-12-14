@@ -16,7 +16,8 @@ const secure = process.env.NODE_ENV === "production"
  * navegador solo las acepta con Secure, en la raiz y sin dominio, asi que un
  * subdominio no las puede pisar.
  */
-export const cookieName = (type: SubjectType) => `${secure ? "__Host-" : ""}rg_${type === "staff" ? "equipo" : "sesion"}`
+export const cookieName = (type: SubjectType) =>
+  `${secure ? "__Host-" : ""}rg_${type === "staff" ? "equipo" : "sesion"}`
 
 async function setSessionCookie(type: SubjectType, token: string) {
   ;(await cookies()).set(cookieName(type), token, {

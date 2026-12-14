@@ -3,7 +3,7 @@ import React from "react"
 import UnderlineLink from "@modules/common/components/interactive-link"
 
 import AccountNav from "../components/account-nav"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 
 interface AccountLayoutProps {
   customer: HttpTypes.StoreCustomer | null
@@ -25,8 +25,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
           <div>
             <h3 className="text-xl-semi mb-4">¿Tenés preguntas?</h3>
             <span className="txt-medium">
-              You can find frequently asked questions and answers on our
-              customer service page.
+              En atención al cliente están las preguntas frecuentes y cómo escribirnos.
             </span>
           </div>
           <div>

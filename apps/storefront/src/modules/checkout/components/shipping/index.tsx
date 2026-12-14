@@ -1,9 +1,9 @@
 "use client"
-import { saveDeliveryChoice } from "@lib/data/cart"
-import { DeliveryProblem, DeliveryQuote, quoteCartDelivery } from "@lib/data/delivery"
+import { saveDeliveryChoice } from "@lib/data/checkout"
+import { DeliveryProblem, DeliveryQuote, quoteCartDelivery } from "@lib/data/checkout"
 import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import Divider from "@modules/common/components/divider"
 import { Button, clx, Heading, Text } from "@modules/common/components/ui"
@@ -100,7 +100,7 @@ const Shipping: React.FC<ShippingProps> = ({ cart }) => {
           Entrega
           {!isOpen && method && <CheckCircleSolid />}
         </Heading>
-        {!isOpen && cart?.shipping_address && cart?.billing_address && cart?.email && (
+        {!isOpen && cart?.shipping_address && cart?.email && (
           <Text>
             <button
               onClick={handleEdit}
@@ -131,7 +131,8 @@ const Shipping: React.FC<ShippingProps> = ({ cart }) => {
                     {slotText(quote.date, quote.window)}
                   </span>
                   <span className="txt-small text-ui-fg-muted">
-                    A {quote.distance_km.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km del local que lo prepara
+                    A {quote.distance_km.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km del local que lo
+                    prepara
                     {quote.slot_label ? ` · Recargo: ${quote.slot_label}` : ""}
                   </span>
                 </div>
@@ -143,7 +144,12 @@ const Shipping: React.FC<ShippingProps> = ({ cart }) => {
               <div className="flex flex-col gap-3">
                 <ErrorMessage error={problem.message} data-testid="delivery-option-error-message" />
                 {problem.next_available && (
-                  <Button variant="secondary" size="small" onClick={chooseNextAvailable} data-testid="use-next-available">
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={chooseNextAvailable}
+                    data-testid="use-next-available"
+                  >
                     Entregar el {slotText(problem.next_available.date, problem.next_available.window)} (
                     {convertToLocale({ amount: problem.next_available.total, currency_code: cart.currency_code })})
                   </Button>

@@ -141,12 +141,7 @@
     "price": 8500,
     "category": "Juguetes",
     "kind": "product",
-    "tags": [
-      "intencion:alegrar",
-      "genero:sin-genero",
-      "ocasion:cumpleanos",
-      "para:ninos"
-    ],
+    "tags": ["intencion:alegrar", "genero:sin-genero", "ocasion:cumpleanos", "para:ninos"],
     "description": "Osito de peluche suave de 30 cm.",
     "stock": {
       "centro": 6,
@@ -161,12 +156,7 @@
     "price": 6500,
     "category": "Juguetes",
     "kind": "product",
-    "tags": [
-      "intencion:alegrar",
-      "genero:sin-genero",
-      "ocasion:cumpleanos",
-      "para:ninos"
-    ],
+    "tags": ["intencion:alegrar", "genero:sin-genero", "ocasion:cumpleanos", "para:ninos"],
     "description": "Crayones, lápices y un block para dibujar.",
     "stock": {
       "centro": 8,
@@ -181,12 +171,7 @@
     "price": 7500,
     "category": "Juguetes",
     "kind": "product",
-    "tags": [
-      "intencion:alegrar",
-      "genero:sin-genero",
-      "ocasion:cumpleanos",
-      "para:ninos"
-    ],
+    "tags": ["intencion:alegrar", "genero:sin-genero", "ocasion:cumpleanos", "para:ninos"],
     "description": "Rompecabezas de madera de 24 piezas.",
     "stock": {
       "centro": 5,
@@ -201,13 +186,7 @@
     "price": 5200,
     "category": "Bienestar",
     "kind": "product",
-    "tags": [
-      "intencion:consentir",
-      "genero:sin-genero",
-      "gusto:bienestar",
-      "ocasion:agradecimiento",
-      "para:todos"
-    ],
+    "tags": ["intencion:consentir", "genero:sin-genero", "gusto:bienestar", "ocasion:agradecimiento", "para:todos"],
     "description": "Tres jabones artesanales de glicerina con aceites naturales.",
     "stock": {
       "centro": 10,
@@ -222,13 +201,7 @@
     "price": 4800,
     "category": "Bienestar",
     "kind": "product",
-    "tags": [
-      "intencion:consentir",
-      "genero:sin-genero",
-      "gusto:cafe",
-      "ocasion:agradecimiento",
-      "para:todos"
-    ],
+    "tags": ["intencion:consentir", "genero:sin-genero", "gusto:cafe", "ocasion:agradecimiento", "para:todos"],
     "description": "Lata de té negro en hebras con frutos rojos, 100 g.",
     "stock": {
       "centro": 12,
@@ -243,13 +216,7 @@
     "price": 11000,
     "category": "Mate y café",
     "kind": "product",
-    "tags": [
-      "intencion:celebrar",
-      "genero:sin-genero",
-      "gusto:cafe",
-      "ocasion:cumpleanos",
-      "para:adultos"
-    ],
+    "tags": ["intencion:celebrar", "genero:sin-genero", "gusto:cafe", "ocasion:cumpleanos", "para:adultos"],
     "description": "Mate de calabaza forrado en cuero con bombilla de alpaca.",
     "stock": {
       "centro": 4,
@@ -264,13 +231,7 @@
     "price": 6800,
     "category": "Mate y café",
     "kind": "product",
-    "tags": [
-      "intencion:agradecer",
-      "genero:sin-genero",
-      "gusto:cafe",
-      "ocasion:agradecimiento",
-      "para:adultos"
-    ],
+    "tags": ["intencion:agradecer", "genero:sin-genero", "gusto:cafe", "ocasion:agradecimiento", "para:adultos"],
     "description": "Café de especialidad en grano, tueste medio, 250 g.",
     "stock": {
       "centro": 10,
@@ -285,12 +246,7 @@
     "price": 14500,
     "category": "Accesorios",
     "kind": "product",
-    "tags": [
-      "intencion:celebrar",
-      "genero:masculino",
-      "ocasion:cumpleanos",
-      "para:adultos"
-    ],
+    "tags": ["intencion:celebrar", "genero:masculino", "ocasion:cumpleanos", "para:adultos"],
     "description": "Billetera de cuero vacuno con seis ranuras.",
     "stock": {
       "centro": 3,
@@ -305,13 +261,7 @@
     "price": 13500,
     "category": "Vinos y bebidas",
     "kind": "product",
-    "tags": [
-      "intencion:celebrar",
-      "genero:sin-genero",
-      "gusto:cocina",
-      "ocasion:aniversario",
-      "para:adultos"
-    ],
+    "tags": ["intencion:celebrar", "genero:sin-genero", "gusto:cocina", "ocasion:aniversario", "para:adultos"],
     "description": "Tabla de madera con quesos y fiambres seleccionados para dos.",
     "stock": {
       "centro": 4,
@@ -326,13 +276,7 @@
     "price": 5900,
     "category": "Bienestar",
     "kind": "product",
-    "tags": [
-      "intencion:consentir",
-      "genero:sin-genero",
-      "gusto:bienestar",
-      "ocasion:agradecimiento",
-      "para:todos"
-    ],
+    "tags": ["intencion:consentir", "genero:sin-genero", "gusto:bienestar", "ocasion:agradecimiento", "para:todos"],
     "description": "Frasco de sales de baño con lavanda, 300 g.",
     "stock": {
       "centro": 7,
@@ -347,13 +291,7 @@
     "price": 9800,
     "category": "Libros",
     "kind": "product",
-    "tags": [
-      "intencion:agradecer",
-      "genero:sin-genero",
-      "gusto:lectura",
-      "ocasion:cumpleanos",
-      "para:adultos"
-    ],
+    "tags": ["intencion:agradecer", "genero:sin-genero", "gusto:lectura", "ocasion:cumpleanos", "para:adultos"],
     "description": "Antología de relatos de autores argentinos.",
     "stock": {
       "centro": 5,
@@ -368,9 +306,7 @@
     "price": 1200,
     "category": "Extras",
     "kind": "extra",
-    "tags": [
-      "ocasion:cumpleanos"
-    ],
+    "tags": ["ocasion:cumpleanos"],
     "description": "Globo metalizado inflado con helio.",
     "stock": {
       "centro": 20,

@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import { Text } from "@modules/common/components/ui"
 
 type OrderDetailsProps = {
@@ -24,6 +24,13 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
     partially_refunded: "Devuelto en parte",
     refunded: "Devuelto",
     requires_action: "Requiere acción",
+    scheduled: "Programado",
+    received: "Pedido recibido",
+    preparing: "Preparando",
+    ready_for_pickup: "Listo para salir",
+    problem: "Con un problema",
+    cancelled: "Cancelado",
+    expired: "Vencido sin pagar",
   }
   const formatStatus = (str: string) => {
     const formatted = str.split("_").join(" ")

@@ -23,12 +23,7 @@ const HEADER_ALIASES: Record<string, "sku" | "location" | "quantity" | "mode"> =
   modo: "mode",
 }
 
-const normalize = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+const normalize = (value: string) => value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
 
 function detectDelimiter(headerLine: string): string {
   const counts = [";", ",", "\t"].map((d) => [d, headerLine.split(d).length] as const)

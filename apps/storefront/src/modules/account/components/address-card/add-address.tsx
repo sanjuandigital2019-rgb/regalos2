@@ -6,16 +6,14 @@ import { useActionState, useEffect, useState } from "react"
 
 import { addCustomerAddress } from "@lib/data/customer"
 import useToggleState from "@lib/hooks/use-toggle-state"
-import { HttpTypes } from "@medusajs/types"
-import CountrySelect from "@modules/checkout/components/country-select"
+import { HttpTypes } from "@lib/store-types"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
 
 const AddAddress = ({
-  region,
 }: {
-  region: HttpTypes.StoreRegion
+  region?: HttpTypes.StoreRegion
   addresses: HttpTypes.StoreCustomerAddress[]
 }) => {
   const [successState, setSuccessState] = useState(false)
@@ -119,13 +117,7 @@ const AddAddress = ({
                 autoComplete="address-level1"
                 data-testid="state-input"
               />
-              <CountrySelect
-                region={region}
-                name="country_code"
-                required
-                autoComplete="country"
-                data-testid="country-select"
-              />
+              <input type="hidden" name="country_code" value="ar" />
               <Input
                 label="Teléfono"
                 name="phone"

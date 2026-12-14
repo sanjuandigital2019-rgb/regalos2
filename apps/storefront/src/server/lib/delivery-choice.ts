@@ -96,7 +96,10 @@ export function readDeliveryChoice(meta: Record<string, unknown> | null | undefi
   const w = m.delivery_window as Partial<WindowChoice> | null | undefined
   return {
     date: typeof m.delivery_date === "string" ? m.delivery_date : null,
-    window: w && typeof w.starts_at === "string" && typeof w.ends_at === "string" ? { starts_at: w.starts_at, ends_at: w.ends_at } : null,
+    window:
+      w && typeof w.starts_at === "string" && typeof w.ends_at === "string"
+        ? { starts_at: w.starts_at, ends_at: w.ends_at }
+        : null,
     instructions: typeof m.delivery_instructions === "string" ? m.delivery_instructions : null,
   }
 }

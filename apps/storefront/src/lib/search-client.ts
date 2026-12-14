@@ -1,9 +1,4 @@
-import {
-  createInstantSearchAdapter,
-  type MedusaSdkLike,
-} from "@medusajs/instantsearch-adapter"
-
-import { sdk } from "@lib/config"
+import type { SearchClient } from "instantsearch.js"
 
 export const PRODUCT_INDEX_NAME = "product"
 
@@ -35,23 +30,20 @@ export const priceAttribute = (field: PriceField, currencyCode: string) =>
   `${field}_${indexedCurrency(currencyCode)}`
 
 /**
- * Shared by the navbar search drawer and the store listing. An empty query
- * searches rather than short-circuiting, which is what the listing needs to
- * show every product before anything is refined.
+ * Cliente del buscador para react-instantsearch: manda las consultas a
+ * /api/search, que responde con el formato de Algolia. Lo comparten el
+ * buscador del menu y el catalogo.
  */
-export const { searchClient } = createInstantSearchAdapter({
-  sdk: sdk as unknown as MedusaSdkLike,
-  path: "/store/search",
-  additionalSearchParameters: {
-    search_options: {
-      match_strategy: "last",
-    },
+export const searchClient = {
+  search: async (requests: unknown) => {
+    const response = await fetch("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requests }),
+    })
+    if (!response.ok) {
+      throw new Error("No pudimos buscar ahora. Probá de nuevo.")
+    }
+    return response.json()
   },
-  // Range widgets read `facets_stats`, which the adapter only produces for
-  // fields listed here. The price fields are declared with a `stats` facet on
-  // the index, which is what makes the stats available at all.
-  numericAttributes: SEARCH_PRICE_CURRENCIES.flatMap((currency) => [
-    `min_price_${currency}`,
-    `max_price_${currency}`,
-  ]),
-})
+} as unknown as SearchClient

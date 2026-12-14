@@ -109,9 +109,7 @@ export const GIFT_KINDS: { value: GiftKind; label: string; description: string }
 export const giftTag = (group: GiftTagGroup["key"], option: string) => `${group}:${option}`
 
 /** Separa "ocasion:cumpleanos" en grupo y opcion con sus nombres legibles. */
-export function describeGiftTag(
-  value: string
-): { group: GiftTagGroup; option: GiftTagOption } | null {
+export function describeGiftTag(value: string): { group: GiftTagGroup; option: GiftTagOption } | null {
   const [groupKey, optionValue] = value.split(":")
   const group = GIFT_TAG_GROUPS.find((g) => g.key === groupKey)
   const option = group?.options.find((o) => o.value === optionValue)

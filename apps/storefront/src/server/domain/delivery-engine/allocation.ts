@@ -62,9 +62,7 @@ function pickupSlot(
   const windowStart = toMinutes(request.window.starts_at)
   const windowEnd = toMinutes(request.window.ends_at)
   const earliestToday =
-    request.now && request.now.date === request.date
-      ? toMinutes(request.now.time) + point.prep_time_minutes
-      : -Infinity
+    request.now && request.now.date === request.date ? toMinutes(request.now.time) + point.prep_time_minutes : -Infinity
 
   let best: { from: number; until: number } | null = null
   for (const interval of point.opening_hours) {
@@ -129,11 +127,7 @@ function isOperational(e: Evaluation): boolean {
 }
 
 function byProximity(a: Evaluation, b: Evaluation): number {
-  return (
-    a.distanceKm - b.distanceKm ||
-    a.loadRatio - b.loadRatio ||
-    a.point.id.localeCompare(b.point.id)
-  )
+  return a.distanceKm - b.distanceKm || a.loadRatio - b.loadRatio || a.point.id.localeCompare(b.point.id)
 }
 
 function toAssignment(e: Evaluation, items: RequestedItem[]): Assignment {
@@ -227,8 +221,7 @@ export function allocate(
   }
 
   if (options.allowSplit) {
-    let best: { pair: [Evaluation, Evaluation]; items: [RequestedItem[], RequestedItem[]] } | null =
-      null
+    let best: { pair: [Evaluation, Evaluation]; items: [RequestedItem[], RequestedItem[]] } | null = null
     for (let i = 0; i < operational.length; i++) {
       for (let j = i + 1; j < operational.length; j++) {
         const pair: [Evaluation, Evaluation] = [operational[i], operational[j]]
@@ -247,10 +240,7 @@ export function allocate(
       return {
         ok: true,
         split: true,
-        assignments: [
-          toAssignment(best.pair[0], best.items[0]),
-          toAssignment(best.pair[1], best.items[1]),
-        ],
+        assignments: [toAssignment(best.pair[0], best.items[0]), toAssignment(best.pair[1], best.items[1])],
         rejections,
       }
     }

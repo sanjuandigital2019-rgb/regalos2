@@ -1,235 +1,64 @@
 "use client"
-import { RadioGroup } from "@headlessui/react"
-import { paymentInfoMap } from "@lib/constants"
-import { startPaymentSession } from "@lib/data/cart"
+
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
-import ErrorMessage from "@modules/checkout/components/error-message"
-import PaymentContainer from "@modules/checkout/components/payment-container"
+import { HttpTypes } from "@lib/store-types"
 import Divider from "@modules/common/components/divider"
-import {
-  Button,
-  Container,
-  Heading,
-  Text,
-  clx,
-} from "@modules/common/components/ui"
-import { HttpTypes } from "@medusajs/types"
+import { Button, Container, Heading, Text, clx } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
 
-const Payment = ({
-  cart,
-  availablePaymentMethods,
-}: {
-  cart: HttpTypes.StoreCart
-  availablePaymentMethods: { id: string }[]
-}) => {
-  const activeSession = cart.payment_collection?.payment_sessions?.find(
-    (paymentSession) => paymentSession.status === "pending"
-  )
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
-    activeSession?.provider_id ?? ""
-  )
-
+/**
+ * El cobro es siempre con Mercado Pago (tarjeta, dinero en cuenta, efectivo):
+ * el cliente elige ahi como pagar. Este paso solo lo cuenta.
+ */
+const Payment = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
 
   const isOpen = searchParams.get("step") === "payment"
+  const paymentReady = (cart.shipping_methods?.length ?? 0) > 0
 
-  const setPaymentMethod = async (method: string) => {
-    setError(null)
-    setSelectedPaymentMethod(method)
+  const goTo = (step: string) => {
+    const params = new URLSearchParams(searchParams)
+    params.set("step", step)
+    router.push(`${pathname}?${params.toString()}`, { scroll: false })
   }
-
-  const paidByGiftcard = !!(
-    (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0
-  )
-
-  const paymentReady =
-    (activeSession && (cart?.shipping_methods?.length ?? 0) !== 0) || paidByGiftcard
-
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams)
-      params.set(name, value)
-
-      return params.toString()
-    },
-    [searchParams]
-  )
-
-  const handleEdit = () => {
-    router.push(pathname + "?" + createQueryString("step", "payment"), {
-      scroll: false,
-    })
-  }
-
-  const handleSubmit = async () => {
-    setIsLoading(true)
-    try {
-      const checkActiveSession =
-        activeSession?.provider_id === selectedPaymentMethod
-
-      if (!checkActiveSession) {
-        const { error: problem } = await startPaymentSession(cart, {
-          provider_id: selectedPaymentMethod,
-        })
-        if (problem) {
-          // Por ejemplo, el envio cambio de precio: hay que mostrarlo antes de seguir
-          setError(problem)
-          router.refresh()
-          return
-        }
-      }
-
-      return router.push(
-        pathname + "?" + createQueryString("step", "review"),
-        {
-          scroll: false,
-        }
-      )
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    setError(null)
-  }, [isOpen])
 
   return (
     <div className="bg-white">
       <div className="flex flex-row items-center justify-between mb-6">
         <Heading
           level="h2"
-          className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none":
-                !isOpen && !paymentReady,
-            }
-          )}
+          className={clx("flex flex-row text-3xl-regular gap-x-2 items-baseline", {
+            "opacity-50 pointer-events-none select-none": !isOpen && !paymentReady,
+          })}
         >
           Pago
           {!isOpen && paymentReady && <CheckCircleSolid />}
         </Heading>
-        {!isOpen && paymentReady && (
-          <Text>
-            <button
-              onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="edit-payment-button"
-            >
-              Editar
-            </button>
+      </div>
+      <div className="flex items-start gap-x-3">
+        <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
+          <CreditCard />
+        </Container>
+        <div>
+          <Text className="txt-medium-plus text-ui-fg-base">Mercado Pago</Text>
+          <Text className="txt-medium text-ui-fg-subtle" data-testid="payment-method-summary">
+            Pagás con tarjeta, dinero en cuenta o efectivo. Vas a elegir cómo en el siguiente paso.
           </Text>
-        )}
-      </div>
-      <div>
-        <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
-              <RadioGroup
-                value={selectedPaymentMethod}
-                onChange={(value: string) => setPaymentMethod(value)}
-              >
-                {availablePaymentMethods.map((paymentMethod) => (
-                  <div key={paymentMethod.id}>
-                    <PaymentContainer
-                      paymentInfoMap={paymentInfoMap}
-                      paymentProviderId={paymentMethod.id}
-                      selectedPaymentOptionId={selectedPaymentMethod}
-                    />
-                  </div>
-                ))}
-              </RadioGroup>
-            </>
-          )}
-
-          {paidByGiftcard && (
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Medio de pago
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method-summary"
-              >
-                Tarjeta de regalo
-              </Text>
-            </div>
-          )}
-
-          <ErrorMessage
-            error={error}
-            data-testid="payment-method-error-message"
-          />
-
-          <Button
-            size="large"
-            className="mt-6"
-            onClick={handleSubmit}
-            isLoading={isLoading}
-            disabled={!selectedPaymentMethod && !paidByGiftcard}
-            data-testid="submit-payment-button"
-          >
-            Continuar a la revisión
-          </Button>
-        </div>
-
-        <div className={isOpen ? "hidden" : "block"}>
-          {cart && paymentReady && activeSession ? (
-            <div className="flex items-start gap-x-1 w-full">
-              <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                  Medio de pago
-                </Text>
-                <Text
-                  className="txt-medium text-ui-fg-subtle"
-                  data-testid="payment-method-summary"
-                >
-                  {paymentInfoMap[activeSession?.provider_id]?.title ||
-                    activeSession?.provider_id}
-                </Text>
-              </div>
-              <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                  Detalle del pago
-                </Text>
-                <div
-                  className="flex gap-2 txt-medium text-ui-fg-subtle items-center"
-                  data-testid="payment-details-summary"
-                >
-                  <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                    {paymentInfoMap[selectedPaymentMethod]?.icon || (
-                      <CreditCard />
-                    )}
-                  </Container>
-                  <Text>Vas a pagar en el siguiente paso</Text>
-                </div>
-              </div>
-            </div>
-          ) : paidByGiftcard ? (
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Medio de pago
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method-summary"
-              >
-                Tarjeta de regalo
-              </Text>
-            </div>
-          ) : null}
         </div>
       </div>
+      {isOpen && (
+        <Button
+          size="large"
+          className="mt-6"
+          onClick={() => goTo("review")}
+          disabled={!paymentReady}
+          data-testid="submit-payment-button"
+        >
+          Continuar a la revisión
+        </Button>
+      )}
       <Divider className="mt-8" />
     </div>
   )

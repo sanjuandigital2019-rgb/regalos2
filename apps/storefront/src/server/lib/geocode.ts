@@ -73,10 +73,7 @@ export function googleGeocoder(apiKey: string, fetchImpl: typeof fetch = fetch):
     }
     if (body.status !== "OK" || !body.results.length) {
       // REQUEST_DENIED, OVER_QUERY_LIMIT, etc.: es un problema de configuracion, no del cliente
-      throw new AppError(
-        AppError.Types.UNEXPECTED_STATE,
-        `Google Maps no pudo ubicar la dirección (${body.status}).`
-      )
+      throw new AppError(AppError.Types.UNEXPECTED_STATE, `Google Maps no pudo ubicar la dirección (${body.status}).`)
     }
     const [best] = body.results
     return {
@@ -99,6 +96,15 @@ export function setGeocoderForTests(geocoder: Geocoder | undefined) {
 export function getGeocoder(): Geocoder {
   if (override) return override
   const key = process.env.GOOGLE_MAPS_API_KEY
+  if (!key && process.env.NODE_ENV === "development") {
+    // Solo en desarrollo local: sin clave, toda direccion cae en el Obelisco
+    return async (address) => ({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      precise: true,
+      formatted_address: `${addressLine(address)} (ubicación de prueba)`,
+    })
+  }
   if (!key) {
     return async () => {
       throw new AppError(

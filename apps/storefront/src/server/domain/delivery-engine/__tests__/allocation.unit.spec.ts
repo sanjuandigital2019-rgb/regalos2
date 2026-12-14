@@ -144,9 +144,7 @@ describe("allocate", () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.assignments[0].point_id).toBe("sloc_centro")
-    expect(result.rejections.find((r) => r.point_id === "sloc_norte")?.reasons).toEqual([
-      "no_capacity",
-    ])
+    expect(result.rejections.find((r) => r.point_id === "sloc_norte")?.reasons).toEqual(["no_capacity"])
   })
 
   it("descarta puntos fuera del radio de entrega", () => {
@@ -161,9 +159,7 @@ describe("allocate", () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.assignments[0].point_id).toBe("sloc_norte")
-    expect(result.rejections.find((r) => r.point_id === "sloc_sur")?.reasons).toContain(
-      "out_of_range"
-    )
+    expect(result.rejections.find((r) => r.point_id === "sloc_sur")?.reasons).toContain("out_of_range")
   })
 
   it("rechaza fechas pasadas y pedidos invalidos", () => {
@@ -174,19 +170,15 @@ describe("allocate", () => {
       window: afternoon,
     }
 
-    expect(
-      allocate(buildPoints(), { ...base, now: { date: "2026-10-21", time: "10:00" } }, buildRate())
-    ).toMatchObject({ ok: false, reason: "past_date" })
+    expect(allocate(buildPoints(), { ...base, now: { date: "2026-10-21", time: "10:00" } }, buildRate())).toMatchObject(
+      { ok: false, reason: "past_date" }
+    )
     expect(allocate(buildPoints(), { ...base, items: [] }, buildRate())).toMatchObject({
       ok: false,
       reason: "invalid_request",
     })
     expect(
-      allocate(
-        buildPoints(),
-        { ...base, window: { starts_at: "17:00", ends_at: "14:00" } },
-        buildRate()
-      )
+      allocate(buildPoints(), { ...base, window: { starts_at: "17:00", ends_at: "14:00" } }, buildRate())
     ).toMatchObject({ ok: false, reason: "invalid_request" })
   })
 

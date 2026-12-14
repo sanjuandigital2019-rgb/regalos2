@@ -44,8 +44,18 @@ describe("lo que ve quien recibe el regalo", () => {
       id: ORDER,
       items: [
         { title: "Caja mediana", quantity: 1, metadata: { gift_box_role: "box" } },
-        { title: "Chocolate Premium", quantity: 2, thumbnail: "/c.svg", product_handle: "chocolate", metadata: { gift_box_role: "product" } },
-        { title: "Tarjeta con mensaje", quantity: 1, metadata: { gift_box_role: "card", gift_message: "  Feliz cumple, mamá  " } },
+        {
+          title: "Chocolate Premium",
+          quantity: 2,
+          thumbnail: "/c.svg",
+          product_handle: "chocolate",
+          metadata: { gift_box_role: "product" },
+        },
+        {
+          title: "Tarjeta con mensaje",
+          quantity: 1,
+          metadata: { gift_box_role: "card", gift_message: "  Feliz cumple, mamá  " },
+        },
       ],
     })
     expect(view.message).toBe("Feliz cumple, mamá")
@@ -64,14 +74,14 @@ describe("lo que ve quien recibe el regalo", () => {
 
 describe("giftCodeSecret", () => {
   it("usa GIFT_CODE_SECRET y no la clave de las sesiones", () => {
-    expect(giftCodeSecret({ GIFT_CODE_SECRET: "propia", JWT_SECRET: "otra" })).toBe("propia")
+    expect(giftCodeSecret({ GIFT_CODE_SECRET: "propia", SESSION_SECRET: "otra" })).toBe("propia")
   })
 
   it("en produccion no arranca sin su clave", () => {
-    expect(() => giftCodeSecret({ NODE_ENV: "production", JWT_SECRET: "otra" })).toThrow(/GIFT_CODE_SECRET/)
+    expect(() => giftCodeSecret({ NODE_ENV: "production", SESSION_SECRET: "otra" })).toThrow(/GIFT_CODE_SECRET/)
   })
 
   it("en desarrollo usa una clave fija que no es la de las sesiones", () => {
-    expect(giftCodeSecret({ NODE_ENV: "development", JWT_SECRET: "otra" })).not.toBe("otra")
+    expect(giftCodeSecret({ NODE_ENV: "development", SESSION_SECRET: "otra" })).not.toBe("otra")
   })
 })

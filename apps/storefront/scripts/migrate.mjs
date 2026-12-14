@@ -21,7 +21,9 @@ if (!url) {
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url)
 const client = postgres(url, { max: 1, ssl: local ? false : "require", onnotice: () => {} })
 try {
-  await migrate(drizzle(client), { migrationsFolder: new URL("../drizzle", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1") })
+  await migrate(drizzle(client), {
+    migrationsFolder: new URL("../drizzle", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1"),
+  })
   console.log("Migraciones al dia.")
 } catch (error) {
   console.error("No se pudieron aplicar las migraciones:", error.message)

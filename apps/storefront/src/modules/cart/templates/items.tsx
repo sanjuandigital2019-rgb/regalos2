@@ -1,7 +1,7 @@
 import { groupCartItems } from "@lib/util/cart-groups"
 import repeat from "@lib/util/repeat"
 import { Fragment } from "react"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import { Heading, Table } from "@modules/common/components/ui"
 
 import GiftBoxHeader from "@modules/cart/components/gift-box-header"

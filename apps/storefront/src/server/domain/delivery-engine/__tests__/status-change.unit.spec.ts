@@ -15,7 +15,9 @@ describe("statusChangeError", () => {
   })
   it("de Problema vuelve solo al estado anterior o se cancela", () => {
     expect(statusChangeError({ from: "problem", to: "preparing", previous: "preparing" })).toBeNull()
-    expect(statusChangeError({ from: "problem", to: "shipped", previous: "preparing", carrier_name: "x" })).not.toBeNull()
+    expect(
+      statusChangeError({ from: "problem", to: "shipped", previous: "preparing", carrier_name: "x" })
+    ).not.toBeNull()
     expect(statusChangeError({ from: "problem", to: "cancelled" })).toBeNull()
   })
 })

@@ -63,12 +63,7 @@ export type RateConfig = {
   holidays: string[]
 }
 
-export type RejectionReason =
-  | "inactive"
-  | "out_of_range"
-  | "closed"
-  | "no_capacity"
-  | "missing_stock"
+export type RejectionReason = "inactive" | "out_of_range" | "closed" | "no_capacity" | "missing_stock"
 
 export type PointRejection = {
   point_id: string
@@ -90,11 +85,7 @@ export type Assignment = {
   load_ratio: number
 }
 
-export type AllocationFailure =
-  | "past_date"
-  | "invalid_request"
-  | "no_point_available"
-  | "no_stock"
+export type AllocationFailure = "past_date" | "invalid_request" | "no_point_available" | "no_stock"
 
 export type AllocationResult =
   | {

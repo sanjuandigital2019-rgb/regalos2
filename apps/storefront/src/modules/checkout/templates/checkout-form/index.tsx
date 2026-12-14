@@ -1,11 +1,10 @@
-import { listCartPaymentMethods } from "@lib/data/payment"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
 import Review from "@modules/checkout/components/review"
 import Shipping from "@modules/checkout/components/shipping"
 
-export default async function CheckoutForm({
+export default function CheckoutForm({
   cart,
   customer,
 }: {
@@ -16,20 +15,11 @@ export default async function CheckoutForm({
     return null
   }
 
-  const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
-
-  if (!paymentMethods) {
-    return null
-  }
-
   return (
     <div className="w-full grid grid-cols-1 gap-y-8">
       <Addresses cart={cart} customer={customer} />
-
       <Shipping cart={cart} />
-
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
-
+      <Payment cart={cart} />
       <Review cart={cart} />
     </div>
   )

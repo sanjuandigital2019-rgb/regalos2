@@ -4,7 +4,7 @@ import { paymentInfoMap } from "@lib/constants"
 import { CreditCard } from "@medusajs/icons"
 import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@lib/store-types"
 
 type PaymentDetailsProps = {
   order: HttpTypes.StoreOrder

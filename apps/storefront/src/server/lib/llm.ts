@@ -37,8 +37,10 @@ export const aiEnabled = () => llmProvider() !== null
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 const TIMEOUT_MS = 30_000
 
-const unavailable = () => new AppError(AppError.Types.UNEXPECTED_STATE, "No pudimos usar la inteligencia artificial ahora.")
-const busy = () => new AppError(AppError.Types.NOT_ALLOWED, "Hay mucha demanda en este momento. Probá de nuevo en un minuto.")
+const unavailable = () =>
+  new AppError(AppError.Types.UNEXPECTED_STATE, "No pudimos usar la inteligencia artificial ahora.")
+const busy = () =>
+  new AppError(AppError.Types.NOT_ALLOWED, "Hay mucha demanda en este momento. Probá de nuevo en un minuto.")
 
 async function viaDeepSeek(req: LlmRequest): Promise<LlmResult> {
   const model = process.env.DEEPSEEK_MODEL || "deepseek-flash"

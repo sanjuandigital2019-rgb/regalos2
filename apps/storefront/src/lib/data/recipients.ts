@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache"
 
-import { sdk } from "@lib/config"
-import { getAuthHeaders } from "./cookies"
+import { currentCustomer } from "@server/auth/current"
+import { createRecipient, deleteRecipient, listRecipients as list, updateRecipient } from "@server/account/profile"
+import { db } from "@server/db"
+import { errorMessage } from "@server/http/errors"
 
 export type ImportantDate = {
   id: string
@@ -24,16 +26,9 @@ export type Recipient = {
 }
 
 export async function listRecipients(): Promise<Recipient[]> {
-  const headers = { ...(await getAuthHeaders()) }
-  try {
-    const { recipients } = await sdk.client.fetch<{ recipients: Recipient[] }>(
-      "/store/customers/me/recipients",
-      { headers, cache: "no-store" }
-    )
-    return recipients
-  } catch {
-    return []
-  }
+  const customer = await currentCustomer()
+  if (!customer) return []
+  return list(db(), customer.id)
 }
 
 const KIND_LABELS = { birthday: "Cumpleaños", anniversary: "Aniversario", other: "Fecha especial" } as const
@@ -41,7 +36,9 @@ const KIND_LABELS = { birthday: "Cumpleaños", anniversary: "Aniversario", other
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 /** Lee el formulario de una persona. Devuelve el cuerpo para la API o el error para mostrar. */
-function readForm(formData: FormData): { error: string } | { body: Record<string, unknown>; date: Record<string, unknown> } {
+function readForm(
+  formData: FormData
+): { error: string } | { body: Record<string, unknown>; date: Record<string, unknown> } {
   const name = String(formData.get("name") ?? "").trim()
   const day = Number(formData.get("day"))
   const month = Number(formData.get("month"))
@@ -69,22 +66,16 @@ function readForm(formData: FormData): { error: string } | { body: Record<string
 }
 
 /** Guarda una persona con una fecha. Devuelve un texto si algo no es valido. */
-export async function createRecipientAction(
-  _state: string | null,
-  formData: FormData
-): Promise<string | null> {
+export async function createRecipientAction(_state: string | null, formData: FormData): Promise<string | null> {
   const form = readForm(formData)
   if ("error" in form) return form.error
 
-  const headers = { ...(await getAuthHeaders()) }
+  const customer = await currentCustomer()
+  if (!customer) return "Ingresá a tu cuenta para guardar personas."
   try {
-    await sdk.client.fetch("/store/customers/me/recipients", {
-      method: "POST",
-      headers,
-      body: { ...form.body, dates: [form.date] },
-    })
-  } catch {
-    return "No pudimos guardarla. Probá de nuevo."
+    await createRecipient(db(), customer.id, { ...form.body, dates: [form.date] } as never)
+  } catch (e) {
+    return errorMessage(e, "No pudimos guardarla. Probá de nuevo.")
   }
   revalidatePath("/[countryCode]/account/personas", "page")
   return null
@@ -104,25 +95,30 @@ export async function updateRecipientAction(
   const [first, ...others] = person.important_dates
   const dates = [
     { ...(first ? { id: first.id } : {}), ...form.date },
-    ...others.map(({ id, kind, label, month, day, remind_days_before }) => ({ id, kind, label, month, day, remind_days_before })),
+    ...others.map(({ id, kind, label, month, day, remind_days_before }) => ({
+      id,
+      kind,
+      label,
+      month,
+      day,
+      remind_days_before,
+    })),
   ]
 
-  const headers = { ...(await getAuthHeaders()) }
+  const customer = await currentCustomer()
+  if (!customer) return "Ingresá a tu cuenta para guardar personas."
   try {
-    await sdk.client.fetch(`/store/customers/me/recipients/${person.id}`, {
-      method: "POST",
-      headers,
-      body: { ...form.body, dates },
-    })
-  } catch {
-    return "No pudimos guardar los cambios. Probá de nuevo."
+    await updateRecipient(db(), customer.id, String(person.id), { ...form.body, dates } as never)
+  } catch (e) {
+    return errorMessage(e, "No pudimos guardar los cambios. Probá de nuevo.")
   }
   revalidatePath("/[countryCode]/account/personas", "page")
   return null
 }
 
 export async function deleteRecipientAction(id: string) {
-  const headers = { ...(await getAuthHeaders()) }
-  await sdk.client.fetch(`/store/customers/me/recipients/${id}`, { method: "DELETE", headers })
+  const customer = await currentCustomer()
+  if (!customer) return
+  await deleteRecipient(db(), customer.id, String(id))
   revalidatePath("/[countryCode]/account/personas", "page")
 }
