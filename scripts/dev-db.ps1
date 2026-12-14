@@ -6,7 +6,7 @@
 #   powershell -File scripts/dev-db.ps1 status
 #
 # Los datos viven fuera del repositorio, en ..\regalos2-dev-db (o en REGALOS_DEV_DB).
-# Las claves estan ahi mismo (superuser.pw, regalos_dev.pw) y en apps/backend/.env.
+# Las claves estan ahi mismo; la app las lee de apps/storefront/.env.local.
 
 param(
   [ValidateSet("start", "stop", "status")]

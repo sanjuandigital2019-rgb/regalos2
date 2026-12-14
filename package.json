@@ -6,45 +6,30 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "dev": "pnpm -r dev",
-    "build": "pnpm -r build",
-    "start": "turbo start",
+    "dev": "pnpm --filter @regalos/storefront dev",
+    "build": "pnpm --filter @regalos/storefront build",
+    "start": "pnpm --filter @regalos/storefront start",
     "lint": "turbo lint",
     "test": "turbo test",
-    "backend:seed": "turbo seed --filter=@regalos/backend",
-    "backend:dev": "turbo dev --filter=@regalos/backend",
-    "storefront:dev": "turbo dev --filter=@regalos/storefront"
+    "typecheck": "pnpm --filter @regalos/storefront typecheck",
+    "db:migrate": "pnpm --filter @regalos/storefront db:migrate",
+    "db:seed": "pnpm --filter @regalos/storefront db:seed"
   },
   "pnpm": {
     "overrides": {
       "@types/react": "19.0.5",
       "@types/react-dom": "19.0.5",
-      "tsconfig-paths": "^4.2.0",
-      "proxy-addr@2": "^2.0.8",
       "cross-spawn@7": "^7.1.2",
-      "lodash@4": "^4.18.1",
       "brace-expansion@1": "^1.1.20",
       "brace-expansion@5": "^5.0.11",
-      "body-parser@1": "^1.20.9",
-      "compression@1": "^1.8.2",
       "follow-redirects@1": "^1.16.2",
-      "multer@2": "^2.5.0",
-      "protobufjs@7": "^7.6.6",
-      "@grpc/grpc-js@1": "^1.14.5",
       "source-map-js@1": "^1.2.2",
-      "@graphql-tools/utils@12": "^12.0.2",
-      "vite@7": "^7.3.8",
       "postcss@8": "^8.5.18",
-      "zod@4": "^4.6.7",
-      "react-router@7": "^7.18.7",
-      "react-router-dom@7": "^7.18.7",
-      "sharp@0.34": "^0.35.6"
+      "zod@4": "^4.6.7"
     }
   },
   "devDependencies": {
-    "@medusajs/eslint-plugin": "2.21.2",
     "eslint": "^9.39.4",
-    "jiti": "^2.7.0",
     "prettier": "^3.2.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",

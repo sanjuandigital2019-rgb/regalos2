@@ -9,7 +9,7 @@ export type OpeningInterval = {
 
 /** Punto aliado tal como lo ve el motor al momento de cotizar. */
 export type PointCandidate = Coordinates & {
-  /** id de la stock location de Medusa */
+  /** id del punto aliado */
   id: string
   name: string
   is_active?: boolean

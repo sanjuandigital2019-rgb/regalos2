@@ -1,6 +1,6 @@
 /**
  * Catálogo de la experiencia: regalos sueltos, combos armados por público y las cajas.
- * Los datos salen de Medusa (GET /store/gifting/experience): productos con sus datos 3D,
+ * Los datos salen de la base (src/lib/data/experience.ts): productos con sus datos 3D,
  * combos y tamaños de caja, con precios y stock reales. La página los trae en el servidor
  * y CatalogProvider los registra acá, así los usan también la escena 3D y las funciones
  * sueltas (giftByHandle, comboById). Es información pública, igual para todos.
@@ -39,7 +39,7 @@ export type Gift = {
   color: string
   /** Color secundario (etiqueta, tapa, detalle) */
   detail: string
-  /** Variante de Medusa que se agrega al carrito */
+  /** Variante que se agrega al carrito */
   variant_id: string
   thumbnail: string | null
   /** Unidades disponibles (sumando los locales) */
@@ -96,7 +96,7 @@ export type BoxCode = "S" | "M" | "L"
 
 /**
  * Las cajas que se dibujan en 3D. El precio sale del producto "caja" de cada tamaño en
- * Medusa (si los dueños lo dejan en 0, la caja va incluida y no se muestra aparte).
+ * el panel (si los dueños lo dejan en 0, la caja va incluida y no se muestra aparte).
  */
 /** Largo máximo del mensaje de cada caja (lo define el admin en Tamaños de caja) */
 const MESSAGE_LIMITS = new Map<BoxCode, number>()

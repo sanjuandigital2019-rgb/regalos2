@@ -40,9 +40,6 @@ export function accountRequiredToBuy(env: Record<string, string | undefined> = p
   return (env.REQUIRE_ACCOUNT_TO_BUY ?? "").trim().toLowerCase() !== "false"
 }
 
-/** Proveedor de pago de prueba de Medusa: confirma el pedido sin cobrar. */
-export const TEST_PAYMENT_PROVIDER = "pp_system_default"
-
 /** El pago de prueba solo existe fuera de produccion: en produccion un pedido siempre se cobra. */
 export function testPaymentAllowed(env: Record<string, string | undefined> = process.env): boolean {
   return env.NODE_ENV !== "production"

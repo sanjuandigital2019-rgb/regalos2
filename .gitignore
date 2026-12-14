@@ -70,3 +70,6 @@ dump.rdb
 **/static
 .vercel
 .render
+
+# Copia local del backend viejo (Medusa): no se versiona, puede tener claves
+apps/backend/

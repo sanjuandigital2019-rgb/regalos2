@@ -5,7 +5,7 @@ import { useCallback } from "react"
 import { giftByHandle } from "./catalog"
 
 /**
- * Fotos de los productos: las que se cargan desde el admin de Medusa (quedan en
+ * Fotos de los productos: las que se suben desde el panel (quedan en
  * el bucket y llegan como thumbnail del producto). Sin foto, el dibujo de muestra.
  */
 export function usePhotos() {

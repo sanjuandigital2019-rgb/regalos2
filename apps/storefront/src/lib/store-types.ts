@@ -1,5 +1,5 @@
 /**
- * Tipos de la tienda. Conservan la forma que tenian con Medusa (los mismos
+ * Tipos de la tienda. Conservan la forma que tenian con Medusa, el motor anterior (los mismos
  * nombres de campo) para que las pantallas no cambien; los arma el servidor
  * en src/server/store/*. Precios en pesos como unidad mayor.
  */
