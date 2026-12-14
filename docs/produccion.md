@@ -34,9 +34,10 @@ En Cloudflare se compra o se pasa el dominio (por ejemplo `regalaria.com.ar`; lo
 
 ## 2. Base de datos (PostgreSQL)
 
-1. Crear el proyecto en Supabase (o Neon) en **East US**, la misma zona que Render.
-2. Copiar la cadena de conexión de tipo *Session pooler* como `DATABASE_URL`.
-3. **Backups:** el plan pago de Supabase hace backups diarios con 7 días de retención. En el gratis no hay backups: no sirve para producción. Antes de cada cambio grande, además, se puede bajar una copia con `pg_dump`.
+1. Crear el proyecto en Supabase (o Neon) en **East US (North Virginia)**, la misma zona que Render. La contraseña de la base conviene que sea solo letras y números (el botón *Generate a password* sirve): un símbolo como `@` o `#` rompe la cadena de conexión si no se codifica.
+2. **Apagar la Data API.** Supabase publica por defecto las tablas del esquema `public` a través de una API con una clave pública, y las de Medusa no tienen reglas RLS: cualquiera podría leer o cambiar pedidos y clientes. Al crear el proyecto se elige *Only Connection String*; si ya está creado, en Project Settings → Data API se desactiva. La tienda no usa esa API: solo el backend se conecta, con la contraseña.
+3. Copiar la cadena de conexión de tipo *Session pooler* (puerto 5432) como `DATABASE_URL`. La conexión directa es solo IPv6 y Render no la alcanza; el *Transaction pooler* (6543) no sirve para Medusa.
+4. **Backups:** el plan pago de Supabase hace backups diarios con 7 días de retención. En el gratis no hay backups: no sirve para producción. Antes de cada cambio grande, además, se puede bajar una copia con `pg_dump`.
 
 ## 3. Redis (Upstash)
 
