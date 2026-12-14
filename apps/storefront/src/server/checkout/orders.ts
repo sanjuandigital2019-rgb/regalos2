@@ -30,6 +30,8 @@ const money = (n: number) => `$${n.toLocaleString("es-AR")}`
  * un pedido sin pagar, lo reemplaza.
  */
 export async function createOrderFromCart(db: DbOrTx, cartId: string, customer: CheckoutCustomer, now = new Date()) {
+  // Libera antes el stock de pedidos vencidos: el cron puede correr una sola vez por dia
+  await expireUnpaidOrders(db, now)
   const [cart] = await db.select().from(s.cart).where(eq(s.cart.id, cartId))
   if (!cart || cart.completedAt) {
     throw new AppError(AppError.Types.NOT_FOUND, "Tu carrito ya no está disponible.")

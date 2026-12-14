@@ -4,6 +4,7 @@ import { listDeliveries } from "@server/admin/deliveries"
 import { points } from "@server/admin/stock"
 import { db } from "@server/db"
 import { DELIVERY_STATUS_LABELS, type DeliveryStatus } from "@server/domain/delivery-status"
+import { activateScheduledJob } from "@server/jobs"
 import { staffPage } from "../../_components/guard"
 import { day, DeliveryBadge, Empty, PageTitle } from "../../_components/ui"
 
@@ -20,6 +21,8 @@ type Search = { vista?: string; punto?: string; desde?: string; hasta?: string }
 export default async function DeliveriesPage({ searchParams }: { searchParams: Promise<Search> }) {
   await staffPage(false)
   const q = await searchParams
+  // Los regalos de hoy pasan a la cola aunque el cron todavia no haya corrido
+  await activateScheduledJob(db())
   const view = VIEWS[q.vista ?? ""] ? q.vista! : "activas"
   const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
   const [rows, pts] = await Promise.all([
