@@ -1,0 +1,456 @@
+[
+  {
+    "title": "Chocolate Premium",
+    "handle": "chocolate-premium",
+    "sku": "CHOCO-PREMIUM",
+    "price": 4500,
+    "category": "Chocolates y dulces",
+    "kind": "product",
+    "tags": [
+      "intencion:consentir",
+      "intencion:agradecer",
+      "genero:sin-genero",
+      "gusto:dulce",
+      "ocasion:cumpleanos",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Tableta de chocolate amargo 70% de cacao, 200 g.",
+    "stock": {
+      "centro": 10,
+      "norte": 5,
+      "sur": 0
+    }
+  },
+  {
+    "title": "Alfajores artesanales x6",
+    "handle": "alfajores-artesanales",
+    "sku": "ALFAJORES-X6",
+    "price": 3800,
+    "category": "Chocolates y dulces",
+    "kind": "product",
+    "tags": [
+      "intencion:alegrar",
+      "intencion:celebrar",
+      "genero:sin-genero",
+      "gusto:dulce",
+      "ocasion:cumpleanos",
+      "para:todos"
+    ],
+    "description": "Seis alfajores de dulce de leche bañados en chocolate.",
+    "stock": {
+      "centro": 15,
+      "norte": 10,
+      "sur": 8
+    }
+  },
+  {
+    "title": "Vino Malbec Reserva",
+    "handle": "vino-malbec-reserva",
+    "sku": "VINO-MALBEC",
+    "price": 12000,
+    "category": "Vinos y bebidas",
+    "kind": "product",
+    "tags": [
+      "intencion:celebrar",
+      "intencion:agradecer",
+      "genero:sin-genero",
+      "gusto:vinos",
+      "ocasion:aniversario",
+      "para:pareja",
+      "para:adultos"
+    ],
+    "description": "Malbec de Mendoza con 12 meses de crianza en roble.",
+    "stock": {
+      "centro": 4,
+      "norte": 0,
+      "sur": 10
+    }
+  },
+  {
+    "title": "Vela aromática de vainilla",
+    "handle": "vela-aromatica-vainilla",
+    "sku": "VELA-VAINILLA",
+    "price": 6000,
+    "category": "Aromas y bienestar",
+    "kind": "product",
+    "tags": [
+      "intencion:acompanar",
+      "intencion:consentir",
+      "genero:sin-genero",
+      "gusto:bienestar",
+      "ocasion:cumpleanos",
+      "para:pareja",
+      "para:madre"
+    ],
+    "description": "Vela de soja en frasco de vidrio, 40 horas de duración.",
+    "stock": {
+      "centro": 6,
+      "norte": 8,
+      "sur": 3
+    }
+  },
+  {
+    "title": "Suculenta en maceta",
+    "handle": "suculenta-maceta",
+    "sku": "SUCULENTA",
+    "price": 5500,
+    "category": "Plantas",
+    "kind": "product",
+    "tags": [
+      "intencion:acompanar",
+      "intencion:agradecer",
+      "genero:sin-genero",
+      "gusto:plantas",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Suculenta en maceta de cerámica de 10 cm.",
+    "stock": {
+      "centro": 3,
+      "norte": 6,
+      "sur": 0
+    }
+  },
+  {
+    "title": "Taza de cerámica pintada",
+    "handle": "taza-ceramica",
+    "sku": "TAZA-CERAMICA",
+    "price": 7000,
+    "category": "Aromas y bienestar",
+    "kind": "product",
+    "tags": [
+      "intencion:alegrar",
+      "intencion:sorprender",
+      "genero:sin-genero",
+      "gusto:cafe",
+      "ocasion:cumpleanos",
+      "para:amigos"
+    ],
+    "description": "Taza de 350 ml pintada a mano.",
+    "stock": {
+      "centro": 5,
+      "norte": 5,
+      "sur": 2
+    }
+  },
+  {
+    "title": "Osito de peluche",
+    "handle": "peluche-osito",
+    "sku": "PELUCHE-OSITO",
+    "price": 8500,
+    "category": "Juguetes",
+    "kind": "product",
+    "tags": [
+      "intencion:alegrar",
+      "genero:sin-genero",
+      "ocasion:cumpleanos",
+      "para:ninos"
+    ],
+    "description": "Osito de peluche suave de 30 cm.",
+    "stock": {
+      "centro": 6,
+      "norte": 4,
+      "sur": 3
+    }
+  },
+  {
+    "title": "Set de arte con crayones",
+    "handle": "set-arte",
+    "sku": "SET-ARTE",
+    "price": 6500,
+    "category": "Juguetes",
+    "kind": "product",
+    "tags": [
+      "intencion:alegrar",
+      "genero:sin-genero",
+      "ocasion:cumpleanos",
+      "para:ninos"
+    ],
+    "description": "Crayones, lápices y un block para dibujar.",
+    "stock": {
+      "centro": 8,
+      "norte": 5,
+      "sur": 5
+    }
+  },
+  {
+    "title": "Rompecabezas de madera",
+    "handle": "rompecabezas",
+    "sku": "ROMPECABEZAS",
+    "price": 7500,
+    "category": "Juguetes",
+    "kind": "product",
+    "tags": [
+      "intencion:alegrar",
+      "genero:sin-genero",
+      "ocasion:cumpleanos",
+      "para:ninos"
+    ],
+    "description": "Rompecabezas de madera de 24 piezas.",
+    "stock": {
+      "centro": 5,
+      "norte": 5,
+      "sur": 2
+    }
+  },
+  {
+    "title": "Jabones artesanales x3",
+    "handle": "jabones-artesanales",
+    "sku": "JABONES-X3",
+    "price": 5200,
+    "category": "Bienestar",
+    "kind": "product",
+    "tags": [
+      "intencion:consentir",
+      "genero:sin-genero",
+      "gusto:bienestar",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Tres jabones artesanales de glicerina con aceites naturales.",
+    "stock": {
+      "centro": 10,
+      "norte": 6,
+      "sur": 6
+    }
+  },
+  {
+    "title": "Té en hebras de autor",
+    "handle": "te-en-hebras",
+    "sku": "TE-HEBRAS",
+    "price": 4800,
+    "category": "Bienestar",
+    "kind": "product",
+    "tags": [
+      "intencion:consentir",
+      "genero:sin-genero",
+      "gusto:cafe",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Lata de té negro en hebras con frutos rojos, 100 g.",
+    "stock": {
+      "centro": 12,
+      "norte": 8,
+      "sur": 4
+    }
+  },
+  {
+    "title": "Mate de calabaza con bombilla",
+    "handle": "set-mate",
+    "sku": "SET-MATE",
+    "price": 11000,
+    "category": "Mate y café",
+    "kind": "product",
+    "tags": [
+      "intencion:celebrar",
+      "genero:sin-genero",
+      "gusto:cafe",
+      "ocasion:cumpleanos",
+      "para:adultos"
+    ],
+    "description": "Mate de calabaza forrado en cuero con bombilla de alpaca.",
+    "stock": {
+      "centro": 4,
+      "norte": 4,
+      "sur": 2
+    }
+  },
+  {
+    "title": "Café de especialidad 250 g",
+    "handle": "cafe-especialidad",
+    "sku": "CAFE-250",
+    "price": 6800,
+    "category": "Mate y café",
+    "kind": "product",
+    "tags": [
+      "intencion:agradecer",
+      "genero:sin-genero",
+      "gusto:cafe",
+      "ocasion:agradecimiento",
+      "para:adultos"
+    ],
+    "description": "Café de especialidad en grano, tueste medio, 250 g.",
+    "stock": {
+      "centro": 10,
+      "norte": 10,
+      "sur": 5
+    }
+  },
+  {
+    "title": "Billetera de cuero",
+    "handle": "billetera-cuero",
+    "sku": "BILLETERA-CUERO",
+    "price": 14500,
+    "category": "Accesorios",
+    "kind": "product",
+    "tags": [
+      "intencion:celebrar",
+      "genero:masculino",
+      "ocasion:cumpleanos",
+      "para:adultos"
+    ],
+    "description": "Billetera de cuero vacuno con seis ranuras.",
+    "stock": {
+      "centro": 3,
+      "norte": 3,
+      "sur": 1
+    }
+  },
+  {
+    "title": "Picada de quesos y fiambres",
+    "handle": "tabla-quesos",
+    "sku": "PICADA",
+    "price": 13500,
+    "category": "Vinos y bebidas",
+    "kind": "product",
+    "tags": [
+      "intencion:celebrar",
+      "genero:sin-genero",
+      "gusto:cocina",
+      "ocasion:aniversario",
+      "para:adultos"
+    ],
+    "description": "Tabla de madera con quesos y fiambres seleccionados para dos.",
+    "stock": {
+      "centro": 4,
+      "norte": 3,
+      "sur": 0
+    }
+  },
+  {
+    "title": "Sales de baño de lavanda",
+    "handle": "sales-de-bano",
+    "sku": "SALES-BANO",
+    "price": 5900,
+    "category": "Bienestar",
+    "kind": "product",
+    "tags": [
+      "intencion:consentir",
+      "genero:sin-genero",
+      "gusto:bienestar",
+      "ocasion:agradecimiento",
+      "para:todos"
+    ],
+    "description": "Frasco de sales de baño con lavanda, 300 g.",
+    "stock": {
+      "centro": 7,
+      "norte": 5,
+      "sur": 5
+    }
+  },
+  {
+    "title": "Libro de relatos",
+    "handle": "libro-relatos",
+    "sku": "LIBRO-RELATOS",
+    "price": 9800,
+    "category": "Libros",
+    "kind": "product",
+    "tags": [
+      "intencion:agradecer",
+      "genero:sin-genero",
+      "gusto:lectura",
+      "ocasion:cumpleanos",
+      "para:adultos"
+    ],
+    "description": "Antología de relatos de autores argentinos.",
+    "stock": {
+      "centro": 5,
+      "norte": 2,
+      "sur": 3
+    }
+  },
+  {
+    "title": "Globo metalizado",
+    "handle": "globo-metalizado",
+    "sku": "EXTRA-GLOBO",
+    "price": 1200,
+    "category": "Extras",
+    "kind": "extra",
+    "tags": [
+      "ocasion:cumpleanos"
+    ],
+    "description": "Globo metalizado inflado con helio.",
+    "stock": {
+      "centro": 20,
+      "norte": 20,
+      "sur": 20
+    }
+  },
+  {
+    "title": "Moño y papel especial",
+    "handle": "mono-papel-especial",
+    "sku": "EXTRA-MONO",
+    "price": 900,
+    "category": "Extras",
+    "kind": "extra",
+    "tags": [],
+    "description": "Envoltorio con papel de seda y moño de cinta.",
+    "stock": {
+      "centro": 40,
+      "norte": 40,
+      "sur": 40
+    }
+  },
+  {
+    "title": "Tarjeta con mensaje",
+    "handle": "tarjeta-mensaje",
+    "sku": "TARJETA",
+    "price": 800,
+    "category": "Tarjetas",
+    "kind": "card",
+    "tags": [],
+    "description": "Tarjeta impresa con el mensaje que escribas al comprar.",
+    "stock": {
+      "centro": 100,
+      "norte": 100,
+      "sur": 100
+    }
+  },
+  {
+    "title": "Caja de regalo chica",
+    "handle": "caja-regalo-chica",
+    "sku": "CAJA-S",
+    "price": 1800,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 2 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  },
+  {
+    "title": "Caja de regalo mediana",
+    "handle": "caja-regalo-mediana",
+    "sku": "CAJA-M",
+    "price": 2500,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 3 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  },
+  {
+    "title": "Caja de regalo grande",
+    "handle": "caja-regalo-grande",
+    "sku": "CAJA-L",
+    "price": 3500,
+    "category": "Cajas",
+    "kind": "box",
+    "tags": [],
+    "description": "Caja de cartón rígido para 5 productos.",
+    "stock": {
+      "centro": 30,
+      "norte": 30,
+      "sur": 30
+    }
+  }
+]
