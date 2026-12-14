@@ -277,7 +277,7 @@ export const stockMovement = pgTable(
     variantId: text("variant_id").notNull(),
     pointId: text("point_id").notNull(),
     kind: text("kind", {
-      enum: ["receipt", "adjustment", "transfer_out", "transfer_in", "import", "sale"],
+      enum: ["entry", "adjustment", "transfer_out", "transfer_in", "import", "sale"],
     }).notNull(),
     quantityDelta: integer("quantity_delta").notNull(),
     quantityAfter: integer("quantity_after").notNull(),
@@ -510,6 +510,8 @@ export const order = pgTable(
     // Vence si no se paga a tiempo: se libera el stock
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     thankedAt: timestamp("thanked_at", { withTimezone: true }),
+    // Aviso al comprador de que el regalo llego (una sola vez)
+    deliveredEmailAt: timestamp("delivered_email_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

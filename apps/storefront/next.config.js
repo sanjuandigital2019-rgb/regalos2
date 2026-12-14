@@ -48,8 +48,8 @@ const nextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }]
   },
   experimental: {
-    // Fotos del panel: hasta 5 MB cada una (upload-guard las vuelve a controlar)
-    serverActions: { bodySizeLimit: "6mb" },
+    // Fotos del panel: hasta 4 MB cada una (upload-guard las vuelve a controlar)
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   logging: {
     fetches: {

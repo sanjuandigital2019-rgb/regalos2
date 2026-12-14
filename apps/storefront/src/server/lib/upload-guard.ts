@@ -1,11 +1,13 @@
 /**
- * Reglas para las fotos que se suben desde el panel. Medusa acepta cualquier
- * archivo y lo guarda en memoria antes de mandarlo al bucket, asi que sin
- * limites un archivo enorme tira el servidor, y un SVG o un HTML subido como
- * "foto" podria ejecutar codigo al abrirse. Solo pasan imagenes de verdad.
+ * Reglas para las fotos que se suben desde el panel. Sin limites un archivo
+ * enorme tira el servidor, y un SVG o un HTML subido como "foto" podria
+ * ejecutar codigo al abrirse. Solo pasan imagenes de verdad.
+ *
+ * Vercel corta los pedidos de mas de 4,5 MB: el panel achica la foto en el
+ * navegador antes de subirla y manda una por vez.
  */
 
-export const MAX_UPLOAD_FILE_BYTES = 8 * 1024 * 1024
+export const MAX_UPLOAD_FILE_BYTES = 4 * 1024 * 1024
 export const MAX_UPLOAD_FILES = 10
 /** Lo que puede pesar el pedido entero: los archivos mas el armado del formulario */
 export const MAX_UPLOAD_REQUEST_BYTES = MAX_UPLOAD_FILES * MAX_UPLOAD_FILE_BYTES + 64 * 1024

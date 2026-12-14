@@ -4,7 +4,6 @@ import type { DbOrTx, Tx } from "../db"
 import * as s from "../db/schema"
 import { localNow } from "../domain/delivery-engine"
 import { renderOrderPlaced } from "../domain/email/templates"
-import { roadDistanceKm } from "../domain/delivery-engine/geo"
 import type { MpPayment } from "../domain/mercadopago/status"
 import { sendEmailQuietly } from "../email/send"
 import { AppError } from "../errors"
@@ -112,7 +111,6 @@ export async function createOrderFromCart(db: DbOrTx, cartId: string, customer: 
 
   const subtotal = lines.reduce((sum, l) => sum + variants.get(l.variantId)!.price * l.quantity, 0)
   const shipping = plan.quote.total
-  const point = (await db.select().from(s.partnerPoint).where(eq(s.partnerPoint.id, plan.point_id)))[0]
   const destination = readQuote(plan.token, null)!
   const orderId = newId("order")
   const expiresAt = new Date(now.getTime() + PAYMENT_MINUTES * 60_000)
@@ -154,7 +152,7 @@ export async function createOrderFromCart(db: DbOrTx, cartId: string, customer: 
         quote: plan.token,
         latitude: destination.latitude,
         longitude: destination.longitude,
-        distance_km: point ? roadDistanceKm(point, destination, 1.3) : null,
+        distance_km: plan.quote.distance_km,
       },
       pointId: plan.point_id,
       expiresAt,

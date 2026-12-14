@@ -65,9 +65,8 @@ dump.rdb
 **/.env.*
 !**/.env.template
 
-# Salidas de build del backend y archivos subidos en local
-.medusa
-**/uploads
+# Fotos subidas en desarrollo local (sin Supabase)
+**/.uploads
 **/static
 .vercel
 .render

@@ -27,7 +27,7 @@ describe("uploadProblem", () => {
     expect(uploadProblem(file("a.png", "image/jpeg", PNG))).toContain("no es una foto válida")
   })
 
-  it("rechaza fotos de mas de 8 MB", () => {
-    expect(uploadProblem(file("grande.png", "image/png", PNG, MAX_UPLOAD_FILE_BYTES + 1))).toContain("pesa más de 8 MB")
+  it("rechaza fotos de mas de 4 MB", () => {
+    expect(uploadProblem(file("grande.png", "image/png", PNG, MAX_UPLOAD_FILE_BYTES + 1))).toContain("pesa más de 4 MB")
   })
 })

@@ -1,0 +1,24 @@
+.adm-input {
+  @apply w-full rounded-rounded border border-grey-30 bg-white px-3 py-2 text-sm text-grey-90 outline-none focus:border-grey-60;
+}
+.adm-btn {
+  @apply inline-flex items-center justify-center rounded-rounded bg-[#5B2333] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50;
+}
+.adm-btn-light {
+  @apply inline-flex items-center justify-center rounded-rounded border border-grey-30 bg-white px-4 py-2 text-sm font-medium text-grey-80 hover:bg-grey-5;
+}
+.adm-btn-danger {
+  @apply bg-red-700;
+}
+.adm-table {
+  @apply w-full text-left text-sm;
+}
+.adm-table th {
+  @apply border-b border-grey-20 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-grey-50;
+}
+.adm-table td {
+  @apply border-b border-grey-10 px-3 py-2 align-top text-grey-80;
+}
+.adm-link {
+  @apply text-[#5B2333] underline-offset-2 hover:underline;
+}
