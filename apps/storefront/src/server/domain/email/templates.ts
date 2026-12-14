@@ -171,3 +171,15 @@ export function renderOrderThanks(data: ThanksEmailData): Email {
     .join("\n")
   return { subject: data.welcome ? "Gracias por tu compra y bienvenido a RegalarIA" : "Gracias por tu compra", html, text }
 }
+
+export type PasswordResetEmailData = { url: string; minutes: number }
+
+/** Email para elegir una contrasena nueva. El link vence y sirve una sola vez. */
+export function renderPasswordReset(data: PasswordResetEmailData): Email {
+  const url = escapeHtml(data.url)
+  return {
+    subject: "Elegí una contraseña nueva",
+    html: `<p>Hola,</p><p>Pediste cambiar la contraseña de tu cuenta de RegalarIA. Entrá a este link para elegir una nueva:</p><p><a href="${url}">${url}</a></p><p>El link vence en ${data.minutes} minutos y sirve una sola vez. Si no lo pediste vos, ignorá este email: tu contraseña sigue igual.</p>`,
+    text: `Hola,\n\nPediste cambiar la contraseña de tu cuenta de RegalarIA. Entrá a este link para elegir una nueva:\n${data.url}\n\nEl link vence en ${data.minutes} minutos y sirve una sola vez. Si no lo pediste vos, ignorá este email.`,
+  }
+}
