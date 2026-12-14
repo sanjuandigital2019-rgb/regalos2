@@ -180,12 +180,6 @@ importers:
       '@medusajs/icons':
         specifier: 2.21.2
         version: 2.21.2(react@19.0.5)
-      '@medusajs/instantsearch-adapter':
-        specifier: 2.21.2
-        version: 2.21.2
-      '@medusajs/js-sdk':
-        specifier: 2.21.2
-        version: 2.21.2
       '@medusajs/ui-preset':
         specifier: 2.21.2
         version: 2.21.2(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.9.0))
@@ -240,13 +234,13 @@ importers:
       three:
         specifier: 0.170.0
         version: 0.170.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@babel/core':
         specifier: ^7.17.5
         version: 7.29.7
-      '@medusajs/types':
-        specifier: 2.21.2
-        version: 2.21.2(ioredis@5.11.1)(vite@7.3.8(@types/node@22.20.1)(jiti@1.21.7)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0))
       '@types/lodash':
         specifier: ^4.14.195
         version: 4.17.25
@@ -2015,10 +2009,6 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       '@medusajs/framework': 2.21.2
-
-  '@medusajs/instantsearch-adapter@2.21.2':
-    resolution: {integrity: sha512-1NOr7B0tQkRpCsiJwHCUbxw18iMoLzPPcpiWM427q4SwoLK3w/PZOEhoAoJNQ83XxurY468wy/a/orNI8H+axQ==}
-    engines: {node: '>=20'}
 
   '@medusajs/inventory@2.21.2':
     resolution: {integrity: sha512-hANJnNVLgEujWbIdtIv3sNqE3M6HgFfBouew793fKAew2maiihMs4O3An+0utS0iEcXIX38trib/CuwmGAddWA==}
@@ -10662,8 +10652,6 @@ snapshots:
     dependencies:
       '@medusajs/framework': 2.21.2(@medusajs/cli@2.21.2(@types/node@20.19.43))(@types/node@20.19.43)(ioredis@5.11.1)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0))(zod@4.6.7)
 
-  '@medusajs/instantsearch-adapter@2.21.2': {}
-
   '@medusajs/inventory@2.21.2(@medusajs/framework@2.21.2(@medusajs/cli@2.21.2(@types/node@20.19.43))(@types/node@20.19.43)(ioredis@5.11.1)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0))(zod@4.6.7))':
     dependencies:
       '@medusajs/framework': 2.21.2(@medusajs/cli@2.21.2(@types/node@20.19.43))(@types/node@20.19.43)(ioredis@5.11.1)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0))(zod@4.6.7)
@@ -11000,13 +10988,6 @@ snapshots:
     optionalDependencies:
       ioredis: 5.11.1
       vite: 7.3.8(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0)
-
-  '@medusajs/types@2.21.2(ioredis@5.11.1)(vite@7.3.8(@types/node@22.20.1)(jiti@1.21.7)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0))':
-    dependencies:
-      bignumber.js: 9.3.1
-    optionalDependencies:
-      ioredis: 5.11.1
-      vite: 7.3.8(@types/node@22.20.1)(jiti@1.21.7)(terser@5.51.0)(tsx@4.23.16)(yaml@2.9.0)
 
   '@medusajs/ui-preset@2.21.2(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.9.0))':
     dependencies:
@@ -15969,7 +15950,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 20.19.43
+      '@types/node': 22.20.1
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
