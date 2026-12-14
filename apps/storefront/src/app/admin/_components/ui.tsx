@@ -4,11 +4,21 @@ export const money = (n: number | null | undefined) => `$${Math.round(n ?? 0).to
 
 export const dateTime = (d: Date | string | null | undefined) =>
   d
-    ? new Date(d).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", dateStyle: "short", timeStyle: "short" })
+    ? new Date(d).toLocaleString("es-AR", {
+        timeZone: "America/Argentina/Buenos_Aires",
+        dateStyle: "short",
+        timeStyle: "short",
+      })
     : "—"
 
 export const day = (iso: string | null | undefined) =>
-  iso ? new Date(`${iso}T12:00:00-03:00`).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" }) : "—"
+  iso
+    ? new Date(`${iso}T12:00:00-03:00`).toLocaleDateString("es-AR", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      })
+    : "—"
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   pending_payment: "Esperando pago",
@@ -46,7 +56,9 @@ export const DeliveryBadge = ({ status }: { status: DeliveryStatus }) => (
 )
 
 export const OrderBadge = ({ status }: { status: string }) => (
-  <Badge tone={status === "paid" ? "green" : status === "pending_payment" ? "amber" : status === "refunded" ? "red" : "grey"}>
+  <Badge
+    tone={status === "paid" ? "green" : status === "pending_payment" ? "amber" : status === "refunded" ? "red" : "grey"}
+  >
     {ORDER_STATUS_LABELS[status] ?? status}
   </Badge>
 )
@@ -60,7 +72,15 @@ export function PageTitle({ title, children }: { title: string; children?: React
   )
 }
 
-export function Card({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
+export function Card({
+  title,
+  children,
+  className = "",
+}: {
+  title?: string
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <section className={`mb-6 rounded-large border border-grey-20 bg-white p-5 ${className}`}>
       {title && <h2 className="mb-4 text-base font-semibold text-grey-90">{title}</h2>}
@@ -79,7 +99,17 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   )
 }
 
-export function Check({ name, label, defaultChecked, value }: { name: string; label: string; defaultChecked?: boolean; value?: string }) {
+export function Check({
+  name,
+  label,
+  defaultChecked,
+  value,
+}: {
+  name: string
+  label: string
+  defaultChecked?: boolean
+  value?: string
+}) {
   return (
     <label className="inline-flex items-center gap-2 text-sm text-grey-70">
       <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="h-4 w-4" />
@@ -88,4 +118,6 @@ export function Check({ name, label, defaultChecked, value }: { name: string; la
   )
 }
 
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-center text-sm text-grey-50">{children}</p>
+export const Empty = ({ children }: { children: React.ReactNode }) => (
+  <p className="py-6 text-center text-sm text-grey-50">{children}</p>
+)

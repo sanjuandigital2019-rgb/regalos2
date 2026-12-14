@@ -19,7 +19,13 @@ function PointForm({ point }: { point?: Point }) {
           <input name="name" required maxLength={80} defaultValue={point?.name} className="adm-input" />
         </Field>
         <Field label="Dirección" hint="Calle y número, en CABA.">
-          <input name="address" required maxLength={200} defaultValue={point?.address?.replace(/, CABA$/, "") ?? ""} className="adm-input" />
+          <input
+            name="address"
+            required
+            maxLength={200}
+            defaultValue={point?.address?.replace(/, CABA$/, "") ?? ""}
+            className="adm-input"
+          />
         </Field>
         <Field label="Latitud" hint="Vacía: se busca sola con la dirección.">
           <input name="latitude" inputMode="decimal" defaultValue={point?.latitude ?? ""} className="adm-input" />
@@ -28,10 +34,22 @@ function PointForm({ point }: { point?: Point }) {
           <input name="longitude" inputMode="decimal" defaultValue={point?.longitude ?? ""} className="adm-input" />
         </Field>
         <Field label="Pedidos por franja" hint="Cuántos puede preparar en cada franja.">
-          <input name="prep_capacity_per_window" required inputMode="numeric" defaultValue={point?.prepCapacityPerWindow ?? 10} className="adm-input" />
+          <input
+            name="prep_capacity_per_window"
+            required
+            inputMode="numeric"
+            defaultValue={point?.prepCapacityPerWindow ?? 10}
+            className="adm-input"
+          />
         </Field>
         <Field label="Minutos para armar un pedido">
-          <input name="prep_time_minutes" required inputMode="numeric" defaultValue={point?.prepTimeMinutes ?? 30} className="adm-input" />
+          <input
+            name="prep_time_minutes"
+            required
+            inputMode="numeric"
+            defaultValue={point?.prepTimeMinutes ?? 30}
+            className="adm-input"
+          />
         </Field>
         <Field label="Contacto">
           <input name="contact_name" maxLength={80} defaultValue={point?.contactName ?? ""} className="adm-input" />
@@ -49,8 +67,18 @@ function PointForm({ point }: { point?: Point }) {
           {DAYS.map((label, d) => (
             <div key={d} className="grid grid-cols-[130px_110px_110px] items-center gap-2 text-sm">
               <Check name={`day_${d}`} label={label} defaultChecked={point ? !!hours(d) : d >= 1 && d <= 5} />
-              <input name={`opens_${d}`} type="time" defaultValue={hours(d)?.opensAt ?? "10:00"} className="adm-input" />
-              <input name={`closes_${d}`} type="time" defaultValue={hours(d)?.closesAt ?? "19:00"} className="adm-input" />
+              <input
+                name={`opens_${d}`}
+                type="time"
+                defaultValue={hours(d)?.opensAt ?? "10:00"}
+                className="adm-input"
+              />
+              <input
+                name={`closes_${d}`}
+                type="time"
+                defaultValue={hours(d)?.closesAt ?? "19:00"}
+                className="adm-input"
+              />
             </div>
           ))}
         </div>
@@ -85,7 +113,13 @@ export default async function PointsPage() {
             <div className="mt-4">
               <PointForm point={p} />
               <div className="mt-4 border-t border-grey-10 pt-4">
-                <ActionForm action={deletePoint} submit="Borrar punto" danger compact confirm={`¿Borrar ${p.name}? Si tiene pedidos o stock, se desactiva.`}>
+                <ActionForm
+                  action={deletePoint}
+                  submit="Borrar punto"
+                  danger
+                  compact
+                  confirm={`¿Borrar ${p.name}? Si tiene pedidos o stock, se desactiva.`}
+                >
                   <input type="hidden" name="id" value={p.id} />
                 </ActionForm>
               </div>

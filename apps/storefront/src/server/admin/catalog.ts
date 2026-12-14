@@ -45,9 +45,20 @@ export async function productForEdit(db: DbOrTx, id: string) {
   const [p] = await db.select().from(s.product).where(eq(s.product.id, id))
   if (!p) return null
   const [variants, images, cats] = await Promise.all([
-    db.select().from(s.productVariant).where(eq(s.productVariant.productId, id)).orderBy(asc(s.productVariant.sortOrder)),
-    db.select().from(s.productImage).where(eq(s.productImage.productId, id)).orderBy(asc(s.productImage.sortOrder), asc(s.productImage.createdAt)),
-    db.select({ categoryId: s.productCategory.categoryId }).from(s.productCategory).where(eq(s.productCategory.productId, id)),
+    db
+      .select()
+      .from(s.productVariant)
+      .where(eq(s.productVariant.productId, id))
+      .orderBy(asc(s.productVariant.sortOrder)),
+    db
+      .select()
+      .from(s.productImage)
+      .where(eq(s.productImage.productId, id))
+      .orderBy(asc(s.productImage.sortOrder), asc(s.productImage.createdAt)),
+    db
+      .select({ categoryId: s.productCategory.categoryId })
+      .from(s.productCategory)
+      .where(eq(s.productCategory.productId, id)),
   ])
   return { product: p, variant: variants[0] ?? null, images, categoryIds: cats.map((c) => c.categoryId) }
 }
@@ -79,7 +90,10 @@ function readInput(input: ProductInput) {
   }
   const compare = input.compareAtPrice ?? null
   if (compare !== null && (!Number.isInteger(compare) || compare <= input.price)) {
-    throw new AppError(AppError.Types.INVALID_DATA, "El precio anterior tiene que ser mayor que el precio actual (o quedar vacío).")
+    throw new AppError(
+      AppError.Types.INVALID_DATA,
+      "El precio anterior tiene que ser mayor que el precio actual (o quedar vacío)."
+    )
   }
   if (!["draft", "published"].includes(input.status) || !["product", "extra", "card", "box"].includes(input.giftKind)) {
     throw new AppError(AppError.Types.INVALID_DATA, "Revisá el estado y el tipo de regalo.")
@@ -107,12 +121,20 @@ async function ensureUnique(db: DbOrTx, handle: string, sku: string | null, prod
     .select({ id: s.product.id })
     .from(s.product)
     .where(productId ? and(eq(s.product.handle, handle), ne(s.product.id, productId)) : eq(s.product.handle, handle))
-  if (byHandle) throw new AppError(AppError.Types.CONFLICT, `Ya hay un producto con la dirección "${handle}". Cambiá el nombre o la dirección.`)
+  if (byHandle)
+    throw new AppError(
+      AppError.Types.CONFLICT,
+      `Ya hay un producto con la dirección "${handle}". Cambiá el nombre o la dirección.`
+    )
   if (sku) {
     const [bySku] = await db
       .select({ id: s.productVariant.id })
       .from(s.productVariant)
-      .where(productId ? and(eq(s.productVariant.sku, sku), ne(s.productVariant.productId, productId)) : eq(s.productVariant.sku, sku))
+      .where(
+        productId
+          ? and(eq(s.productVariant.sku, sku), ne(s.productVariant.productId, productId))
+          : eq(s.productVariant.sku, sku)
+      )
     if (bySku) throw new AppError(AppError.Types.CONFLICT, `Ya hay un producto con el SKU "${sku}".`)
   }
 }
@@ -122,26 +144,50 @@ export async function saveProduct(db: DbOrTx, id: string | null, input: ProductI
   const data = readInput(input)
   await ensureUnique(db, data.product.handle, data.variant.sku, id)
   const categoryIds = input.categoryIds.length
-    ? (await db.select({ id: s.category.id }).from(s.category).where(inArray(s.category.id, input.categoryIds.slice(0, 10)))).map((c) => c.id)
+    ? (
+        await db
+          .select({ id: s.category.id })
+          .from(s.category)
+          .where(inArray(s.category.id, input.categoryIds.slice(0, 10)))
+      ).map((c) => c.id)
     : []
   return db.transaction(async (tx) => {
     let productId = id
     if (productId) {
-      const updated = await tx.update(s.product).set(data.product).where(eq(s.product.id, productId)).returning({ id: s.product.id })
+      const updated = await tx
+        .update(s.product)
+        .set(data.product)
+        .where(eq(s.product.id, productId))
+        .returning({ id: s.product.id })
       if (!updated.length) throw new AppError(AppError.Types.NOT_FOUND, "No encontramos ese producto.")
-      const [variant] = await tx.select({ id: s.productVariant.id }).from(s.productVariant).where(eq(s.productVariant.productId, productId)).orderBy(asc(s.productVariant.sortOrder)).limit(1)
+      const [variant] = await tx
+        .select({ id: s.productVariant.id })
+        .from(s.productVariant)
+        .where(eq(s.productVariant.productId, productId))
+        .orderBy(asc(s.productVariant.sortOrder))
+        .limit(1)
       if (variant) {
-        await tx.update(s.productVariant).set({ ...data.variant, title: data.product.title }).where(eq(s.productVariant.id, variant.id))
+        await tx
+          .update(s.productVariant)
+          .set({ ...data.variant, title: data.product.title })
+          .where(eq(s.productVariant.id, variant.id))
       } else {
-        await tx.insert(s.productVariant).values({ id: newId("variant"), productId, title: data.product.title, ...data.variant })
+        await tx
+          .insert(s.productVariant)
+          .values({ id: newId("variant"), productId, title: data.product.title, ...data.variant })
       }
     } else {
       productId = newId("prod")
       await tx.insert(s.product).values({ id: productId, ...data.product })
-      await tx.insert(s.productVariant).values({ id: newId("variant"), productId, title: data.product.title, ...data.variant })
+      await tx
+        .insert(s.productVariant)
+        .values({ id: newId("variant"), productId, title: data.product.title, ...data.variant })
     }
     await tx.delete(s.productCategory).where(eq(s.productCategory.productId, productId))
-    if (categoryIds.length) await tx.insert(s.productCategory).values(categoryIds.map((categoryId) => ({ productId: productId!, categoryId })))
+    if (categoryIds.length)
+      await tx
+        .insert(s.productCategory)
+        .values(categoryIds.map((categoryId) => ({ productId: productId!, categoryId })))
     return productId
   })
 }
@@ -156,7 +202,10 @@ export async function deleteProduct(db: DbOrTx, id: string): Promise<"deleted" |
     await db.update(s.product).set({ status: "draft" }).where(eq(s.product.id, id))
     return "drafted"
   }
-  const variants = await db.select({ id: s.productVariant.id }).from(s.productVariant).where(eq(s.productVariant.productId, id))
+  const variants = await db
+    .select({ id: s.productVariant.id })
+    .from(s.productVariant)
+    .where(eq(s.productVariant.productId, id))
   const ids = variants.map((v) => v.id)
   await db.transaction(async (tx) => {
     if (ids.length) {
@@ -173,8 +222,12 @@ const MAX_IMAGES = 12
 
 /** Agrega una foto (ya guardada en Storage). La primera pasa a ser la portada. */
 export async function addProductImage(db: DbOrTx, productId: string, url: string) {
-  const images = await db.select({ id: s.productImage.id }).from(s.productImage).where(eq(s.productImage.productId, productId))
-  if (images.length >= MAX_IMAGES) throw new AppError(AppError.Types.INVALID_DATA, `Un producto puede tener hasta ${MAX_IMAGES} fotos.`)
+  const images = await db
+    .select({ id: s.productImage.id })
+    .from(s.productImage)
+    .where(eq(s.productImage.productId, productId))
+  if (images.length >= MAX_IMAGES)
+    throw new AppError(AppError.Types.INVALID_DATA, `Un producto puede tener hasta ${MAX_IMAGES} fotos.`)
   await db.insert(s.productImage).values({ id: newId("pimg"), productId, url, sortOrder: images.length })
   await db
     .update(s.product)
@@ -189,7 +242,11 @@ export async function removeProductImage(db: DbOrTx, productId: string, imageId:
 
 /** Pone una foto primera (portada). */
 export async function makeCover(db: DbOrTx, productId: string, imageId: string) {
-  const images = await db.select().from(s.productImage).where(eq(s.productImage.productId, productId)).orderBy(asc(s.productImage.sortOrder))
+  const images = await db
+    .select()
+    .from(s.productImage)
+    .where(eq(s.productImage.productId, productId))
+    .orderBy(asc(s.productImage.sortOrder))
   const ordered = [...images.filter((i) => i.id === imageId), ...images.filter((i) => i.id !== imageId)]
   for (let i = 0; i < ordered.length; i++) {
     await db.update(s.productImage).set({ sortOrder: i }).where(eq(s.productImage.id, ordered[i].id))
@@ -198,8 +255,16 @@ export async function makeCover(db: DbOrTx, productId: string, imageId: string) 
 }
 
 async function refreshThumbnail(db: DbOrTx, productId: string) {
-  const [first] = await db.select({ url: s.productImage.url }).from(s.productImage).where(eq(s.productImage.productId, productId)).orderBy(asc(s.productImage.sortOrder)).limit(1)
-  await db.update(s.product).set({ thumbnail: first?.url ?? null }).where(eq(s.product.id, productId))
+  const [first] = await db
+    .select({ url: s.productImage.url })
+    .from(s.productImage)
+    .where(eq(s.productImage.productId, productId))
+    .orderBy(asc(s.productImage.sortOrder))
+    .limit(1)
+  await db
+    .update(s.product)
+    .set({ thumbnail: first?.url ?? null })
+    .where(eq(s.product.id, productId))
 }
 
 // ---------------------------------------------------------------- categorias y colecciones
@@ -212,7 +277,11 @@ export async function listCollections(db: DbOrTx) {
   return db.select().from(s.collection).orderBy(asc(s.collection.title))
 }
 
-export async function saveCategory(db: DbOrTx, id: string | null, input: { name: string; description?: string; sortOrder?: number; isActive: boolean }) {
+export async function saveCategory(
+  db: DbOrTx,
+  id: string | null,
+  input: { name: string; description?: string; sortOrder?: number; isActive: boolean }
+) {
   const name = clip(input.name, 80)
   if (!name) throw new AppError(AppError.Types.INVALID_DATA, "Escribí el nombre de la categoría.")
   const handle = slugify(name)

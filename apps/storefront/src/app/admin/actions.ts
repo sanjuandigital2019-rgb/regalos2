@@ -79,7 +79,13 @@ export async function staffLogout() {
 
 export async function staffForgot(_s: ActionState, f: FormData): Promise<ActionState> {
   try {
-    await requestPasswordReset(db(), "staff", str(f, "email"), await clientIp(), (token) => `${baseUrl()}/admin/nueva-clave?token=${encodeURIComponent(token)}`)
+    await requestPasswordReset(
+      db(),
+      "staff",
+      str(f, "email"),
+      await clientIp(),
+      (token) => `${baseUrl()}/admin/nueva-clave?token=${encodeURIComponent(token)}`
+    )
     return { ok: "Si el email es del equipo, te mandamos un link para elegir una contraseña nueva." }
   } catch (e) {
     return { error: errorMessage(e) }
@@ -172,7 +178,9 @@ export async function deleteProduct(_s: ActionState, f: FormData): Promise<Actio
     async () => {
       const outcome = await catalog.deleteProduct(db(), str(f, "id"))
       deleted = outcome === "deleted"
-      return outcome === "drafted" ? "Ya se vendió, así que no se borra: quedó como borrador y no se ve en la tienda." : "Producto borrado."
+      return outcome === "drafted"
+        ? "Ya se vendió, así que no se borra: quedó como borrador y no se ve en la tienda."
+        : "Producto borrado."
     },
     { catalog: true }
   )
@@ -185,7 +193,8 @@ export async function uploadProductPhoto(_s: ActionState, f: FormData): Promise<
     ADMIN,
     async () => {
       const file = f.get("file")
-      if (!(file instanceof File) || !file.size) throw new AppError(AppError.Types.INVALID_DATA, `Elegí una foto (${UPLOAD_TYPES_LABEL}).`)
+      if (!(file instanceof File) || !file.size)
+        throw new AppError(AppError.Types.INVALID_DATA, `Elegí una foto (${UPLOAD_TYPES_LABEL}).`)
       const buffer = Buffer.from(await file.arrayBuffer())
       const problem = uploadProblem({ originalname: file.name, mimetype: file.type, size: file.size, buffer })
       if (problem) throw new AppError(AppError.Types.INVALID_DATA, problem)
@@ -198,11 +207,19 @@ export async function uploadProductPhoto(_s: ActionState, f: FormData): Promise<
 }
 
 export async function removeProductPhoto(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => catalog.removeProductImage(db(), str(f, "product_id"), str(f, "image_id")).then(() => "Foto quitada."), { catalog: true })
+  return run(
+    ADMIN,
+    async () => catalog.removeProductImage(db(), str(f, "product_id"), str(f, "image_id")).then(() => "Foto quitada."),
+    { catalog: true }
+  )
 }
 
 export async function makeProductCover(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => catalog.makeCover(db(), str(f, "product_id"), str(f, "image_id")).then(() => "Portada cambiada."), { catalog: true })
+  return run(
+    ADMIN,
+    async () => catalog.makeCover(db(), str(f, "product_id"), str(f, "image_id")).then(() => "Portada cambiada."),
+    { catalog: true }
+  )
 }
 
 export async function saveCategory(_s: ActionState, f: FormData): Promise<ActionState> {
@@ -222,15 +239,24 @@ export async function saveCategory(_s: ActionState, f: FormData): Promise<Action
 }
 
 export async function deleteCategory(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => catalog.deleteCategory(db(), str(f, "id")).then(() => "Categoría borrada."), { catalog: true })
+  return run(ADMIN, async () => catalog.deleteCategory(db(), str(f, "id")).then(() => "Categoría borrada."), {
+    catalog: true,
+  })
 }
 
 export async function saveCollection(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => catalog.saveCollection(db(), str(f, "id") || null, { title: str(f, "title") }).then(() => "Colección guardada."), { catalog: true })
+  return run(
+    ADMIN,
+    async () =>
+      catalog.saveCollection(db(), str(f, "id") || null, { title: str(f, "title") }).then(() => "Colección guardada."),
+    { catalog: true }
+  )
 }
 
 export async function deleteCollection(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => catalog.deleteCollection(db(), str(f, "id")).then(() => "Colección borrada."), { catalog: true })
+  return run(ADMIN, async () => catalog.deleteCollection(db(), str(f, "id")).then(() => "Colección borrada."), {
+    catalog: true,
+  })
 }
 
 // ---------------------------------------------------------------- pedidos
@@ -238,7 +264,9 @@ export async function deleteCollection(_s: ActionState, f: FormData): Promise<Ac
 export async function refundOrder(_s: ActionState, f: FormData): Promise<ActionState> {
   return run(ADMIN, async (staff) => {
     const full = await orders.refundOrder(db(), str(f, "id"), int(f, "amount"), staff.id)
-    return full ? "Devolución hecha. El pedido quedó devuelto y se cancelaron sus entregas." : "Devolución parcial hecha."
+    return full
+      ? "Devolución hecha. El pedido quedó devuelto y se cancelaron sus entregas."
+      : "Devolución parcial hecha."
   })
 }
 
@@ -279,7 +307,16 @@ export async function transferStock(_s: ActionState, f: FormData): Promise<Actio
   return run(
     ADMIN,
     async (staff) => {
-      await stock.transferStock(db(), { fromPointId: str(f, "from_point_id"), toPointId: str(f, "to_point_id"), note: str(f, "note") || null, items: stockLines(f) }, staff.id)
+      await stock.transferStock(
+        db(),
+        {
+          fromPointId: str(f, "from_point_id"),
+          toPointId: str(f, "to_point_id"),
+          note: str(f, "note") || null,
+          items: stockLines(f),
+        },
+        staff.id
+      )
       return "Transferencia hecha."
     },
     { catalog: true }
@@ -291,8 +328,10 @@ export async function importStock(_s: ActionState, f: FormData): Promise<ActionS
     ADMIN,
     async (staff) => {
       const file = f.get("file")
-      if (!(file instanceof File) || !file.size) throw new AppError(AppError.Types.INVALID_DATA, "Elegí la planilla CSV.")
-      if (file.size > 1_000_000) throw new AppError(AppError.Types.INVALID_DATA, "La planilla es muy grande (máximo 1 MB).")
+      if (!(file instanceof File) || !file.size)
+        throw new AppError(AppError.Types.INVALID_DATA, "Elegí la planilla CSV.")
+      if (file.size > 1_000_000)
+        throw new AppError(AppError.Types.INVALID_DATA, "La planilla es muy grande (máximo 1 MB).")
       const rows = await stock.importStockCsv(db(), await file.text(), staff.id)
       return `Planilla cargada: ${rows} ${rows === 1 ? "fila" : "filas"}.`
     },
@@ -302,7 +341,12 @@ export async function importStock(_s: ActionState, f: FormData): Promise<ActionS
 
 export async function setThreshold(_s: ActionState, f: FormData): Promise<ActionState> {
   return run(ADMIN, async () => {
-    await stock.setThreshold(db(), { variantId: str(f, "variant_id"), pointId: str(f, "point_id") || null, min: int(f, "min"), target: int(f, "target") })
+    await stock.setThreshold(db(), {
+      variantId: str(f, "variant_id"),
+      pointId: str(f, "point_id") || null,
+      min: int(f, "min"),
+      target: int(f, "target"),
+    })
     return "Mínimo guardado."
   })
 }
@@ -337,7 +381,9 @@ export async function savePoint(_s: ActionState, f: FormData): Promise<ActionSta
 export async function deletePoint(_s: ActionState, f: FormData): Promise<ActionState> {
   return run(ADMIN, async () => {
     const outcome = await settings.deletePoint(db(), str(f, "id"))
-    return outcome === "deactivated" ? "El punto tiene pedidos o stock: quedó desactivado en vez de borrado." : "Punto borrado."
+    return outcome === "deactivated"
+      ? "El punto tiene pedidos o stock: quedó desactivado en vez de borrado."
+      : "Punto borrado."
   })
 }
 
@@ -405,7 +451,9 @@ export async function deleteWindow(_s: ActionState, f: FormData): Promise<Action
 }
 
 export async function saveHoliday(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => settings.saveHoliday(db(), { date: str(f, "date"), label: str(f, "label") }).then(() => "Feriado guardado."))
+  return run(ADMIN, async () =>
+    settings.saveHoliday(db(), { date: str(f, "date"), label: str(f, "label") }).then(() => "Feriado guardado.")
+  )
 }
 
 export async function deleteHoliday(_s: ActionState, f: FormData): Promise<ActionState> {
@@ -465,7 +513,9 @@ export async function saveCombo(_s: ActionState, f: FormData): Promise<ActionSta
 }
 
 export async function deleteCombo(_s: ActionState, f: FormData): Promise<ActionState> {
-  return run(ADMIN, async () => settings.deleteCombo(db(), str(f, "id")).then(() => "Combo borrado."), { catalog: true })
+  return run(ADMIN, async () => settings.deleteCombo(db(), str(f, "id")).then(() => "Combo borrado."), {
+    catalog: true,
+  })
 }
 
 // ---------------------------------------------------------------- ventas
@@ -474,7 +524,8 @@ export async function summarizeSales(_s: ActionState, f: FormData): Promise<Acti
   try {
     const staff = await requireStaff(ADMIN)
     if (!process.env.DEEPSEEK_API_KEY) return { error: "Falta configurar la IA (DEEPSEEK_API_KEY)." }
-    if (!(await allowAdminAiCall(db(), staff.id))) return { error: "Llegaste al límite de resúmenes por ahora. Probá más tarde." }
+    if (!(await allowAdminAiCall(db(), staff.id)))
+      return { error: "Llegaste al límite de resúmenes por ahora. Probá más tarde." }
     const days = Number(str(f, "days"))
     const report = await settings.salesReport(db(), (SALES_PERIODS as readonly number[]).includes(days) ? days : 30)
     if (!report.orders) return { text: "Todavía no hay ventas en este período para resumir." }

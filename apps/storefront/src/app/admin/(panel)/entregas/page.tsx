@@ -23,10 +23,16 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   const view = VIEWS[q.vista ?? ""] ? q.vista! : "activas"
   const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
   const [rows, pts] = await Promise.all([
-    listDeliveries(db(), { status: VIEWS[view].status, pointId: q.punto || undefined, from: date(q.desde), to: date(q.hasta) }),
+    listDeliveries(db(), {
+      status: VIEWS[view].status,
+      pointId: q.punto || undefined,
+      from: date(q.desde),
+      to: date(q.hasta),
+    }),
     points(db()),
   ])
-  const link = (vista: string) => `/admin/entregas?${new URLSearchParams({ ...q, vista } as Record<string, string>).toString()}`
+  const link = (vista: string) =>
+    `/admin/entregas?${new URLSearchParams({ ...q, vista } as Record<string, string>).toString()}`
   return (
     <>
       <PageTitle title="Entregas" />
@@ -87,12 +93,16 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                   </td>
                   <td>
                     {d.recipientName}
-                    <span className="block text-xs text-grey-50">{(d.address as { address_1?: string })?.address_1}</span>
+                    <span className="block text-xs text-grey-50">
+                      {(d.address as { address_1?: string })?.address_1}
+                    </span>
                   </td>
                   <td>{d.pickupName}</td>
                   <td>
                     <DeliveryBadge status={d.status} />
-                    {d.status === "problem" && d.problemReason && <span className="block text-xs text-red-700">{d.problemReason}</span>}
+                    {d.status === "problem" && d.problemReason && (
+                      <span className="block text-xs text-red-700">{d.problemReason}</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -100,9 +110,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
           </table>
         )}
       </div>
-      <p className="mt-3 text-xs text-grey-50">
-        Estados: {Object.values(DELIVERY_STATUS_LABELS).join(" · ")}.
-      </p>
+      <p className="mt-3 text-xs text-grey-50">Estados: {Object.values(DELIVERY_STATUS_LABELS).join(" · ")}.</p>
     </>
   )
 }

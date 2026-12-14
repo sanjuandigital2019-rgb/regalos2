@@ -33,7 +33,12 @@ export function Bell({ unread, items }: { unread: number; items: Item[] }) {
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-semibold">Avisos</span>
             {unread > 0 && (
-              <button type="button" disabled={pending} onClick={() => start(() => readAllNotifications())} className="adm-link text-xs">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => start(() => readAllNotifications())}
+                className="adm-link text-xs"
+              >
                 Marcar todo como leído
               </button>
             )}
@@ -41,11 +46,18 @@ export function Bell({ unread, items }: { unread: number; items: Item[] }) {
           {items.length === 0 && <p className="py-4 text-center text-sm text-grey-50">No hay avisos.</p>}
           <ul className="max-h-96 overflow-y-auto">
             {items.map((n) => (
-              <li key={n.id} className={`border-t border-grey-10 py-2 text-sm ${n.read ? "text-grey-50" : "text-grey-90"}`}>
+              <li
+                key={n.id}
+                className={`border-t border-grey-10 py-2 text-sm ${n.read ? "text-grey-50" : "text-grey-90"}`}
+              >
                 <p className="font-medium">{n.title}</p>
                 {n.body && <p className="text-xs">{n.body}</p>}
                 <p className="text-[11px] text-grey-40">
-                  {new Date(n.at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", dateStyle: "short", timeStyle: "short" })}
+                  {new Date(n.at).toLocaleString("es-AR", {
+                    timeZone: "America/Argentina/Buenos_Aires",
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
                 </p>
               </li>
             ))}

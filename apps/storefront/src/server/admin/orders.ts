@@ -16,9 +16,7 @@ export async function listOrders(db: DbOrTx, filters: { status?: string; q?: str
   const q = filters.q?.trim().slice(0, 80)
   const where = [
     filters.status ? eq(s.order.status, filters.status as (typeof s.ORDER_STATUSES)[number]) : undefined,
-    q
-      ? or(ilike(s.order.email, `%${q}%`), /^\d+$/.test(q) ? eq(s.order.displayId, Number(q)) : undefined)
-      : undefined,
+    q ? or(ilike(s.order.email, `%${q}%`), /^\d+$/.test(q) ? eq(s.order.displayId, Number(q)) : undefined) : undefined,
   ].filter(Boolean)
   return db
     .select()
@@ -45,10 +43,14 @@ export async function orderDetail(db: DbOrTx, id: string) {
  */
 export async function refundOrder(db: DbOrTx, orderId: string, amount: number, actorId: string | null) {
   const [o] = await db.select().from(s.order).where(eq(s.order.id, orderId))
-  if (!o || o.status !== "paid") throw new AppError(AppError.Types.INVALID_DATA, "Solo se pueden devolver pedidos pagados.")
+  if (!o || o.status !== "paid")
+    throw new AppError(AppError.Types.INVALID_DATA, "Solo se pueden devolver pedidos pagados.")
   const left = o.total - o.refundedTotal
   if (!Number.isInteger(amount) || amount <= 0 || amount > left) {
-    throw new AppError(AppError.Types.INVALID_DATA, `El monto tiene que estar entre $1 y $${left.toLocaleString("es-AR")}.`)
+    throw new AppError(
+      AppError.Types.INVALID_DATA,
+      `El monto tiene que estar entre $1 y $${left.toLocaleString("es-AR")}.`
+    )
   }
   const [pay] = await db
     .select()
@@ -65,25 +67,48 @@ export async function refundOrder(db: DbOrTx, orderId: string, amount: number, a
       await client.refund(pay.providerPaymentId, amount)
     } catch (error) {
       console.error("Devolucion fallida:", (error as Error).message)
-      throw new AppError(AppError.Types.UNEXPECTED_STATE, "Mercado Pago no aceptó la devolución. Revisá el saldo de la cuenta o probá desde su panel.")
+      throw new AppError(
+        AppError.Types.UNEXPECTED_STATE,
+        "Mercado Pago no aceptó la devolución. Revisá el saldo de la cuenta o probá desde su panel."
+      )
     }
   }
 
   const full = amount === left
   await db.transaction(async (tx) => {
-    await tx.update(s.payment).set({ refundedAmount: sql`${s.payment.refundedAmount} + ${amount}` }).where(eq(s.payment.id, pay.id))
+    await tx
+      .update(s.payment)
+      .set({ refundedAmount: sql`${s.payment.refundedAmount} + ${amount}` })
+      .where(eq(s.payment.id, pay.id))
     await tx
       .update(s.order)
-      .set({ refundedTotal: sql`${s.order.refundedTotal} + ${amount}`, ...(full ? { status: "refunded" as const, canceledAt: new Date() } : {}) })
+      .set({
+        refundedTotal: sql`${s.order.refundedTotal} + ${amount}`,
+        ...(full ? { status: "refunded" as const, canceledAt: new Date() } : {}),
+      })
       .where(eq(s.order.id, orderId))
     if (full) {
       const open = await tx
         .select()
         .from(s.delivery)
-        .where(and(eq(s.delivery.orderId, orderId), inArray(s.delivery.status, ["scheduled", "received", "preparing", "ready_for_pickup", "problem"])))
+        .where(
+          and(
+            eq(s.delivery.orderId, orderId),
+            inArray(s.delivery.status, ["scheduled", "received", "preparing", "ready_for_pickup", "problem"])
+          )
+        )
       for (const d of open) {
         await tx.update(s.delivery).set({ status: "cancelled", previousStatus: null }).where(eq(s.delivery.id, d.id))
-        await tx.insert(s.deliveryEvent).values({ id: newId("dlvev"), deliveryId: d.id, fromStatus: d.status, toStatus: "cancelled", note: "Pedido devuelto", actorId })
+        await tx
+          .insert(s.deliveryEvent)
+          .values({
+            id: newId("dlvev"),
+            deliveryId: d.id,
+            fromStatus: d.status,
+            toStatus: "cancelled",
+            note: "Pedido devuelto",
+            actorId,
+          })
       }
       await releaseReservations(tx, orderId)
     }
@@ -95,7 +120,8 @@ export async function refundOrder(db: DbOrTx, orderId: string, amount: number, a
 export async function cancelUnpaidOrder(db: DbOrTx, orderId: string) {
   await db.transaction(async (tx) => {
     const [o] = await tx.select().from(s.order).where(eq(s.order.id, orderId)).for("update")
-    if (!o || o.status !== "pending_payment") throw new AppError(AppError.Types.INVALID_DATA, "Solo se cancelan así los pedidos sin pagar.")
+    if (!o || o.status !== "pending_payment")
+      throw new AppError(AppError.Types.INVALID_DATA, "Solo se cancelan así los pedidos sin pagar.")
     await releaseReservations(tx, orderId)
     await tx.update(s.order).set({ status: "canceled", canceledAt: new Date() }).where(eq(s.order.id, orderId))
   })
@@ -106,7 +132,11 @@ export async function cancelUnpaidOrder(db: DbOrTx, orderId: string) {
 export async function listCustomers(db: DbOrTx, q = "") {
   const search = q.trim().slice(0, 80)
   const orders = db
-    .select({ customerId: s.order.customerId, count: sql<number>`count(*)::int`.as("count"), spent: sql<number>`coalesce(sum(${s.order.total}), 0)::int`.as("spent") })
+    .select({
+      customerId: s.order.customerId,
+      count: sql<number>`count(*)::int`.as("count"),
+      spent: sql<number>`coalesce(sum(${s.order.total}), 0)::int`.as("spent"),
+    })
     .from(s.order)
     .where(eq(s.order.status, "paid"))
     .groupBy(s.order.customerId)
@@ -115,7 +145,15 @@ export async function listCustomers(db: DbOrTx, q = "") {
     .select({ customer: s.customer, orders: orders.count, spent: orders.spent })
     .from(s.customer)
     .leftJoin(orders, eq(orders.customerId, s.customer.id))
-    .where(search ? or(ilike(s.customer.email, `%${search}%`), ilike(s.customer.firstName, `%${search}%`), ilike(s.customer.lastName, `%${search}%`)) : undefined)
+    .where(
+      search
+        ? or(
+            ilike(s.customer.email, `%${search}%`),
+            ilike(s.customer.firstName, `%${search}%`),
+            ilike(s.customer.lastName, `%${search}%`)
+          )
+        : undefined
+    )
     .orderBy(desc(s.customer.createdAt))
     .limit(300)
 }
@@ -124,12 +162,22 @@ export async function listCustomers(db: DbOrTx, q = "") {
 
 export async function listTeam(db: DbOrTx) {
   return db
-    .select({ id: s.staffUser.id, email: s.staffUser.email, name: s.staffUser.name, role: s.staffUser.role, isActive: s.staffUser.isActive, createdAt: s.staffUser.createdAt })
+    .select({
+      id: s.staffUser.id,
+      email: s.staffUser.email,
+      name: s.staffUser.name,
+      role: s.staffUser.role,
+      isActive: s.staffUser.isActive,
+      createdAt: s.staffUser.createdAt,
+    })
     .from(s.staffUser)
     .orderBy(s.staffUser.name)
 }
 
-export async function inviteStaff(db: DbOrTx, input: { email: string; name: string; role: "admin" | "guardian"; password: string }) {
+export async function inviteStaff(
+  db: DbOrTx,
+  input: { email: string; name: string; role: "admin" | "guardian"; password: string }
+) {
   const email = normalizeEmail(input.email)
   if (!validEmail(email)) throw new AppError(AppError.Types.INVALID_DATA, "Revisá el email.")
   const problem = passwordProblem(input.password)
@@ -147,14 +195,22 @@ export async function inviteStaff(db: DbOrTx, input: { email: string; name: stri
 }
 
 /** Cambia rol o estado. Nadie se puede sacar a si mismo el rol de administrador ni dejar sin administradores. */
-export async function updateStaff(db: DbOrTx, actorId: string, id: string, input: { role?: "admin" | "guardian"; isActive?: boolean }) {
+export async function updateStaff(
+  db: DbOrTx,
+  actorId: string,
+  id: string,
+  input: { role?: "admin" | "guardian"; isActive?: boolean }
+) {
   if (id === actorId && (input.role === "guardian" || input.isActive === false)) {
     throw new AppError(AppError.Types.NOT_ALLOWED, "No podés quitarte tu propio acceso de administrador.")
   }
   await db.transaction(async (tx) => {
     await tx
       .update(s.staffUser)
-      .set({ ...(input.role ? { role: input.role } : {}), ...(input.isActive !== undefined ? { isActive: input.isActive } : {}) })
+      .set({
+        ...(input.role ? { role: input.role } : {}),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      })
       .where(eq(s.staffUser.id, id))
     const [{ admins }] = await tx
       .select({ admins: sql<number>`count(*)::int` })
@@ -181,7 +237,13 @@ export async function unreadCount(db: DbOrTx, role: "admin" | "guardian") {
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(s.notification)
-    .where(and(isNull(s.notification.readAt), gte(s.notification.createdAt, since), role === "admin" ? undefined : eq(s.notification.audience, "all")))
+    .where(
+      and(
+        isNull(s.notification.readAt),
+        gte(s.notification.createdAt, since),
+        role === "admin" ? undefined : eq(s.notification.audience, "all")
+      )
+    )
   return n
 }
 

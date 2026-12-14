@@ -8,7 +8,12 @@ import { staffPage } from "../../_components/guard"
 import { Card, dateTime, Empty, Field, PageTitle } from "../../_components/ui"
 import { adjustStock, importStock, setThreshold, transferStock } from "../../actions"
 
-const TABS = { stock: "Stock", cargar: "Cargar y transferir", reponer: "Reposición", movimientos: "Movimientos" } as const
+const TABS = {
+  stock: "Stock",
+  cargar: "Cargar y transferir",
+  reponer: "Reposición",
+  movimientos: "Movimientos",
+} as const
 type Tab = keyof typeof TABS
 
 const ROWS = 6
@@ -22,8 +27,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     const i = items.find((x) => x.variantId === variantId)
     return i ? `${i.productTitle}${i.sku ? ` (${i.sku})` : ""}` : variantId
   }
-  const pointName = (id: string | null) => (id ? (points.find((p) => p.id === id)?.name ?? id) : "Todos los puntos")
-  const level = (variantId: string, pointId: string) => levels.find((l) => l.variantId === variantId && l.pointId === pointId)
+  const pointName = (id: string | null) => (id ? points.find((p) => p.id === id)?.name ?? id : "Todos los puntos")
+  const level = (variantId: string, pointId: string) =>
+    levels.find((l) => l.variantId === variantId && l.pointId === pointId)
 
   const productOptions = (
     <>
@@ -91,7 +97,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                       return (
                         <td key={p.id}>
                           {l?.quantity ?? 0}
-                          {(l?.reserved ?? 0) > 0 && <span className="block text-xs text-amber-700">{l!.reserved} reservadas</span>}
+                          {(l?.reserved ?? 0) > 0 && (
+                            <span className="block text-xs text-amber-700">{l!.reserved} reservadas</span>
+                          )}
                         </td>
                       )
                     })}
@@ -100,7 +108,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               </tbody>
             </table>
           )}
-          <p className="p-3 text-xs text-grey-50">Reservadas: apartadas por pedidos que todavía no salieron. Se descuentan al marcar la entrega como enviada.</p>
+          <p className="p-3 text-xs text-grey-50">
+            Reservadas: apartadas por pedidos que todavía no salieron. Se descuentan al marcar la entrega como enviada.
+          </p>
         </div>
       )}
 
@@ -155,8 +165,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           </Card>
           <Card title="Cargar planilla CSV">
             <p className="mb-3 text-sm text-grey-60">
-              Columnas: <code>sku</code>, <code>punto</code> (nombre del punto), <code>cantidad</code> y, opcional, <code>modo</code> (<code>fijar</code> o{" "}
-              <code>sumar</code>). Si una fila está mal, no se carga ninguna.
+              Columnas: <code>sku</code>, <code>punto</code> (nombre del punto), <code>cantidad</code> y, opcional,{" "}
+              <code>modo</code> (<code>fijar</code> o <code>sumar</code>). Si una fila está mal, no se carga ninguna.
             </p>
             <ActionForm action={importStock} submit="Cargar planilla" resetOnOk>
               <input type="file" name="file" accept=".csv,text/csv" required className="text-sm" />
@@ -165,7 +175,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      {tab === "reponer" && <Replenishment name={name} pointName={pointName} productOptions={productOptions} pointOptions={pointOptions} />}
+      {tab === "reponer" && (
+        <Replenishment name={name} pointName={pointName} productOptions={productOptions} pointOptions={pointOptions} />
+      )}
 
       {tab === "movimientos" && <Movements pointId={q.punto} pointOptions={pointOptions} />}
     </>

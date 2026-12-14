@@ -15,12 +15,26 @@ import { setDeliveryStatus } from "../../../actions"
 type Line = { title: string; quantity: number; role: string; box_id: string | null; message: string | null }
 type Address = { address_1?: string; address_2?: string | null; city?: string; postal_code?: string | null }
 
-const ALL: DeliveryStatus[] = ["scheduled", "received", "preparing", "ready_for_pickup", "shipped", "delivered", "problem", "cancelled"]
+const ALL: DeliveryStatus[] = [
+  "scheduled",
+  "received",
+  "preparing",
+  "ready_for_pickup",
+  "shipped",
+  "delivered",
+  "problem",
+  "cancelled",
+]
 
 async function giftQr(orderId: string) {
   try {
     const url = giftUrl(giftCodeForOrder(orderId, giftCodeSecret()), baseUrl())
-    const svg = await QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#5B2333", light: "#ffffff" } })
+    const svg = await QRCode.toString(url, {
+      type: "svg",
+      errorCorrectionLevel: "M",
+      margin: 2,
+      color: { dark: "#5B2333", light: "#ffffff" },
+    })
     return { url, svg }
   } catch {
     return null
@@ -119,7 +133,10 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
               ))}
             </ul>
             {messages.map((m, i) => (
-              <blockquote key={i} className="mt-4 rounded-rounded border-l-4 border-[#5B2333] bg-grey-5 p-3 text-sm italic">
+              <blockquote
+                key={i}
+                className="mt-4 rounded-rounded border-l-4 border-[#5B2333] bg-grey-5 p-3 text-sm italic"
+              >
                 {m}
               </blockquote>
             ))}
@@ -129,7 +146,8 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
             <ol className="flex flex-col gap-2 text-sm">
               {d.events.map((e) => (
                 <li key={e.id}>
-                  <span className="text-grey-50">{dateTime(e.createdAt)}</span> · {e.fromStatus ? `${DELIVERY_STATUS_LABELS[e.fromStatus]} → ` : ""}
+                  <span className="text-grey-50">{dateTime(e.createdAt)}</span> ·{" "}
+                  {e.fromStatus ? `${DELIVERY_STATUS_LABELS[e.fromStatus]} → ` : ""}
                   <strong>{DELIVERY_STATUS_LABELS[e.toStatus]}</strong>
                   {e.note && <span className="block text-grey-60">{e.note}</span>}
                 </li>
@@ -180,7 +198,9 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
           )}
           {qr && (
             <Card title="QR del regalo">
-              <p className="mb-3 text-sm text-grey-60">Imprimilo y pegalo en la caja: quien lo recibe ve la dedicatoria, sin precios.</p>
+              <p className="mb-3 text-sm text-grey-60">
+                Imprimilo y pegalo en la caja: quien lo recibe ve la dedicatoria, sin precios.
+              </p>
               <div className="mx-auto w-48" dangerouslySetInnerHTML={{ __html: qr.svg }} />
               <PrintQr svg={qr.svg} orderNumber={d.orderDisplayId ?? 0} />
             </Card>

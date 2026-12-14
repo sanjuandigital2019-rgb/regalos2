@@ -7,7 +7,12 @@ import { newId } from "./ids"
 /** Bucket publico de Supabase Storage con las fotos de productos. */
 export const PRODUCT_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || "productos"
 
-const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" }
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+}
 
 /** Carpeta local para las fotos cuando no hay Supabase (solo desarrollo). */
 export const LOCAL_UPLOADS = path.join(process.cwd(), ".uploads")
@@ -45,7 +50,10 @@ export async function storeProductImage(buffer: Buffer, mime: string): Promise<s
   }
 
   if (process.env.NODE_ENV === "production") {
-    throw new AppError(AppError.Types.UNEXPECTED_STATE, "Falta configurar Supabase Storage (SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY).")
+    throw new AppError(
+      AppError.Types.UNEXPECTED_STATE,
+      "Falta configurar Supabase Storage (SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY)."
+    )
   }
   await mkdir(LOCAL_UPLOADS, { recursive: true })
   await writeFile(path.join(LOCAL_UPLOADS, name), buffer)

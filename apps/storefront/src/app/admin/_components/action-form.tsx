@@ -18,7 +18,16 @@ type Props = {
 }
 
 /** Formulario del panel: manda la accion del servidor y muestra el resultado. */
-export function ActionForm({ action, children, submit = "Guardar", confirm, resetOnOk, className, danger, compact }: Props) {
+export function ActionForm({
+  action,
+  children,
+  submit = "Guardar",
+  confirm,
+  resetOnOk,
+  className,
+  danger,
+  compact,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, null)
   const ref = useRef<HTMLFormElement>(null)
 
@@ -48,7 +57,9 @@ export function ActionForm({ action, children, submit = "Guardar", confirm, rese
         {state?.ok && !compact && <span className="text-sm text-green-700">{state.ok}</span>}
       </div>
       {state?.ok && compact && <span className="sr-only">{state.ok}</span>}
-      {state?.text && <div className="whitespace-pre-wrap rounded-rounded bg-grey-5 p-4 text-sm leading-relaxed">{state.text}</div>}
+      {state?.text && (
+        <div className="whitespace-pre-wrap rounded-rounded bg-grey-5 p-4 text-sm leading-relaxed">{state.text}</div>
+      )}
     </form>
   )
 }

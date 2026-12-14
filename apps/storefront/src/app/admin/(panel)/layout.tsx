@@ -25,7 +25,10 @@ const NAV = [
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const staff = await staffPage(false)
-  const [notifications, unread] = await Promise.all([listNotifications(db(), staff.role, 15), unreadCount(db(), staff.role)])
+  const [notifications, unread] = await Promise.all([
+    listNotifications(db(), staff.role, 15),
+    unreadCount(db(), staff.role),
+  ])
   const nav = NAV.filter((n) => staff.role === "admin" || n.guardian)
   return (
     <div className="flex min-h-screen flex-col small:flex-row">
@@ -36,12 +39,22 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
           <Bell
             unread={unread}
-            items={notifications.map((n) => ({ id: n.id, title: n.title, body: n.body, at: n.createdAt.toISOString(), read: !!n.readAt }))}
+            items={notifications.map((n) => ({
+              id: n.id,
+              title: n.title,
+              body: n.body,
+              at: n.createdAt.toISOString(),
+              read: !!n.readAt,
+            }))}
           />
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 small:flex-col">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-rounded px-3 py-2 text-sm text-grey-70 hover:bg-grey-5">
+            <Link
+              key={n.href}
+              href={n.href}
+              className="whitespace-nowrap rounded-rounded px-3 py-2 text-sm text-grey-70 hover:bg-grey-5"
+            >
               {n.label}
             </Link>
           ))}

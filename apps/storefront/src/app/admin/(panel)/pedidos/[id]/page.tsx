@@ -42,7 +42,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <tr key={i.id}>
                     <td>
                       {i.quantity} × {i.productTitle}
-                      {i.metadata?.gift_message && <span className="block text-xs italic text-grey-50">“{i.metadata.gift_message}”</span>}
+                      {i.metadata?.gift_message && (
+                        <span className="block text-xs italic text-grey-50">“{i.metadata.gift_message}”</span>
+                      )}
                     </td>
                     <td className="text-right">{money(i.unitPrice * i.quantity)}</td>
                   </tr>
@@ -65,7 +67,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </table>
           </Card>
           <Card title="Entregas">
-            {deliveries.length === 0 && <p className="text-sm text-grey-50">Todavía no hay entregas (se crean al pagarse).</p>}
+            {deliveries.length === 0 && (
+              <p className="text-sm text-grey-50">Todavía no hay entregas (se crean al pagarse).</p>
+            )}
             {deliveries.map((d) => (
               <p key={d.id} className="flex flex-wrap items-center gap-2 text-sm">
                 <Link href={`/admin/entregas/${d.id}`} className="adm-link">
@@ -106,9 +110,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </Card>
           {o.status === "paid" && left > 0 && (
             <Card title="Devolver dinero">
-              <ActionForm action={refundOrder} submit="Devolver" danger confirm="¿Devolver este monto por Mercado Pago? No se puede deshacer.">
+              <ActionForm
+                action={refundOrder}
+                submit="Devolver"
+                danger
+                confirm="¿Devolver este monto por Mercado Pago? No se puede deshacer."
+              >
                 <input type="hidden" name="id" value={o.id} />
-                <Field label="Monto" hint={`Hasta ${money(left)}. Si devolvés todo, se cancelan las entregas que no salieron.`}>
+                <Field
+                  label="Monto"
+                  hint={`Hasta ${money(left)}. Si devolvés todo, se cancelan las entregas que no salieron.`}
+                >
                   <input name="amount" required inputMode="numeric" defaultValue={left} className="adm-input" />
                 </Field>
               </ActionForm>
@@ -116,7 +128,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           )}
           {o.status === "pending_payment" && (
             <Card title="Cancelar">
-              <ActionForm action={cancelOrder} submit="Cancelar pedido" danger confirm="¿Cancelar este pedido sin pagar? Se libera el stock.">
+              <ActionForm
+                action={cancelOrder}
+                submit="Cancelar pedido"
+                danger
+                confirm="¿Cancelar este pedido sin pagar? Se libera el stock."
+              >
                 <input type="hidden" name="id" value={o.id} />
               </ActionForm>
             </Card>

@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { ActionForm } from "../_components/action-form"
 import { Field } from "../_components/ui"
 import { staffReset } from "../actions"
@@ -10,15 +12,29 @@ export default async function AdminNewPassword({ searchParams }: { searchParams:
       <ActionForm action={staffReset} submit="Guardar">
         <input type="hidden" name="token" value={token} />
         <Field label="Contraseña nueva" hint="Al menos 10 caracteres.">
-          <input name="password" type="password" required minLength={10} autoComplete="new-password" className="adm-input" />
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={10}
+            autoComplete="new-password"
+            className="adm-input"
+          />
         </Field>
         <Field label="Repetila">
-          <input name="confirm" type="password" required minLength={10} autoComplete="new-password" className="adm-input" />
+          <input
+            name="confirm"
+            type="password"
+            required
+            minLength={10}
+            autoComplete="new-password"
+            className="adm-input"
+          />
         </Field>
       </ActionForm>
-      <a href="/admin/ingresar" className="adm-link mt-6 text-sm">
+      <Link href="/admin/ingresar" className="adm-link mt-6 text-sm">
         Ir a ingresar
-      </a>
+      </Link>
     </div>
   )
 }

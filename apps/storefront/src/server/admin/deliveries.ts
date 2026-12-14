@@ -37,8 +37,15 @@ export async function deliveryDetail(db: DbOrTx, id: string) {
   const [d] = await db.select().from(s.delivery).where(eq(s.delivery.id, id))
   if (!d) return null
   const [events, [order]] = await Promise.all([
-    db.select().from(s.deliveryEvent).where(eq(s.deliveryEvent.deliveryId, id)).orderBy(desc(s.deliveryEvent.createdAt)),
-    db.select({ email: s.order.email, total: s.order.total, status: s.order.status }).from(s.order).where(eq(s.order.id, d.orderId)),
+    db
+      .select()
+      .from(s.deliveryEvent)
+      .where(eq(s.deliveryEvent.deliveryId, id))
+      .orderBy(desc(s.deliveryEvent.createdAt)),
+    db
+      .select({ email: s.order.email, total: s.order.total, status: s.order.status })
+      .from(s.order)
+      .where(eq(s.order.id, d.orderId)),
   ])
   return { ...d, events, order: order ?? null }
 }
@@ -108,7 +115,10 @@ export async function changeDeliveryStatus(db: DbOrTx, id: string, input: Status
     if (input.trackingUrl && !validUrl(input.trackingUrl)) {
       throw new AppError(AppError.Types.INVALID_DATA, "El link de seguimiento no es válido.")
     }
-    if (input.actualCost != null && (!Number.isInteger(input.actualCost) || input.actualCost < 0 || input.actualCost > 10_000_000)) {
+    if (
+      input.actualCost != null &&
+      (!Number.isInteger(input.actualCost) || input.actualCost < 0 || input.actualCost > 10_000_000)
+    ) {
       throw new AppError(AppError.Types.INVALID_DATA, "Revisá el costo real del envío.")
     }
 
@@ -118,7 +128,8 @@ export async function changeDeliveryStatus(db: DbOrTx, id: string, input: Status
       .set({
         status: input.to,
         previousStatus: input.to === "problem" ? d.status : null,
-        problemReason: input.to === "problem" ? input.problemReason!.trim().slice(0, 500) : leavingProblem ? null : d.problemReason,
+        problemReason:
+          input.to === "problem" ? input.problemReason!.trim().slice(0, 500) : leavingProblem ? null : d.problemReason,
         ...(input.carrierName?.trim() ? { carrierName: input.carrierName.trim().slice(0, 80) } : {}),
         ...(input.trackingUrl !== undefined ? { trackingUrl: validUrl(input.trackingUrl) } : {}),
         ...(input.actualCost != null ? { actualCost: input.actualCost } : {}),
@@ -131,7 +142,8 @@ export async function changeDeliveryStatus(db: DbOrTx, id: string, input: Status
       deliveryId: id,
       fromStatus: d.status,
       toStatus: input.to,
-      note: input.to === "problem" ? input.problemReason!.trim().slice(0, 500) : (input.note?.trim().slice(0, 500) ?? null),
+      note:
+        input.to === "problem" ? input.problemReason!.trim().slice(0, 500) : input.note?.trim().slice(0, 500) ?? null,
       actorId,
     })
 
@@ -158,7 +170,10 @@ export async function changeDeliveryStatus(db: DbOrTx, id: string, input: Status
 
 /** Avisa al comprador que el regalo llego (una vez, cuando llegaron todas las entregas del pedido). */
 async function notifyDelivered(db: DbOrTx, orderId: string) {
-  const deliveries = await db.select({ status: s.delivery.status, recipient: s.delivery.recipientName }).from(s.delivery).where(eq(s.delivery.orderId, orderId))
+  const deliveries = await db
+    .select({ status: s.delivery.status, recipient: s.delivery.recipientName })
+    .from(s.delivery)
+    .where(eq(s.delivery.orderId, orderId))
   if (!orderFullyDelivered(deliveries)) return
   const [claimed] = await db
     .update(s.order)
@@ -168,7 +183,10 @@ async function notifyDelivered(db: DbOrTx, orderId: string) {
   if (!claimed) return
   let buyerName: string | null = null
   if (claimed.customerId) {
-    const [c] = await db.select({ firstName: s.customer.firstName }).from(s.customer).where(eq(s.customer.id, claimed.customerId))
+    const [c] = await db
+      .select({ firstName: s.customer.firstName })
+      .from(s.customer)
+      .where(eq(s.customer.id, claimed.customerId))
     buyerName = c?.firstName || null
   }
   await sendEmailQuietly(

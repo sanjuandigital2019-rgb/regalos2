@@ -28,7 +28,13 @@ export default async function CategoriesPage() {
                 </Field>
                 <Check name="is_active" label="Visible" defaultChecked={c.isActive} />
               </ActionForm>
-              <ActionForm action={deleteCategory} submit="Borrar" danger compact confirm={`¿Borrar la categoría ${c.name}? Los productos quedan, sin esa categoría.`}>
+              <ActionForm
+                action={deleteCategory}
+                submit="Borrar"
+                danger
+                compact
+                confirm={`¿Borrar la categoría ${c.name}? Los productos quedan, sin esa categoría.`}
+              >
                 <input type="hidden" name="id" value={c.id} />
               </ActionForm>
             </div>
@@ -56,7 +62,13 @@ export default async function CategoriesPage() {
                 <input type="hidden" name="id" value={c.id} />
                 <input name="title" defaultValue={c.title} required className="adm-input" />
               </ActionForm>
-              <ActionForm action={deleteCollection} submit="Borrar" danger compact confirm={`¿Borrar la colección ${c.title}?`}>
+              <ActionForm
+                action={deleteCollection}
+                submit="Borrar"
+                danger
+                compact
+                confirm={`¿Borrar la colección ${c.title}?`}
+              >
                 <input type="hidden" name="id" value={c.id} />
               </ActionForm>
             </div>

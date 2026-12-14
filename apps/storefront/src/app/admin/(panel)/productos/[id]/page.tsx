@@ -10,10 +10,20 @@ import { ProductForm } from "../../../_components/product-form"
 import { Card, PageTitle } from "../../../_components/ui"
 import { deleteProduct, makeProductCover, removeProductPhoto } from "../../../actions"
 
-export default async function EditProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string }> }) {
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ nuevo?: string }>
+}) {
   await staffPage()
   const { id } = await params
-  const [data, categories, collections] = await Promise.all([productForEdit(db(), id), listCategories(db()), listCollections(db())])
+  const [data, categories, collections] = await Promise.all([
+    productForEdit(db(), id),
+    listCategories(db()),
+    listCollections(db()),
+  ])
   if (!data) notFound()
   const created = (await searchParams).nuevo === "1"
   return (
@@ -25,7 +35,11 @@ export default async function EditProductPage({ params, searchParams }: { params
           </Link>
         )}
       </PageTitle>
-      {created && <p className="mb-4 rounded-rounded bg-green-50 p-3 text-sm text-green-800">Producto creado. Ahora sumale fotos.</p>}
+      {created && (
+        <p className="mb-4 rounded-rounded bg-green-50 p-3 text-sm text-green-800">
+          Producto creado. Ahora sumale fotos.
+        </p>
+      )}
       <Card title="Fotos">
         <div className="mb-4 flex flex-wrap gap-3">
           {data.images.map((img, i) => (
@@ -50,11 +64,24 @@ export default async function EditProductPage({ params, searchParams }: { params
           ))}
         </div>
         <PhotoUploader productId={id} />
-        <p className="mt-2 text-xs text-grey-50">JPG, PNG, WebP o AVIF. Las fotos grandes se achican solas antes de subir.</p>
+        <p className="mt-2 text-xs text-grey-50">
+          JPG, PNG, WebP o AVIF. Las fotos grandes se achican solas antes de subir.
+        </p>
       </Card>
-      <ProductForm product={data.product} variant={data.variant} categoryIds={data.categoryIds} categories={categories} collections={collections} />
+      <ProductForm
+        product={data.product}
+        variant={data.variant}
+        categoryIds={data.categoryIds}
+        categories={categories}
+        collections={collections}
+      />
       <Card title="Borrar">
-        <ActionForm action={deleteProduct} submit="Borrar producto" danger confirm="¿Borrar este producto? Si ya se vendió, queda como borrador.">
+        <ActionForm
+          action={deleteProduct}
+          submit="Borrar producto"
+          danger
+          confirm="¿Borrar este producto? Si ya se vendió, queda como borrador."
+        >
           <input type="hidden" name="id" value={id} />
         </ActionForm>
       </Card>

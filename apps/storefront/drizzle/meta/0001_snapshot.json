@@ -1,6 +1,6 @@
 {
-  "id": "a9781631-cc8e-47da-9834-acc1eb3ee578",
-  "prevId": "06cd4749-568a-426b-8e92-00ba3a5b677a",
+  "id": "80a1a96b-0463-4141-b1cd-e68c6c4abed5",
+  "prevId": "7aa6af77-490f-4f1e-8c71-0fe061244004",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1643,6 +1643,12 @@
         },
         "thanked_at": {
           "name": "thanked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivered_email_at": {
+          "name": "delivered_email_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

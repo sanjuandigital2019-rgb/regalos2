@@ -50,7 +50,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <td>{o.email}</td>
                   <td>
                     {money(o.total)}
-                    {o.refundedTotal > 0 && <span className="block text-xs text-red-700">devuelto {money(o.refundedTotal)}</span>}
+                    {o.refundedTotal > 0 && (
+                      <span className="block text-xs text-red-700">devuelto {money(o.refundedTotal)}</span>
+                    )}
                   </td>
                   <td>
                     <OrderBadge status={o.status} />

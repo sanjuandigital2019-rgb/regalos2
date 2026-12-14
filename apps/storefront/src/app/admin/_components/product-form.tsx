@@ -17,7 +17,11 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
   const tags = new Set(product?.tags ?? [])
   const xp = (product?.xp ?? null) as Partial<XpData> | null
   return (
-    <ActionForm action={saveProduct} submit={product ? "Guardar cambios" : "Crear producto"} className="flex flex-col gap-0">
+    <ActionForm
+      action={saveProduct}
+      submit={product ? "Guardar cambios" : "Crear producto"}
+      className="flex flex-col gap-0"
+    >
       {product && <input type="hidden" name="id" value={product.id} />}
       <Card title="Datos">
         <div className="grid gap-4 small:grid-cols-2">
@@ -39,7 +43,13 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
         </div>
         <div className="mt-4">
           <Field label="Descripción">
-            <textarea name="description" rows={4} maxLength={4000} defaultValue={product?.description ?? ""} className="adm-input" />
+            <textarea
+              name="description"
+              rows={4}
+              maxLength={4000}
+              defaultValue={product?.description ?? ""}
+              className="adm-input"
+            />
           </Field>
         </div>
       </Card>
@@ -50,14 +60,23 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
             <input name="price" required inputMode="numeric" defaultValue={variant?.price} className="adm-input" />
           </Field>
           <Field label="Precio anterior (opcional)" hint="Para mostrarlo tachado como oferta.">
-            <input name="compare_at_price" inputMode="numeric" defaultValue={variant?.compareAtPrice ?? ""} className="adm-input" />
+            <input
+              name="compare_at_price"
+              inputMode="numeric"
+              defaultValue={variant?.compareAtPrice ?? ""}
+              className="adm-input"
+            />
           </Field>
           <Field label="SKU" hint="Código para la planilla de stock.">
             <input name="sku" maxLength={60} defaultValue={variant?.sku ?? ""} className="adm-input" />
           </Field>
         </div>
         <div className="mt-4">
-          <Check name="manage_inventory" label="Controlar stock por punto (destildalo para la tarjeta y lo que nunca se agota)" defaultChecked={variant?.manageInventory ?? true} />
+          <Check
+            name="manage_inventory"
+            label="Controlar stock por punto (destildalo para la tarjeta y lo que nunca se agota)"
+            defaultChecked={variant?.manageInventory ?? true}
+          />
         </div>
       </Card>
 
@@ -88,7 +107,13 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
             <legend className="mb-2 text-sm font-medium text-grey-70">Categorías</legend>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {categories.map((c) => (
-                <Check key={c.id} name="category_ids" value={c.id} label={c.name} defaultChecked={categoryIds.includes(c.id)} />
+                <Check
+                  key={c.id}
+                  name="category_ids"
+                  value={c.id}
+                  label={c.name}
+                  defaultChecked={categoryIds.includes(c.id)}
+                />
               ))}
             </div>
           </fieldset>
@@ -107,7 +132,9 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
       </Card>
 
       <Card title="Experiencia 3D (opcional)">
-        <p className="mb-4 text-sm text-grey-60">Sin forma ni público, el producto no aparece en el armado 3D de la Experiencia.</p>
+        <p className="mb-4 text-sm text-grey-60">
+          Sin forma ni público, el producto no aparece en el armado 3D de la Experiencia.
+        </p>
         <div className="grid gap-4 small:grid-cols-3">
           <Field label="Forma">
             <select name="xp_shape" defaultValue={xp?.shape ?? ""} className="adm-input">
@@ -139,7 +166,13 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
           <legend className="mb-2 text-sm font-medium text-grey-70">Para quién</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {XP_AUDIENCES.map((a) => (
-              <Check key={a.value} name="xp_audience" value={a.value} label={a.label} defaultChecked={xp?.audience?.includes(a.value)} />
+              <Check
+                key={a.value}
+                name="xp_audience"
+                value={a.value}
+                label={a.label}
+                defaultChecked={xp?.audience?.includes(a.value)}
+              />
             ))}
           </div>
         </fieldset>

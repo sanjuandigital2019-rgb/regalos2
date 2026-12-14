@@ -53,7 +53,8 @@ export default async function DeliverySettingsPage() {
     <>
       <PageTitle title="Envíos" />
       <p className="mb-6 text-sm text-grey-60">
-        El envío se calcula con la tarifa activa: base + km × precio por km, con los recargos que correspondan, redondeado.
+        El envío se calcula con la tarifa activa: base + km × precio por km, con los recargos que correspondan,
+        redondeado.
       </p>
 
       {rates.map((r) => (
@@ -74,7 +75,13 @@ export default async function DeliverySettingsPage() {
                     <ActionForm action={activateRate} submit="Usar esta tarifa" compact>
                       <input type="hidden" name="id" value={r.id} />
                     </ActionForm>
-                    <ActionForm action={deleteRate} submit="Borrar tarifa" danger compact confirm={`¿Borrar la tarifa ${r.name}?`}>
+                    <ActionForm
+                      action={deleteRate}
+                      submit="Borrar tarifa"
+                      danger
+                      compact
+                      confirm={`¿Borrar la tarifa ${r.name}?`}
+                    >
                       <input type="hidden" name="id" value={r.id} />
                     </ActionForm>
                   </>
@@ -95,7 +102,12 @@ export default async function DeliverySettingsPage() {
                     </ActionForm>
                   </div>
                 ))}
-                <ActionForm action={saveSurcharge} submit="Agregar recargo" resetOnOk className="mt-3 grid items-end gap-3 small:grid-cols-6">
+                <ActionForm
+                  action={saveSurcharge}
+                  submit="Agregar recargo"
+                  resetOnOk
+                  className="mt-3 grid items-end gap-3 small:grid-cols-6"
+                >
                   <input type="hidden" name="rate_id" value={r.id} />
                   <Field label="Nombre">
                     <input name="label" required className="adm-input" />
@@ -146,7 +158,12 @@ export default async function DeliverySettingsPage() {
             </ActionForm>
           </div>
         ))}
-        <ActionForm action={saveWindow} submit="Agregar franja" resetOnOk className="mt-4 flex flex-wrap items-end gap-3">
+        <ActionForm
+          action={saveWindow}
+          submit="Agregar franja"
+          resetOnOk
+          className="mt-4 flex flex-wrap items-end gap-3"
+        >
           <input name="label" required placeholder="Mañana" className="adm-input w-40" />
           <input name="starts_at" type="time" required className="adm-input w-32" />
           <input name="ends_at" type="time" required className="adm-input w-32" />
@@ -166,7 +183,12 @@ export default async function DeliverySettingsPage() {
             </ActionForm>
           </div>
         ))}
-        <ActionForm action={saveHoliday} submit="Agregar feriado" resetOnOk className="mt-4 flex flex-wrap items-end gap-3">
+        <ActionForm
+          action={saveHoliday}
+          submit="Agregar feriado"
+          resetOnOk
+          className="mt-4 flex flex-wrap items-end gap-3"
+        >
           <input name="date" type="date" required className="adm-input w-44" />
           <input name="label" required placeholder="Motivo" className="adm-input w-60" />
         </ActionForm>
