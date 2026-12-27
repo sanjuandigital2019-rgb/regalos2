@@ -25,7 +25,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 No los cambies después de lanzar:
 
-- Si cambiás `SESSION_SECRET`, se cierran todas las sesiones.
+- Si cambiás `SESSION_SECRET`, se cierran todas las sesiones y hay que volver a vincular Mercado Pago.
 - Si cambiás `GIFT_CODE_SECRET`, dejan de andar los QR ya impresos.
 
 ## Paso 1 · Supabase
@@ -55,15 +55,21 @@ No hace falta crear tablas a mano: las crea el primer deploy.
 
 ## Paso 2 · Mercado Pago
 
-1. Entrá a https://www.mercadopago.com.ar/developers → **Tus integraciones**.
-   - Creá una aplicación del tipo *Pagos online*, con el producto *Checkout Pro*.
-2. Andá a **Credenciales de producción** y copiá el *Access Token*, que empieza con `APP_USR-`. Va en `MERCADOPAGO_ACCESS_TOKEN`.
-   - El token de prueba (`TEST-...`) sirve para una vista previa, pero en producción el build lo rechaza a propósito.
-3. Andá a **Webhooks** → *Configurar notificaciones* → **Modo productivo**:
-   - URL: `https://TU-DOMINIO/api/webhooks/mercadopago`.
-   - Evento: **Pagos**. Guardá.
-   - Copiá la **clave secreta** que aparece. Va en `MERCADOPAGO_WEBHOOK_SECRET`.
-4. Opcional: `MERCADOPAGO_MAX_INSTALLMENTS` con el máximo de cuotas.
+Las ventas se cobran en la cuenta que el administrador vincula desde el panel. Para que exista ese botón hace falta una *aplicación*, que se crea una sola vez.
+
+1. Entrá a https://www.mercadopago.com.ar/developers → **Tus integraciones** → *Crear aplicación*: pagos online, producto *Checkout Pro*.
+2. En la aplicación, tocá **Editar**:
+   - *URL de redireccionamiento*: `https://TU-DOMINIO/api/admin/mercadopago/callback`. Tiene que ser igual, letra por letra.
+   - Activá **PKCE** (flujo de código de autorización con PKCE).
+3. En **Credenciales de producción** copiá el *Client ID* (`MERCADOPAGO_CLIENT_ID`) y el *Client Secret* (`MERCADOPAGO_CLIENT_SECRET`). Cargalos en Vercel y volvé a desplegar.
+4. El dueño entra a `/admin/mercadopago`, toca **Vincular con Mercado Pago** y autoriza con su cuenta. La conexión dura 180 días y la tarea diaria la renueva sola; si no puede, avisa en la campana.
+5. Opcional: `MERCADOPAGO_MAX_INSTALLMENTS` con el máximo de cuotas.
+
+**Alternativa sin botón:** copiá el *Access Token* de producción (`APP_USR-...`) en `MERCADOPAGO_ACCESS_TOKEN`. Se usa solo si no hay una cuenta vinculada. El de prueba (`TEST-...`) lo rechaza el build de producción.
+
+**Avisos de pago:** no hay que configurarlos. Cada pago lleva su URL de avisos firmada por la tienda. Si además configurás Webhooks en la aplicación, cargá su clave en `MERCADOPAGO_WEBHOOK_SECRET`.
+
+Solo se aceptan medios que se aprueban o rechazan en el momento (tarjetas y dinero en cuenta). Efectivo (Rapipago, Pago Fácil) queda afuera: tarda más que los 30 minutos que se reserva el stock.
 
 ## Paso 3 · Resend (emails)
 
@@ -125,8 +131,9 @@ Se cargan en Settings → **Environment Variables**, marcando solo **Production*
 | `CRON_SECRET` | Secreto del paso 0 | Sí |
 | `SUPABASE_URL` | Project URL | Sí |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role | Sí |
-| `MERCADOPAGO_ACCESS_TOKEN` | `APP_USR-...` | Sí |
-| `MERCADOPAGO_WEBHOOK_SECRET` | Clave secreta del webhook | Sí |
+| `MERCADOPAGO_CLIENT_ID` / `MERCADOPAGO_CLIENT_SECRET` | De la aplicación de Mercado Pago | Sí (o el token fijo) |
+| `MERCADOPAGO_ACCESS_TOKEN` | `APP_USR-...` | Solo sin cuenta vinculada |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Clave secreta del webhook | No |
 | `RESEND_API_KEY` | `re_...` | Sí |
 | `RESEND_FROM` | `RegalarIA <hola@tudominio.com.ar>` | Sí |
 | `GOOGLE_MAPS_API_KEY` | Clave de Geocoding | Sí |
@@ -137,7 +144,7 @@ Se cargan en Settings → **Environment Variables**, marcando solo **Production*
 | `MERCADOPAGO_MAX_INSTALLMENTS` | Por ejemplo `6` | No |
 | `MIN_SINGLE_ITEM_PRICE` | Precio mínimo para vender un producto suelto, fuera de una caja (por defecto 10000) | No (lo decide Alejandro) |
 | `REQUIRE_ACCOUNT_TO_BUY` | `true` (por defecto) o `false` | No |
-| `MODO_DEMO` | `true` para mostrar la tienda y el panel sin Mercado Pago, Resend ni Google Maps (no cobra ni manda mails). Borrala para vender | No |
+| `MODO_DEMO` | `true` para mostrar la tienda y el panel sin exigir Mercado Pago, Resend ni Google Maps en el build. Lo que esté cargado funciona igual. Borrala para vender | No |
 
 `CRON_SECRET` lo usa Vercel solo para llamar a la tarea diaria.
 
@@ -164,12 +171,12 @@ Entrá a `https://TU-DOMINIO/admin` con el administrador.
 
 ## Paso 8 · Prueba antes de abrir
 
-1. Hacé una compra real chica con tu tarjeta.
+1. Hacé una compra real chica con una cuenta de Mercado Pago **distinta** de la que cobra: Mercado Pago no deja pagarse a uno mismo.
 2. Revisá el pedido:
    - figura **Pagado** en Pedidos;
    - aparece su entrega;
    - llegó el email.
-3. En Mercado Pago, mirá que la notificación del webhook haya respondido 200.
+3. En `/admin/mercadopago`, mirá que los tres puntos digan *Listo*.
 4. Desde el pedido en el panel, devolvé la compra y mirá que vuelva el dinero.
 5. Abrí `https://TU-DOMINIO/api/ready`: tiene que decir `{"ok":true}`. Podés usarla en un monitor gratis, como UptimeRobot.
 
@@ -177,7 +184,8 @@ Entrá a `https://TU-DOMINIO/admin` con el administrador.
 
 `vercel.json` programa `/api/cron/diario` todos los días a las 7 de Argentina. Hace todo esto:
 
-- consulta en Mercado Pago los pagos pendientes;
+- renueva la conexión con Mercado Pago cuando le queda menos de un mes;
+- consulta en Mercado Pago los pagos de los últimos dos días que no se confirmaron;
 - vence los pedidos sin pagar;
 - pasa a la cola los regalos del día;
 - manda los agradecimientos de las 24 horas y los recordatorios de fechas;

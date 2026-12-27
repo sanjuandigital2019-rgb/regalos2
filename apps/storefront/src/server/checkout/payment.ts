@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 
 import type { DbOrTx } from "../db"
 import * as s from "../db/schema"
@@ -6,7 +6,7 @@ import { approvedPayment, type MpPayment, verifySignature } from "../domain/merc
 import { AppError } from "../errors"
 import { newId } from "../ids"
 import { testPaymentAllowed } from "../lib/sale-rules"
-import { baseUrl, maxInstallments, mercadoPago } from "./mercadopago"
+import { baseUrl, maxInstallments, mercadoPago, noticeUrl, validNotice } from "./mercadopago"
 import { type CheckoutCustomer, confirmPayment, createOrderFromCart } from "./orders"
 
 /**
@@ -14,7 +14,7 @@ import { type CheckoutCustomer, confirmPayment, createOrderFromCart } from "./or
  * Pago o, en desarrollo sin credenciales, la confirmacion del pago de prueba.
  */
 export async function startPayment(db: DbOrTx, cartId: string, customer: CheckoutCustomer, countryCode = "ar") {
-  const client = mercadoPago()
+  const client = await mercadoPago(db)
   if (!client && !testPaymentAllowed()) {
     throw new AppError(AppError.Types.UNEXPECTED_STATE, "El pago no está disponible en este momento.")
   }
@@ -41,16 +41,15 @@ export async function startPayment(db: DbOrTx, cartId: string, customer: Checkou
       currency: "ars",
       externalReference: order.orderId,
       payerEmail: order.email,
-      notificationUrl: base.startsWith("https://") ? `${base}/api/webhooks/mercadopago` : undefined,
+      notificationUrl: base.startsWith("https://") ? noticeUrl(base, order.orderId) : undefined,
       returnUrl: `${base}/api/payment-return?order=${order.orderId}`,
       maxInstallments: maxInstallments(),
       expiresAt: order.expiresAt,
     })
     await db.update(s.order).set({ mpPreferenceId: preference.id }).where(eq(s.order.id, order.orderId))
-    const sandbox = (process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").startsWith("TEST-")
     return {
       orderId: order.orderId,
-      redirect: sandbox ? preference.sandbox_init_point ?? preference.init_point : preference.init_point,
+      redirect: client.sandbox ? preference.sandbox_init_point ?? preference.init_point : preference.init_point,
     }
   } catch (error) {
     console.error("No se pudo crear la preferencia de Mercado Pago:", (error as Error).message)
@@ -60,7 +59,7 @@ export async function startPayment(db: DbOrTx, cartId: string, customer: Checkou
 
 /** Devuelve un pago que no se pudo asignar (pedido vencido sin stock o reemplazado). */
 async function refundOrphan(db: DbOrTx, payment: MpPayment) {
-  const client = mercadoPago()
+  const client = await mercadoPago(db)
   if (!client) return
   try {
     await client.refund(payment.id, Number(payment.transaction_amount))
@@ -85,9 +84,14 @@ export async function applyMpPayment(db: DbOrTx, payment: MpPayment) {
     const [row] = await db
       .update(s.payment)
       .set({ status: payment.status })
-      .where(eq(s.payment.providerPaymentId, String(payment.id)))
+      // El mismo aviso llega varias veces: solo cuenta el primero
+      .where(and(eq(s.payment.providerPaymentId, String(payment.id)), ne(s.payment.status, payment.status)))
       .returning({ orderId: s.payment.orderId })
-    if (row) {
+    const [order] = row
+      ? await db.select({ status: s.order.status }).from(s.order).where(eq(s.order.id, row.orderId))
+      : []
+    // Si se devolvio desde el panel ya esta todo hecho; si no, alguien tiene que mirar el pedido
+    if (row && order && (payment.status === "charged_back" || order.status === "paid")) {
       await db.insert(s.notification).values({
         id: newId("ntf"),
         title: payment.status === "charged_back" ? "Contracargo en Mercado Pago" : "Pago devuelto en Mercado Pago",
@@ -105,25 +109,40 @@ export async function applyMpPayment(db: DbOrTx, payment: MpPayment) {
 }
 
 /**
- * Aviso de Mercado Pago (webhook). Solo se acepta con la firma de la clave
- * secreta, y el pago se consulta a la API: nunca se confia en el cuerpo.
+ * Aviso de Mercado Pago (webhook). Se acepta con la firma de nuestra URL de
+ * avisos (la lleva cada pago) o con la de la clave secreta de la aplicacion.
+ * El pago siempre se consulta a la API: nunca se confia en el cuerpo.
  */
 export async function handleMpNotification(
   db: DbOrTx,
-  input: { dataId: string | null; type: string | null; signature?: string; requestId?: string }
+  input: {
+    dataId: string | null
+    type: string | null
+    signature?: string
+    requestId?: string
+    pedido?: string | null
+    firma?: string | null
+  }
 ): Promise<{ status: number }> {
   const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET
-  const client = mercadoPago()
-  if (!secret || !client) {
+  const client = await mercadoPago(db)
+  if (!client) {
     return { status: 503 }
+  }
+  const trusted =
+    validNotice(input.pedido, input.firma) ||
+    (!!secret &&
+      verifySignature({
+        secret,
+        signatureHeader: input.signature,
+        requestId: input.requestId,
+        dataId: input.dataId ?? undefined,
+      }))
+  if (!trusted) {
+    return { status: 401 }
   }
   if (!input.dataId || !/^\d{1,30}$/.test(input.dataId)) {
     return { status: 200 }
-  }
-  if (
-    !verifySignature({ secret, signatureHeader: input.signature, requestId: input.requestId, dataId: input.dataId })
-  ) {
-    return { status: 401 }
   }
   if (input.type && input.type !== "payment") {
     return { status: 200 }
@@ -133,9 +152,27 @@ export async function handleMpNotification(
   return { status: 200 }
 }
 
+/**
+ * Vuelta del cliente: el buscador de Mercado Pago tarda en mostrar un pago
+ * recien hecho, asi que se consulta directo por su numero. El numero viene de
+ * la URL: solo vale si el pago es de este pedido.
+ */
+export async function confirmReturn(db: DbOrTx, orderId: string, paymentId: string | null) {
+  if (paymentId && /^\d{1,30}$/.test(paymentId)) {
+    const client = await mercadoPago(db)
+    try {
+      const payment = await client?.getPayment(paymentId)
+      if (payment?.external_reference === orderId) return await applyMpPayment(db, payment)
+    } catch (error) {
+      console.error(`No se pudo consultar el pago ${paymentId}:`, (error as Error).message)
+    }
+  }
+  return syncOrderPayment(db, orderId)
+}
+
 /** Busca en Mercado Pago los pagos de un pedido y aplica el aprobado (vuelta del cliente y control periodico). */
 export async function syncOrderPayment(db: DbOrTx, orderId: string) {
-  const client = mercadoPago()
+  const client = await mercadoPago(db)
   if (!client) return null
   const payments = await client.searchPayments(orderId)
   const approved = approvedPayment(payments)

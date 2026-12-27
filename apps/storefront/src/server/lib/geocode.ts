@@ -48,10 +48,32 @@ type GoogleResponse = {
     geometry: { location: { lat: number; lng: number }; location_type: string }
     partial_match?: boolean
     types: string[]
+    address_components?: { long_name: string; types: string[] }[]
   }[]
 }
 
 const PRECISE_TYPES = new Set(["ROOFTOP", "RANGE_INTERPOLATED"])
+
+const plain = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+
+/**
+ * Google marca "parcial" hasta por escribir CABA o equivocarse en el codigo
+ * postal. Si la calle y la altura son las que escribio el cliente, vale.
+ */
+function sameStreet(result: GoogleResponse["results"][number], address: AddressInput): boolean {
+  const part = (type: string) => result.address_components?.find((c) => c.types.includes(type))?.long_name
+  const number = part("street_number")
+  const street = plain(part("route") ?? "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .pop()
+  const words = plain(address.address_1 ?? "").split(/[^a-z0-9]+/)
+  return !!number && !!street && words.includes(number) && words.includes(street)
+}
 
 /** Geocodificador de Google. Devuelve null si la direccion no existe. */
 export function googleGeocoder(apiKey: string, fetchImpl: typeof fetch = fetch): Geocoder {
@@ -80,7 +102,7 @@ export function googleGeocoder(apiKey: string, fetchImpl: typeof fetch = fetch):
       latitude: best.geometry.location.lat,
       longitude: best.geometry.location.lng,
       formatted_address: best.formatted_address,
-      precise: PRECISE_TYPES.has(best.geometry.location_type) && !best.partial_match,
+      precise: PRECISE_TYPES.has(best.geometry.location_type) && (!best.partial_match || sameStreet(best, address)),
     }
   }
 }

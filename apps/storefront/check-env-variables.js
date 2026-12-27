@@ -14,8 +14,6 @@ const always = [
 const production = [
   { key: "GIFT_CODE_SECRET", description: "Clave larga al azar para el QR del regalo" },
   { key: "CRON_SECRET", description: "Clave larga al azar para las tareas programadas de Vercel" },
-  { key: "MERCADOPAGO_ACCESS_TOKEN", description: "Access token de produccion de Mercado Pago" },
-  { key: "MERCADOPAGO_WEBHOOK_SECRET", description: "Clave secreta de las notificaciones de Mercado Pago" },
   { key: "RESEND_API_KEY", description: "Clave de Resend para mandar mails" },
   { key: "RESEND_FROM", description: "Remitente de los mails, por ejemplo RegalarIA <hola@regalaria.com.ar>" },
   { key: "GOOGLE_MAPS_API_KEY", description: "Clave de Google Maps (Geocoding API) para ubicar direcciones" },
@@ -39,7 +37,7 @@ const demoProduction = ["GIFT_CODE_SECRET", "CRON_SECRET", "SUPABASE_URL", "SUPA
 function problems() {
   const isProduction = process.env.VERCEL_ENV === "production"
   const demo = process.env.MODO_DEMO === "true"
-  if (isProduction && demo) console.warn(c.yellow("MODO_DEMO activo: no se cobra ni se mandan mails."))
+  if (isProduction && demo) console.warn(c.yellow("MODO_DEMO activo: no se exigen Mercado Pago, Resend ni Google Maps."))
   const extra = demo ? production.filter((env) => demoProduction.includes(env.key)) : production
   const required = isProduction ? [...always, ...extra] : always
   const list = required.filter((env) => !process.env[env.key]).map((env) => `${c.bold(env.key)}: ${env.description}`)
@@ -47,6 +45,13 @@ function problems() {
   for (const key of ["SESSION_SECRET", "GIFT_CODE_SECRET", "CRON_SECRET"]) {
     const value = process.env[key]
     if (value && value.length < 32) list.push(`${c.bold(key)} tiene que tener 32 caracteres o mas.`)
+  }
+  // Se cobra con la cuenta que se vincula desde el panel o con un token fijo
+  const linkable = process.env.MERCADOPAGO_CLIENT_ID && process.env.MERCADOPAGO_CLIENT_SECRET
+  if (isProduction && !demo && !linkable && !process.env.MERCADOPAGO_ACCESS_TOKEN) {
+    list.push(
+      `${c.bold("MERCADOPAGO_CLIENT_ID")} y ${c.bold("MERCADOPAGO_CLIENT_SECRET")}: aplicacion de Mercado Pago (o MERCADOPAGO_ACCESS_TOKEN).`
+    )
   }
   if (isProduction) {
     const base = process.env.NEXT_PUBLIC_BASE_URL

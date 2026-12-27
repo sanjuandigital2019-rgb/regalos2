@@ -11,7 +11,9 @@ import * as stock from "@server/admin/stock"
 import { allowAdminAiCall } from "@server/ai/limits"
 import { authenticateStaff, requestPasswordReset, resetPassword } from "@server/auth/accounts"
 import { requireStaff, signIn, signOut, type StaffRole } from "@server/auth/current"
+import { saveMpFlow } from "@server/auth/mp-flow"
 import { baseUrl } from "@server/checkout/mercadopago"
+import { mpCallbackUrl, mpLinkEnabled, startMpFlow, unlinkAccount } from "@server/checkout/mp-account"
 import { db } from "@server/db"
 import type { DeliveryStatus } from "@server/domain/delivery-status"
 import { AppError } from "@server/errors"
@@ -272,6 +274,27 @@ export async function refundOrder(_s: ActionState, f: FormData): Promise<ActionS
 
 export async function cancelOrder(_s: ActionState, f: FormData): Promise<ActionState> {
   return run(ADMIN, async () => orders.cancelUnpaidOrder(db(), str(f, "id")).then(() => "Pedido cancelado."))
+}
+
+// ---------------------------------------------------------------- mercado pago
+
+/** Manda al administrador a autorizar su cuenta; vuelve por /api/admin/mercadopago/callback. */
+export async function linkMercadoPago(_s: ActionState, _f: FormData): Promise<ActionState> {
+  let target: string
+  try {
+    const staff = await requireStaff(ADMIN)
+    if (!mpLinkEnabled()) return { error: "Falta cargar la aplicación de Mercado Pago en el servidor." }
+    const { url, flow } = startMpFlow(mpCallbackUrl(baseUrl()))
+    await saveMpFlow(flow, staff.id)
+    target = url
+  } catch (e) {
+    return { error: errorMessage(e, "No pudimos abrir Mercado Pago. Probá de nuevo.") }
+  }
+  redirect(target)
+}
+
+export async function unlinkMercadoPago(_s: ActionState, _f: FormData): Promise<ActionState> {
+  return run(ADMIN, async () => unlinkAccount(db()).then(() => "Cuenta desvinculada."))
 }
 
 // ---------------------------------------------------------------- stock

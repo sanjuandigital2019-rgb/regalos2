@@ -2,16 +2,8 @@ import { AppError } from "../../errors"
 import { MpPayment } from "./status"
 
 export type MercadoPagoOptions = {
-  /** Access token de la aplicacion (de prueba o de produccion) */
+  /** Access token de la cuenta que cobra (de prueba o de produccion) */
   accessToken: string
-  /** Clave secreta de las notificaciones, para verificar la firma */
-  webhookSecret?: string
-  /** URL publica del backend, para las notificaciones: https://api.midominio.com */
-  backendUrl?: string
-  /** URL de la tienda, a donde vuelve el cliente despues de pagar */
-  storefrontUrl?: string
-  /** Cuotas maximas (por defecto las que tenga habilitadas la cuenta) */
-  maxInstallments?: number
 }
 
 export type Preference = {
@@ -35,9 +27,17 @@ export type PreferenceInput = {
   expiresAt?: Date
 }
 
+/** Fecha con hora de Argentina y su diferencia (el formato que documenta Mercado Pago). */
+const mpDate = (d: Date) => new Date(d.getTime() - 3 * 3600_000).toISOString().replace("Z", "-03:00")
+
 /** Cliente minimo de la API de Mercado Pago (Checkout Pro). */
 export class MercadoPagoClient {
   constructor(private readonly options: MercadoPagoOptions) {}
+
+  /** true con credenciales de prueba: el pago va al sitio de prueba */
+  get sandbox() {
+    return this.options.accessToken.startsWith("TEST-")
+  }
 
   private async request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
     const response = await fetch(`${API}${path}`, {
@@ -51,11 +51,16 @@ export class MercadoPagoClient {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     const text = await response.text()
-    const json = text ? JSON.parse(text) : {}
+    let json: { message?: string; error?: string } = {}
+    try {
+      json = text ? JSON.parse(text) : {}
+    } catch {
+      // Una caida de Mercado Pago puede responder HTML
+    }
     if (!response.ok) {
       throw new AppError(
         AppError.Types.UNEXPECTED_STATE,
-        `Mercado Pago respondió ${response.status}: ${json.message ?? json.error ?? text}`
+        `Mercado Pago respondió ${response.status}: ${json.message ?? json.error ?? "sin detalle"}`
       )
     }
     return json as T
@@ -79,8 +84,13 @@ export class MercadoPagoClient {
       ...(returnUrl
         ? { back_urls: { success: returnUrl, pending: returnUrl, failure: returnUrl }, auto_return: "approved" }
         : {}),
-      ...(input.maxInstallments ? { payment_methods: { installments: input.maxInstallments } } : {}),
-      ...(input.expiresAt ? { expires: true, expiration_date_to: input.expiresAt.toISOString() } : {}),
+      // El stock y la franja se guardan 30 minutos: solo medios que se aprueban o rechazan en el momento
+      binary_mode: true,
+      payment_methods: {
+        excluded_payment_types: [{ id: "ticket" }, { id: "atm" }],
+        ...(input.maxInstallments ? { installments: input.maxInstallments } : {}),
+      },
+      ...(input.expiresAt ? { expires: true, expiration_date_to: mpDate(input.expiresAt) } : {}),
       statement_descriptor: "REGALARIA",
     }
   }
@@ -110,12 +120,13 @@ export class MercadoPagoClient {
     return result.results ?? []
   }
 
-  refund(paymentId: string | number, amount: number) {
+  /** La clave identifica cada devolucion: repetirla devuelve la misma, sin sacar dinero dos veces. */
+  refund(paymentId: string | number, amount: number, key = "total") {
     return this.request<{ id: number; status: string }>(
       "POST",
       `/v1/payments/${paymentId}/refunds`,
       { amount },
-      `refund-${paymentId}-${amount}`
+      `refund-${paymentId}-${key}-${amount}`
     )
   }
 

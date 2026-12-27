@@ -59,6 +59,28 @@ describe("googleGeocoder", () => {
     expect(result?.precise).toBe(false)
   })
 
+  it("una coincidencia parcial vale solo si son la calle y la altura pedidas", async () => {
+    const partial = (route: string, number: string) =>
+      reply({
+        status: "OK",
+        results: [
+          {
+            formatted_address: "x",
+            partial_match: true,
+            geometry: { location: { lat: 1, lng: 2 }, location_type: "ROOFTOP" },
+            types: ["street_address"],
+            address_components: [
+              { long_name: number, types: ["street_number"] },
+              { long_name: route, types: ["route"] },
+            ],
+          },
+        ],
+      })
+    expect((await googleGeocoder("c", partial("Avenida Santa Fé", "3200"))(address))?.precise).toBe(true)
+    expect((await googleGeocoder("c", partial("Avenida Santa Fe", "3100"))(address))?.precise).toBe(false)
+    expect((await googleGeocoder("c", partial("Avenida Callao", "3200"))(address))?.precise).toBe(false)
+  })
+
   it("sin resultados devuelve null; una clave mala es un error", async () => {
     expect(await googleGeocoder("clave", reply({ status: "ZERO_RESULTS", results: [] }))(address)).toBeNull()
     await expect(googleGeocoder("mala", reply({ status: "REQUEST_DENIED", results: [] }))(address)).rejects.toThrow(

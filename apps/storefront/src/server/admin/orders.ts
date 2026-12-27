@@ -61,10 +61,10 @@ export async function refundOrder(db: DbOrTx, orderId: string, amount: number, a
   if (!pay) throw new AppError(AppError.Types.CONFLICT, "No encontramos el pago aprobado de este pedido.")
 
   if (!pay.providerPaymentId.startsWith("prueba-")) {
-    const client = mercadoPago()
+    const client = await mercadoPago(db)
     if (!client) throw new AppError(AppError.Types.UNEXPECTED_STATE, "Falta configurar Mercado Pago para devolver.")
     try {
-      await client.refund(pay.providerPaymentId, amount)
+      await client.refund(pay.providerPaymentId, amount, `panel-${o.refundedTotal}`)
     } catch (error) {
       console.error("Devolucion fallida:", (error as Error).message)
       throw new AppError(
@@ -80,13 +80,16 @@ export async function refundOrder(db: DbOrTx, orderId: string, amount: number, a
       .update(s.payment)
       .set({ refundedAmount: sql`${s.payment.refundedAmount} + ${amount}` })
       .where(eq(s.payment.id, pay.id))
-    await tx
+    const done = await tx
       .update(s.order)
       .set({
         refundedTotal: sql`${s.order.refundedTotal} + ${amount}`,
         ...(full ? { status: "refunded" as const, canceledAt: new Date() } : {}),
       })
-      .where(eq(s.order.id, orderId))
+      // Dos clics a la vez son la misma devolucion en Mercado Pago: se anota una sola
+      .where(and(eq(s.order.id, orderId), eq(s.order.refundedTotal, o.refundedTotal)))
+      .returning({ id: s.order.id })
+    if (!done.length) throw new AppError(AppError.Types.CONFLICT, "Esa devolución ya se hizo. Actualizá la página.")
     if (full) {
       const open = await tx
         .select()

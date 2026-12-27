@@ -87,6 +87,12 @@ export async function savePoint(db: DbOrTx, id: string | null, raw: unknown) {
         AppError.Types.INVALID_DATA,
         "No encontramos esa dirección en el mapa. Revisala o cargá las coordenadas."
       )
+    // De la ubicacion del punto sale el precio de todos sus envios: no puede ser aproximada
+    if (!found.precise)
+      throw new AppError(
+        AppError.Types.INVALID_DATA,
+        "Encontramos la calle pero no la altura exacta. Revisá el número o cargá las coordenadas."
+      )
     latitude = found.latitude
     longitude = found.longitude
   }

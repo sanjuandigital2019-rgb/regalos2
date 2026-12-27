@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/stock", label: "Stock por punto" },
   { href: "/admin/puntos", label: "Puntos aliados" },
   { href: "/admin/envios", label: "Envíos" },
+  { href: "/admin/mercadopago", label: "Mercado Pago" },
   { href: "/admin/cajas", label: "Cajas y combos" },
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/ventas", label: "Ventas" },

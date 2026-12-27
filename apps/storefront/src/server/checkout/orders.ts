@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, lt, sql } from "drizzle-orm"
+import { and, eq, gt, inArray, isNotNull, lt, sql } from "drizzle-orm"
 
 import type { DbOrTx, Tx } from "../db"
 import * as s from "../db/schema"
@@ -276,6 +276,26 @@ export async function confirmPayment(
       amount + 0.5 < order.total
     ) {
       console.error(`Pago ${payment.id} no coincide con el pedido ${order.id}: ${amount} ${payment.currency_id}`)
+      if (!Number.isFinite(amount)) return "ignored" as const
+      // Entro dinero que no alcanza para el pedido: que lo vea una persona (una vez por pago)
+      const [created] = await tx
+        .insert(s.payment)
+        .values({
+          id: newId("pay"),
+          orderId,
+          providerPaymentId: String(payment.id),
+          status: payment.status,
+          amount: Math.round(amount),
+        })
+        .onConflictDoNothing()
+        .returning({ id: s.payment.id })
+      if (created) {
+        await notify(
+          tx,
+          `Pago incompleto del pedido #${order.displayId}`,
+          `Entraron ${money(Math.round(amount))} de ${money(order.total)} (pago ${payment.id}). Revisalo en Mercado Pago.`
+        )
+      }
       return "ignored" as const
     }
     await tx
@@ -292,6 +312,14 @@ export async function confirmPayment(
         set: { status: payment.status },
       })
     if (order.status === "paid" || order.status === "refunded") {
+      if (order.mpPaymentId && order.mpPaymentId !== String(payment.id)) {
+        await notify(
+          tx,
+          `Pago repetido del pedido #${order.displayId}`,
+          `El cliente pagó dos veces. Se devuelve el pago ${payment.id}.`
+        )
+        return "refund_needed" as const
+      }
       return "already_paid" as const
     }
     if (order.status !== "pending_payment") {
@@ -443,12 +471,23 @@ export async function expireUnpaidOrders(db: DbOrTx, now = new Date()): Promise<
   return expired
 }
 
-/** Pedidos sin pagar que todavia estan a tiempo (para consultarlos en Mercado Pago). */
+/**
+ * Pedidos de los ultimos dos dias que fueron a Mercado Pago y no figuran
+ * pagados, tambien los vencidos o reemplazados: si se pagaron y el aviso se
+ * perdio, el control diario los encuentra (y los entrega o devuelve el dinero).
+ */
 export async function pendingOrders(db: DbOrTx, now = new Date()) {
   return db
     .select({ id: s.order.id })
     .from(s.order)
-    .where(and(eq(s.order.status, "pending_payment"), gt(s.order.expiresAt, new Date(now.getTime() - 24 * 3600_000))))
+    .where(
+      and(
+        inArray(s.order.status, ["pending_payment", "expired", "canceled"]),
+        isNotNull(s.order.mpPreferenceId),
+        gt(s.order.createdAt, new Date(now.getTime() - 48 * 3600_000))
+      )
+    )
+    .limit(200)
 }
 
 export async function orderStatuses(db: DbOrTx, ids: string[]) {

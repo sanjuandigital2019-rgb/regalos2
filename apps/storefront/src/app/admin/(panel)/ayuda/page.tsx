@@ -36,6 +36,10 @@ const ADMIN = [
     "Un pedido queda Esperando pago hasta que Mercado Pago confirma; si no se paga en 30 minutos vence y libera el stock. Desde el pedido se puede devolver todo o una parte por Mercado Pago.",
   ],
   [
+    "Mercado Pago",
+    "Ahí se vincula la cuenta que cobra las ventas, y se ve si falta algo para vender. La conexión se renueva sola; si hay que volver a vincularla, avisa la campana.",
+  ],
+  [
     "Envíos",
     "Hay una sola tarifa activa: base + precio por km, con recargos por día, horario o feriado, y un aumento cuando la franja está casi llena.",
   ],

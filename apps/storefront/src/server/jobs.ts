@@ -4,6 +4,7 @@ import { changeDeliveryStatus } from "./admin/deliveries"
 import { replenishment, points } from "./admin/stock"
 import { pruneSessions } from "./auth/sessions"
 import { baseUrl } from "./checkout/mercadopago"
+import { renewLinkedAccount } from "./checkout/mp-account"
 import { expireUnpaidOrders, pendingOrders } from "./checkout/orders"
 import { syncOrderPayment } from "./checkout/payment"
 import type { DbOrTx } from "./db"
@@ -220,7 +221,24 @@ export async function cleanupJob(db: DbOrTx, now = new Date()) {
   return { ok: true }
 }
 
+/** Renueva la cuenta de Mercado Pago vinculada antes de que venza; si no puede, avisa con tiempo. */
+export async function mercadoPagoJob(db: DbOrTx) {
+  try {
+    return { account: await renewLinkedAccount(db) }
+  } catch (e) {
+    console.error("No se pudo renovar Mercado Pago:", (e as Error).message)
+    await db.insert(s.notification).values({
+      id: newId("ntf"),
+      title: "Volvé a vincular Mercado Pago",
+      body: "No se pudo renovar la conexión con la cuenta. Entrá a Mercado Pago en el panel y vinculala de nuevo.",
+      audience: "admin",
+    })
+    return { account: "error" }
+  }
+}
+
 export const JOBS = {
+  mercadopago: mercadoPagoJob,
   pagos: paymentsJob,
   entregas: activateScheduledJob,
   agradecimientos: thanksJob,
