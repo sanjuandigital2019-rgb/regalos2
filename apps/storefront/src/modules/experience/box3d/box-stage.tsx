@@ -15,6 +15,8 @@ type Props = {
   tied?: boolean
   onSlotClick?: (slot: number) => void
   onReady?: () => void
+  /** El navegador no puede dibujar 3D: se muestra la caja dibujada */
+  onFallback?: () => void
   className?: string
   ref?: React.Ref<BoxStageHandle>
 }
@@ -23,23 +25,28 @@ type Props = {
  * La caja 3D. Three.js se carga recién cuando aparece en pantalla, así no pesa en el resto.
  * Si el navegador no puede dibujar 3D, se muestra una caja dibujada.
  */
-export default function BoxStage({ config, tied = true, onSlotClick, onReady, className, ref }: Props) {
+export default function BoxStage({ config, tied = true, onSlotClick, onReady, onFallback, className, ref }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const stage = useRef<GiftStage | null>(null)
   const [state, setState] = useState<"loading" | "ready" | "fallback">("loading")
   const sound = useSound()
-  const handlers = useRef({ onSlotClick, onReady, play: sound.play })
-  handlers.current = { onSlotClick, onReady, play: sound.play }
+  const handlers = useRef({ onSlotClick, onReady, onFallback, play: sound.play })
+  handlers.current = { onSlotClick, onReady, onFallback, play: sound.play }
   const first = useRef({ config, tied })
 
   useImperativeHandle(ref, () => ({ stage: () => stage.current }), [])
 
   useEffect(() => {
     let alive = true
+    const fallback = () => {
+      if (!alive) return
+      setState("fallback")
+      handlers.current.onFallback?.()
+    }
     import("./stage").then(({ GiftStage, webglAvailable }) => {
       if (!alive || !host.current) return
       if (!webglAvailable()) {
-        setState("fallback")
+        fallback()
         return
       }
       try {
@@ -52,9 +59,9 @@ export default function BoxStage({ config, tied = true, onSlotClick, onReady, cl
         setState("ready")
         handlers.current.onReady?.()
       } catch {
-        setState("fallback")
+        fallback()
       }
-    })
+    }, fallback)
     return () => {
       alive = false
       stage.current?.dispose()

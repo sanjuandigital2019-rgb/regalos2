@@ -2,6 +2,8 @@ import * as THREE from "three"
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 
 import type { Gift } from "../catalog"
+import { bleedEdges, rowEdges, silhouette } from "./photo-trim"
+import { photoOf, type ProductPhoto } from "./product-photo"
 
 /**
  * Cada regalo dibujado en 3D con formas simples y materiales cuidados. El origen de cada grupo
@@ -45,6 +47,110 @@ function add(g: THREE.Group, geo: THREE.BufferGeometry, m: THREE.Material, x = 0
   return mesh
 }
 
+function photoTexture(canvas: HTMLCanvasElement) {
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
+function photoMat(canvas: HTMLCanvasElement) {
+  const m = mat("#ffffff", { rough: 0.45, clear: 0.3 })
+  m.map = photoTexture(canvas)
+  return m
+}
+
+/** La foto sobre blanco, como etiqueta, con la medida que entra en ese lugar */
+function sticker(photo: ProductPhoto, maxW: number, maxH: number) {
+  const { width, height } = photo.canvas
+  const pad = Math.round(Math.max(width, height) * 0.04)
+  const c = document.createElement("canvas")
+  c.width = width + pad * 2
+  c.height = height + pad * 2
+  const g = c.getContext("2d")!
+  g.fillStyle = "#ffffff"
+  g.fillRect(0, 0, c.width, c.height)
+  g.drawImage(photo.canvas, pad, pad)
+  const k = Math.min(maxW / c.width, maxH / c.height)
+  return { m: photoMat(c), w: c.width * k, h: c.height * k }
+}
+
+/** Etiqueta con la foto, pegada al frente de algo redondo */
+function wrapPhoto(g: THREE.Group, gift: Gift, r: number, y: number, maxH: number) {
+  const photo = photoOf(gift)
+  if (!photo) return
+  const { m, w, h } = sticker(photo, r * 2.2, maxH)
+  add(g, new THREE.CylinderGeometry(r, r, h, 32, 1, true, -w / r / 2, w / r), m, 0, y, 0)
+}
+
+/** Etiqueta con la foto, pegada sobre una cara plana */
+function flatPhoto(g: THREE.Group, gift: Gift, maxW: number, maxH: number, x: number, y: number, z: number) {
+  const photo = photoOf(gift)
+  if (!photo) return null
+  const { m, w, h } = sticker(photo, maxW, maxH)
+  return add(g, new THREE.PlaneGeometry(w, h), m, x, y, z)
+}
+
+const FLASK_H = 0.84
+
+/**
+ * Botella infantil o termica. Con una foto de frente y fondo liso, el contorno sale de la foto y la
+ * foto cubre la botella; si no, se dibuja con los colores (y la foto, si hay, va de etiqueta).
+ */
+function flask(gift: Gift) {
+  const photo = photoOf(gift)
+  const ratio = photo ? photo.canvas.width / photo.canvas.height : 0
+  if (photo?.cutout && ratio > 0.15 && ratio < 0.7) return flaskFromPhoto(photo.canvas)
+  const g = new THREE.Group()
+  const body = [
+    [0, 0], [0.12, 0], [0.135, 0.02], [0.135, 0.5], [0.125, 0.56], [0.095, 0.61], [0.09, 0.64], [0, 0.64],
+  ].map(([r, y]) => new THREE.Vector2(r, y))
+  add(g, new THREE.LatheGeometry(body, 48), mat(gift.color, { rough: 0.3, clear: 0.7 }))
+  add(g, new THREE.CylinderGeometry(0.137, 0.137, 0.05, 48, 1, true), mat(gift.detail, { rough: 0.4 }), 0, 0.05, 0)
+  add(g, new THREE.CylinderGeometry(0.1, 0.1, 0.13, 48), mat(gift.detail, { rough: 0.4 }), 0, 0.7, 0)
+  add(g, new THREE.CylinderGeometry(0.103, 0.103, 0.015, 48), mat(gift.color, { rough: 0.4 }), 0, 0.655, 0)
+  add(g, new THREE.TorusGeometry(0.05, 0.014, 12, 32, Math.PI), mat(gift.detail, { rough: 0.4 }), 0, 0.765, 0)
+  wrapPhoto(g, gift, 0.138, 0.29, 0.38)
+  return g
+}
+
+function flaskFromPhoto(source: HTMLCanvasElement) {
+  const { width: w, height: h } = source
+  const canvas = document.createElement("canvas")
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!
+  ctx.drawImage(source, 0, 0)
+  const pixels = ctx.getImageData(0, 0, w, h)
+  const edges = rowEdges(pixels.data, w, h)
+  bleedEdges(pixels.data, w, edges)
+  ctx.putImageData(pixels, 0, 0)
+
+  const width = (FLASK_H * w) / h
+  const steps = 72
+  const radii = silhouette(edges, w, steps).map((r) => Math.max(0.01, r * width))
+  const profile = [
+    new THREE.Vector2(0, 0),
+    ...radii.map((r, i) => new THREE.Vector2(r, (i / steps) * FLASK_H)),
+    new THREE.Vector2(0, FLASK_H),
+  ]
+  const g = new THREE.Group()
+  const m = photoMat(canvas)
+  // Dos mitades, cada una con la foto de frente: asi de atras tampoco se lee al reves
+  for (const back of [false, true]) {
+    const geo = new THREE.LatheGeometry(profile, 32, back ? Math.PI / 2 : -Math.PI / 2, Math.PI)
+    const pos = geo.attributes.position
+    const uv = geo.attributes.uv
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) / width
+      // Arriba y abajo se toma el color de un poco mas adentro: el borde de la foto trae algo de fondo
+      uv.setXY(i, 0.5 + (back ? -x : x), THREE.MathUtils.clamp(pos.getY(i) / FLASK_H, 0.03, 0.97))
+    }
+    add(g, geo, m)
+  }
+  return g
+}
+
 function bottle(gift: Gift) {
   const g = new THREE.Group()
   const pts = [
@@ -54,6 +160,7 @@ function bottle(gift: Gift) {
   add(g, new THREE.CylinderGeometry(0.138, 0.138, 0.2, 48, 1, true), mat(gift.detail, { rough: 0.7 }), 0, 0.3, 0)
   add(g, new THREE.CylinderGeometry(0.139, 0.139, 0.02, 48, 1, true), mat("#4e023f"), 0, 0.39, 0)
   add(g, new THREE.CylinderGeometry(0.052, 0.052, 0.13, 32), GOLD(), 0, 0.79, 0)
+  wrapPhoto(g, gift, 0.141, 0.28, 0.34)
   return g
 }
 
@@ -64,6 +171,7 @@ function mug(gift: Gift) {
   add(g, new THREE.CylinderGeometry(0.172, 0.172, 0.05, 48, 1, true), mat(gift.detail), 0, 0.2, 0)
   const h = add(g, new THREE.TorusGeometry(0.075, 0.024, 16, 32), mat(gift.color, { rough: 0.25, clear: 0.8 }), 0.18, 0.16, 0)
   h.rotation.z = Math.PI / 2
+  wrapPhoto(g, gift, 0.175, 0.15, 0.24)
   return g
 }
 
@@ -76,6 +184,7 @@ function candle(gift: Gift) {
   const flame = add(g, new THREE.SphereGeometry(0.028, 16, 16), mat("#ffd36b", { emissive: "#ffb21a" }), 0, 0.335, 0)
   flame.scale.set(1, 1.8, 1)
   flame.castShadow = false
+  wrapPhoto(g, gift, 0.175, 0.15, 0.24)
   return g
 }
 
@@ -88,6 +197,8 @@ function bar(gift: Gift) {
     const band = add(g, new THREE.BoxGeometry(0.16, 0.074, 0.264), mat(gift.detail, { rough: 0.3, metal: 0.6 }), 0, y, 0)
     band.rotation.y = i * 0.18
   }
+  const photo = flatPhoto(g, gift, 0.42, 0.23, 0, 0.154, 0)
+  photo?.rotation.set(-Math.PI / 2, 0, 0.18)
   return g
 }
 
@@ -156,6 +267,7 @@ function parcel(gift: Gift) {
       add(g, new THREE.ConeGeometry(0.018, 0.04, 12), mat(c, { rough: 0.5 }), -0.14 + i * 0.07 - (i - 2) * 0.006, 0.32, 0.05)
     })
   }
+  flatPhoto(g, gift, 0.38, 0.27, 0, 0.162, 0)?.rotation.set(-Math.PI / 2, 0, 0)
   return g
 }
 
@@ -164,6 +276,7 @@ function tin(gift: Gift) {
   add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.32, 48), mat(gift.color, { rough: 0.3, metal: 0.4, clear: 0.6 }), 0, 0.16, 0)
   add(g, new THREE.CylinderGeometry(0.136, 0.136, 0.06, 48), mat(gift.detail, { rough: 0.25, metal: 0.8 }), 0, 0.33, 0)
   add(g, new THREE.CylinderGeometry(0.132, 0.132, 0.12, 48, 1, true), mat("#fbf7f1", { rough: 0.7 }), 0, 0.16, 0)
+  wrapPhoto(g, gift, 0.135, 0.155, 0.26)
   return g
 }
 
@@ -185,6 +298,7 @@ function book(gift: Gift) {
   add(g, new THREE.BoxGeometry(0.03, 0.45, 0.1), mat(gift.color, { rough: 0.6 }), -0.17, 0.225, 0)
   add(g, new THREE.BoxGeometry(0.2, 0.012, 0.005), GOLD(), 0.02, 0.32, 0.052)
   add(g, new THREE.BoxGeometry(0.2, 0.012, 0.005), GOLD(), 0.02, 0.13, 0.052)
+  flatPhoto(g, gift, 0.31, 0.43, 0.012, 0.225, 0.056)
   return g
 }
 
@@ -229,6 +343,7 @@ function jar(gift: Gift) {
   add(g, new THREE.CylinderGeometry(0.14, 0.14, 0.24, 48), mat(gift.color, { rough: 0.9, sheen: 0.4 }), 0, 0.125, 0)
   add(g, new THREE.CylinderGeometry(0.155, 0.155, 0.06, 48), mat("#4e023f", { rough: 0.4 }), 0, 0.32, 0)
   add(g, new THREE.CylinderGeometry(0.152, 0.152, 0.08, 48, 1, true), mat(gift.detail, { rough: 0.7 }), 0, 0.15, 0)
+  wrapPhoto(g, gift, 0.155, 0.145, 0.24)
   return g
 }
 
@@ -238,11 +353,12 @@ function bag(gift: Gift) {
   add(g, new RoundedBoxGeometry(0.31, 0.06, 0.06, 2, 0.02), mat(gift.color, { rough: 0.75 }), 0, 0.39, 0)
   add(g, new THREE.BoxGeometry(0.2, 0.15, 0.005), mat(gift.detail, { rough: 0.4 }), 0, 0.19, 0.081)
   add(g, new THREE.BoxGeometry(0.31, 0.012, 0.02), GOLD(), 0, 0.37, 0)
+  flatPhoto(g, gift, 0.25, 0.28, 0, 0.18, 0.086)
   return g
 }
 
 const BUILDERS: Record<Gift["shape"], (gift: Gift) => THREE.Group> = {
-  bottle, mug, candle, bar, plant, stack, bear, parcel, tin, mate, book, board, soaps, jar, bag,
+  bottle, flask, mug, candle, bar, plant, stack, bear, parcel, tin, mate, book, board, soaps, jar, bag,
 }
 
 /** Arma el regalo y lo escala para que entre en el lugar de la caja */

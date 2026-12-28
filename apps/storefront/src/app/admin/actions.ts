@@ -130,6 +130,8 @@ export async function setDeliveryStatus(_s: ActionState, f: FormData): Promise<A
 
 function productInput(f: FormData): catalog.ProductInput {
   const xpShape = str(f, "xp_shape")
+  const xpShort = str(f, "xp_short")
+  const xpAudience = f.getAll("xp_audience").map(String)
   return {
     title: str(f, "title"),
     handle: str(f, "handle"),
@@ -144,14 +146,16 @@ function productInput(f: FormData): catalog.ProductInput {
     compareAtPrice: optionalInt(f, "compare_at_price"),
     sku: str(f, "sku"),
     manageInventory: bool(f, "manage_inventory"),
-    xp: xpShape
+    // Con algo cargado se valida completo: asi avisa que falta en vez de guardar sin 3D
+    xp: xpShape || xpShort || xpAudience.length
       ? {
           shape: xpShape as never,
-          short: str(f, "xp_short"),
+          short: xpShort,
           color: str(f, "xp_color") || "#5B2333",
           detail: str(f, "xp_detail") || "#E9D8B4",
           size: str(f, "xp_size") === "2" ? 2 : 1,
-          audience: f.getAll("xp_audience").map(String) as never,
+          photo: bool(f, "xp_photo"),
+          audience: xpAudience as never,
         }
       : null,
   }

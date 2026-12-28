@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 import { boxByCode, BoxCode, finishById, FinishId, giftByHandle, ribbonById, RibbonId } from "../catalog"
 import { buildGift, mat } from "./gifts"
+import { loadPhotos } from "./product-photo"
 
 /**
  * El escenario 3D de la caja de regalo: la caja con su tapa, el papel de relleno, la mano que
@@ -689,6 +690,8 @@ export class GiftStage {
 
   /** Los regalos (y la carta) esperan sobre la mesa, delante de la caja, para que la mano los tome */
   async layTable(handles: string[], letterTo: string | null) {
+    await loadPhotos(handles.map(giftByHandle))
+    if (this.disposed) return
     const slots = this.slots()
     const { h, d, w } = this.dims
     const count = handles.length + (letterTo === null ? 0 : 1)
@@ -788,6 +791,8 @@ export class GiftStage {
 
   /** Para quien recibe: los regalos ya están adentro y aparecen con un saltito */
   async fillInstant(handles: string[]) {
+    await loadPhotos(handles.map(giftByHandle))
+    if (this.disposed) return
     const slots = this.slots()
     const { h } = this.dims
     const order = handles.length <= 3 && slots.length === 5 ? [[1], [0, 2], [0, 1, 2]][handles.length - 1] : handles.map((_, i) => Math.round(((i + 0.5) * Math.min(slots.length, 5)) / Math.max(1, handles.length) - 0.5))

@@ -113,6 +113,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <ActionForm
                 action={refundOrder}
                 submit="Devolver"
+                resetOnOk
                 danger
                 confirm="¿Devolver este monto por Mercado Pago? No se puede deshacer."
               >

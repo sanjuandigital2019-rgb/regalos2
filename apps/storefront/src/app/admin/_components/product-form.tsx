@@ -133,10 +133,11 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
 
       <Card title="Experiencia 3D (opcional)">
         <p className="mb-4 text-sm text-grey-60">
-          Sin forma ni público, el producto no aparece en el armado 3D de la Experiencia.
+          Es un dibujo con la forma y los colores que elijas acá. Para que aparezca hacen falta la forma y al menos una
+          opción en «Para quién», y que el producto esté publicado y sea de tipo Producto.
         </p>
         <div className="grid gap-4 small:grid-cols-3">
-          <Field label="Forma">
+          <Field label="Forma" hint="Es lo que se dibuja en la caja.">
             <select name="xp_shape" defaultValue={xp?.shape ?? ""} className="adm-input">
               <option value="">No aparece</option>
               {XP_SHAPES.map((x) => (
@@ -146,7 +147,7 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
               ))}
             </select>
           </Field>
-          <Field label="Nombre corto">
+          <Field label="Nombre corto" hint="Solo el texto que se lee. No cambia el dibujo.">
             <input name="xp_short" maxLength={40} defaultValue={xp?.short ?? ""} className="adm-input" />
           </Field>
           <Field label="Tamaño en la caja">
@@ -161,6 +162,18 @@ export function ProductForm({ product, variant, categoryIds = [], categories, co
           <Field label="Color de detalle">
             <input name="xp_detail" type="color" defaultValue={xp?.detail ?? "#E9D8B4"} className="h-10 w-full" />
           </Field>
+        </div>
+        <div className="mt-4">
+          <Check
+            name="xp_photo"
+            label="Usar la foto de portada en el dibujo"
+            defaultChecked={xp?.photo !== false}
+          />
+          <p className="mt-1 text-xs text-grey-50">
+            Sale mejor con una foto de frente, del producto solo y con fondo blanco. En la botella infantil o térmica la
+            foto cubre toda la botella; en la botella de vino, taza, vela, tableta, paquete, lata, libro, frasco y bolsa
+            va como etiqueta. Las demás formas usan solo los colores.
+          </p>
         </div>
         <fieldset className="mt-4">
           <legend className="mb-2 text-sm font-medium text-grey-70">Para quién</legend>

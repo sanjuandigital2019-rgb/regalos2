@@ -11,6 +11,7 @@ export type Audience = "ninos" | "adultos" | "mujer" | "hombre" | "para-vos"
 /** Forma con la que el regalo se dibuja en 3D dentro de la caja */
 export type GiftShape =
   | "bottle"
+  | "flask"
   | "mug"
   | "candle"
   | "bar"
@@ -39,6 +40,8 @@ export type Gift = {
   color: string
   /** Color secundario (etiqueta, tapa, detalle) */
   detail: string
+  /** Usar la foto de portada en el dibujo 3D */
+  photo?: boolean
   /** Variante que se agrega al carrito */
   variant_id: string
   thumbnail: string | null

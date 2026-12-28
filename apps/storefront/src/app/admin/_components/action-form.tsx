@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useEffect, useRef } from "react"
+import { startTransition, useActionState, useEffect, useRef } from "react"
 
 import type { ActionState } from "../actions"
 
@@ -17,7 +17,12 @@ type Props = {
   compact?: boolean
 }
 
-/** Formulario del panel: manda la accion del servidor y muestra el resultado. */
+/**
+ * Formulario del panel: manda la accion del servidor y muestra el resultado.
+ * La accion se llama desde onSubmit porque, si la manda React por "action", al terminar vacia el
+ * formulario y las listas vuelven al valor con que se abrio la pagina: el siguiente Guardar
+ * pisaba los datos (la forma 3D, el estado del producto) con los viejos.
+ */
 export function ActionForm({
   action,
   children,
@@ -41,7 +46,10 @@ export function ActionForm({
       action={formAction}
       className={className ?? (compact ? "inline-flex items-center gap-2" : "flex flex-col gap-3")}
       onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault()
+        e.preventDefault()
+        if (pending || (confirm && !window.confirm(confirm))) return
+        const data = new FormData(e.currentTarget)
+        startTransition(() => formAction(data))
       }}
     >
       {children}

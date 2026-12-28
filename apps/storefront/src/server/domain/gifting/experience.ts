@@ -13,7 +13,8 @@ export const XP_AUDIENCES = [
 export type XpAudience = (typeof XP_AUDIENCES)[number]["value"]
 
 export const XP_SHAPES = [
-  { value: "bottle", label: "Botella" },
+  { value: "bottle", label: "Botella de vino" },
+  { value: "flask", label: "Botella infantil o térmica" },
   { value: "mug", label: "Taza" },
   { value: "candle", label: "Vela" },
   { value: "bar", label: "Tableta" },
@@ -43,6 +44,8 @@ export type XpData = {
   detail: string
   /** Lugar que ocupa en la caja: 1 normal, 2 grande */
   size: 1 | 2
+  /** Usar la foto de portada en el dibujo (los datos viejos no lo traen: vale si) */
+  photo: boolean
   audience: XpAudience[]
 }
 
@@ -66,6 +69,7 @@ export function readXp(metadata: Record<string, unknown> | null | undefined, fal
     color: typeof xp.color === "string" && HEX.test(xp.color) ? xp.color : "#4e023f",
     detail: typeof xp.detail === "string" && HEX.test(xp.detail) ? xp.detail : "#fec203",
     size: xp.size === 2 ? 2 : 1,
+    photo: xp.photo !== false,
     audience,
   }
 }

@@ -19,6 +19,7 @@ describe("readXp", () => {
       color: "#2a0f17",
       detail: "#fbf7f1",
       size: 2,
+      photo: true,
       audience: ["adultos", "hombre"],
     })
   })
@@ -36,7 +37,9 @@ describe("readXp", () => {
       color: "#4e023f",
       detail: "#fec203",
       size: 1,
+      photo: true,
       audience: ["mujer"],
     })
+    expect(readXp({ xp: { shape: "flask", audience: ["ninos"], photo: false } })?.photo).toBe(false)
   })
 })

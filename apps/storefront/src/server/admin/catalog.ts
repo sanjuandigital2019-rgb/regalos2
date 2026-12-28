@@ -100,6 +100,14 @@ function readInput(input: ProductInput) {
   }
   const sku = clip(input.sku, 60) || null
   const xp = input.xp ? readXp({ xp: input.xp }, title) : null
+  if (input.xp && !xp) {
+    throw new AppError(
+      AppError.Types.INVALID_DATA,
+      input.xp.shape
+        ? "Para que aparezca en la Experiencia 3D, marcá al menos una opción en «Para quién»."
+        : "Para que aparezca en la Experiencia 3D, elegí la «Forma»: el nombre corto solo es el texto. Si no querés que aparezca, vaciá el nombre corto y destildá «Para quién»."
+    )
+  }
   return {
     product: {
       title,

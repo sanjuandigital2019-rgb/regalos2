@@ -159,7 +159,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
         <div>
           {next.length > 0 && (
             <Card title="Cambiar estado">
-              <ActionForm action={setDeliveryStatus} submit="Guardar estado">
+              <ActionForm action={setDeliveryStatus} submit="Guardar estado" resetOnOk>
                 <input type="hidden" name="id" value={d.id} />
                 <Field label="Nuevo estado">
                   <select name="to" required className="adm-input">

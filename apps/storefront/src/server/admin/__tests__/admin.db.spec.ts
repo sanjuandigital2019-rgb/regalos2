@@ -10,6 +10,7 @@ import { addLine, createCart } from "../../store/cart"
 import { db, resetDb } from "../../testing/db"
 import { changeDeliveryStatus } from "../deliveries"
 import { cancelUnpaidOrder, refundOrder, updateStaff } from "../orders"
+import { saveProduct } from "../catalog"
 import { adjustStock, importStockCsv, setThreshold, transferStock } from "../stock"
 
 beforeEach(async () => {
@@ -220,5 +221,34 @@ describe("equipo", () => {
     const [admin] = await db().select().from(s.staffUser).where(eq(s.staffUser.role, "admin"))
     if (!admin) return
     await expect(updateStaff(db(), "otro", admin.id, { role: "guardian" })).rejects.toThrow(/administrador/)
+  })
+})
+
+describe("datos 3D de un producto", () => {
+  const input = {
+    title: "Botella infantil",
+    status: "published" as const,
+    giftKind: "product" as const,
+    tags: [],
+    categoryIds: [],
+    price: 12_000,
+    manageInventory: true,
+  }
+
+  it("no guarda en silencio un nombre corto sin forma, ni una forma sin público", async () => {
+    await expect(saveProduct(db(), null, { ...input, xp: { short: "botella", audience: ["ninos"] } })).rejects.toThrow(
+      "elegí la «Forma»"
+    )
+    await expect(saveProduct(db(), null, { ...input, xp: { shape: "bottle", audience: [] } })).rejects.toThrow(
+      "Para quién"
+    )
+  })
+
+  it("guarda los datos completos, y sin datos el producto queda fuera del 3D", async () => {
+    const id = await saveProduct(db(), null, { ...input, xp: { shape: "bottle", audience: ["ninos"] } })
+    const read = async () => (await db().select().from(s.product).where(eq(s.product.id, id)))[0]
+    expect((await read()).xp).toMatchObject({ shape: "bottle", audience: ["ninos"], short: "Botella infantil" })
+    await saveProduct(db(), id, { ...input, xp: null })
+    expect((await read()).xp).toBeNull()
   })
 })

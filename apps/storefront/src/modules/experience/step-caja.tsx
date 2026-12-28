@@ -2,9 +2,10 @@
 
 import { useParams } from "next/navigation"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import BoxStage, { BoxStageHandle } from "./box3d/box-stage"
+import { loadPhotos } from "./box3d/product-photo"
 import { BOXES, BoxCode, boxByCode, FINISHES, giftByHandle, money, recommendBox } from "./catalog"
 import { useSound } from "./sound"
 import { useXp } from "./state"
@@ -40,10 +41,17 @@ export default function StepCaja() {
   const pending = s.items.filter((h) => !Object.values(placed).includes(h))
 
   const stage = () => stageRef.current?.stage() ?? null
+  /** Sin 3D en el navegador la caja se arma igual, sin la animación */
+  const [scene, setScene] = useState<"loading" | "ready" | "none">("loading")
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { countryCode } = useParams<{ countryCode: string }>()
   const hasLetter = !!s.letter.text.trim()
+
+  // Se piden al entrar, asi ya estan cuando los regalos aparecen sobre la mesa
+  useEffect(() => {
+    void loadPhotos(s.items.map(giftByHandle))
+  }, [s.items])
 
   async function add() {
     setAdding(true)
@@ -95,6 +103,12 @@ export default function StepCaja() {
     await finish()
   }
 
+  function packWithoutScene() {
+    sound.play("success")
+    set({ arranged: true })
+    setPhase("done")
+  }
+
   async function startManual() {
     const st = stage()
     if (!st || busy.current) return
@@ -129,8 +143,8 @@ export default function StepCaja() {
 
   async function again() {
     const st = stage()
-    if (!st || busy.current) return
-    await st.reset(true)
+    if (busy.current || (!st && scene !== "none")) return
+    await st?.reset(true)
     setPlaced({})
     setPicked(null)
     set({ arranged: false })
@@ -161,11 +175,13 @@ export default function StepCaja() {
             config={{ box: s.box, finish: s.finish, ribbon: s.ribbon, filling: s.filling }}
             tied
             onSlotClick={onSlot}
+            onReady={() => setScene("ready")}
+            onFallback={() => setScene("none")}
           />
           <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-[rgba(42,3,34,0.6)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[rgba(245,230,210,0.8)]">
             Caja {box.name.toLowerCase()} · {FINISHES.find((f) => f.id === s.finish)?.name}
           </div>
-          {phase === "config" && (
+          {phase === "config" && scene === "ready" && (
             <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-[rgba(42,3,34,0.6)] px-3 py-1.5 text-[11px] text-[rgba(245,230,210,0.75)]">
               Arrastrá para girarla
             </div>
@@ -259,14 +275,17 @@ export default function StepCaja() {
           </fieldset>
         </div>
 
-        {phase === "config" && (
+        {phase === "config" && scene === "none" && (
+          <GoldButton onClick={packWithoutScene}>Armar la caja</GoldButton>
+        )}
+        {phase === "config" && scene !== "none" && (
           <div className="xp-rise flex flex-col gap-3">
             <p className="font-serif-xp text-2xl italic">¿La ordenás vos o la ordeno yo?</p>
             <div className="grid grid-cols-2 gap-3">
-              <GoldButton variant="ghost" onClick={startManual}>
+              <GoldButton variant="ghost" onClick={startManual} disabled={scene === "loading"}>
                 La ordeno yo
               </GoldButton>
-              <GoldButton onClick={() => startAuto()}>Ordenala vos ✨</GoldButton>
+              <GoldButton onClick={() => startAuto()} disabled={scene === "loading"}>Ordenala vos ✨</GoldButton>
             </div>
           </div>
         )}
