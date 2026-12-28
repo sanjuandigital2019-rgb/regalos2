@@ -1,5 +1,6 @@
 # RegalarIA — plataforma asistente de regalos
 
+
 Tienda online con lógica de asistente: ayuda a encontrar, armar, programar y entregar regalos desde una red de puntos aliados que guardan stock de la empresa.
 
 Es **una sola app Next.js** (`apps/storefront`) publicada en **Vercel**, con la base y las fotos en **Supabase**. Cobra con Mercado Pago, manda emails con Resend, calcula envíos con Google Maps y usa DeepSeek para la IA.
