@@ -312,7 +312,7 @@ export async function planCartDelivery(db: DbOrTx, cart: CartForDelivery, now = 
       return fail("address_not_found", "No encontramos esa dirección. Revisá la calle, la altura y la localidad.")
     }
     if (!geo.precise) {
-      return fail("address_imprecise", "Encontramos la calle pero no la altura exacta. Revisá el número.")
+      return fail("address_imprecise", "No pudimos ubicar la altura exacta. Escribí el nombre completo de la calle, el número y la localidad.")
     }
     destination = { latitude: geo.latitude, longitude: geo.longitude }
     formatted = geo.formatted_address

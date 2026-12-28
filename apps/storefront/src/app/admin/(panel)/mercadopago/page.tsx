@@ -26,11 +26,6 @@ export default async function MercadoPagoPage({ searchParams }: { searchParams: 
   const checks = [
     { ok: charging, label: "Cobrar con Mercado Pago", missing: "Vinculá una cuenta." },
     {
-      ok: !!process.env.GOOGLE_MAPS_API_KEY,
-      label: "Calcular el envío con la dirección (Google Maps)",
-      missing: "Falta GOOGLE_MAPS_API_KEY: sin esto nadie puede llegar al pago.",
-    },
-    {
       ok: !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM,
       label: "Mandar mails (Resend)",
       missing: "Faltan RESEND_API_KEY y RESEND_FROM: se puede vender, pero no sale la confirmación por mail.",

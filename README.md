@@ -3,7 +3,7 @@
 
 Tienda online con lógica de asistente: ayuda a encontrar, armar, programar y entregar regalos desde una red de puntos aliados que guardan stock de la empresa.
 
-Es **una sola app Next.js** (`apps/storefront`) publicada en **Vercel**, con la base y las fotos en **Supabase**. Cobra con Mercado Pago, manda emails con Resend, calcula envíos con Google Maps y usa DeepSeek para la IA.
+Es **una sola app Next.js** (`apps/storefront`) publicada en **Vercel**, con la base y las fotos en **Supabase**. Cobra con Mercado Pago, manda emails con Resend, ubica direcciones con Georef (o Google Maps, opcional) y usa DeepSeek para la IA.
 
 - **Puesta en producción paso a paso (Supabase, Vercel y todas las variables):** [docs/despliegue.md](docs/despliegue.md)
 - **Arquitectura y modelo de datos:** [docs/arquitectura.md](docs/arquitectura.md)
@@ -59,7 +59,7 @@ En desarrollo, lo que falta se reemplaza solo:
 | Falta | Qué pasa |
 | --- | --- |
 | Mercado Pago | La compra usa un pago de prueba |
-| Google Maps | Las direcciones caen en el Obelisco |
+| Clave de Google Maps | Las direcciones caen en el Obelisco |
 | Supabase Storage | Las fotos quedan en `apps/storefront/.uploads` |
 | Resend | Los emails se muestran en la consola |
 

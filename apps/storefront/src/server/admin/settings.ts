@@ -69,7 +69,7 @@ export async function listPoints(db: DbOrTx) {
 }
 
 /**
- * Crea o edita un punto. Sin coordenadas, las busca con Google Maps a partir
+ * Crea o edita un punto. Sin coordenadas, las busca en el mapa a partir
  * de la direccion (la ubicacion es la que usa el calculo de envio).
  */
 export async function savePoint(db: DbOrTx, id: string | null, raw: unknown) {
@@ -79,7 +79,6 @@ export async function savePoint(db: DbOrTx, id: string | null, raw: unknown) {
     const found = await getGeocoder()({
       address_1: input.address,
       city: input.city,
-      province: "CABA",
       country_code: "ar",
     })
     if (!found)
@@ -91,7 +90,7 @@ export async function savePoint(db: DbOrTx, id: string | null, raw: unknown) {
     if (!found.precise)
       throw new AppError(
         AppError.Types.INVALID_DATA,
-        "Encontramos la calle pero no la altura exacta. Revisá el número o cargá las coordenadas."
+        "No pudimos ubicar la altura exacta. Revisá la calle y el número, o cargá las coordenadas."
       )
     latitude = found.latitude
     longitude = found.longitude

@@ -7,7 +7,7 @@ Navegador ──► Next.js en Vercel ──┬──► Supabase Postgres (Driz
                                   ├──► Supabase Storage (bucket público "productos")
                                   ├──► Mercado Pago (Checkout Pro + webhook)
                                   ├──► Resend (emails)
-                                  ├──► Google Maps Geocoding y Google para ingresar
+                                  ├──► Georef (direcciones; Google Maps es opcional) y Google para ingresar
                                   └──► DeepSeek (IA)
 Vercel Cron ──► /api/cron/diario (con CRON_SECRET)
 ```
@@ -45,7 +45,7 @@ Vercel Cron ──► /api/cron/diario (con CRON_SECRET)
 
 ## Compra de punta a punta
 
-1. El cliente carga la dirección; se ubica con Google Maps una vez por dirección.
+1. El cliente carga la dirección; se ubica con Georef (o con Google Maps si hay clave y responde) una vez por dirección.
 2. El **motor logístico** (`domain/delivery-engine`, código puro) elige el punto más cercano con todo el pedido, abierto y con capacidad en la franja, y cotiza: `(base + km × por km) × factor de franja × factor de demanda`, redondeado. La cotización queda firmada en el carrito.
 3. Al pagar se recotiza; si cambió, se avisa antes de cobrar. Se crea el pedido `pending_payment`, se **reserva el stock** en el punto elegido y vence a los 30 minutos.
 4. Mercado Pago avisa por webhook (firma verificada y pago consultado a su API). El pedido pasa a `paid`, se crea la entrega (`scheduled` si es para otro día), un aviso en la campana y el email de confirmación. Un pago que llega tarde vuelve a reservar o, si no hay stock, se devuelve solo.

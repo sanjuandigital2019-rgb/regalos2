@@ -16,7 +16,6 @@ const production = [
   { key: "CRON_SECRET", description: "Clave larga al azar para las tareas programadas de Vercel" },
   { key: "RESEND_API_KEY", description: "Clave de Resend para mandar mails" },
   { key: "RESEND_FROM", description: "Remitente de los mails, por ejemplo RegalarIA <hola@regalaria.com.ar>" },
-  { key: "GOOGLE_MAPS_API_KEY", description: "Clave de Google Maps (Geocoding API) para ubicar direcciones" },
   { key: "SUPABASE_URL", description: "URL del proyecto de Supabase, para las fotos" },
   { key: "SUPABASE_SERVICE_ROLE_KEY", description: "Clave service_role de Supabase, para subir fotos" },
 ]
@@ -31,13 +30,13 @@ const isLocal = (url) => {
 }
 
 // MODO_DEMO=true: la tienda y el panel andan para mostrarlos (fotos incluidas),
-// pero todavia sin cobrar, mandar mails ni ubicar direcciones. Para vender, se borra.
+// pero todavia sin cobrar ni mandar mails. Para vender, se borra.
 const demoProduction = ["GIFT_CODE_SECRET", "CRON_SECRET", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]
 
 function problems() {
   const isProduction = process.env.VERCEL_ENV === "production"
   const demo = process.env.MODO_DEMO === "true"
-  if (isProduction && demo) console.warn(c.yellow("MODO_DEMO activo: no se exigen Mercado Pago, Resend ni Google Maps."))
+  if (isProduction && demo) console.warn(c.yellow("MODO_DEMO activo: no se exigen Mercado Pago ni Resend."))
   const extra = demo ? production.filter((env) => demoProduction.includes(env.key)) : production
   const required = isProduction ? [...always, ...extra] : always
   const list = required.filter((env) => !process.env[env.key]).map((env) => `${c.bold(env.key)}: ${env.description}`)

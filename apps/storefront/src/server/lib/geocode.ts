@@ -1,9 +1,11 @@
-import { AppError } from "../errors"
 import { createHash } from "crypto"
 
+import { AppError } from "../errors"
+import { georefGeocoder } from "./georef"
+
 /**
- * Direccion a coordenadas con la API de Geocoding de Google Maps. Se llama
- * desde el servidor (la clave nunca va a la tienda) y solo para Argentina.
+ * Direccion a coordenadas, solo para Argentina y siempre desde el servidor:
+ * con Georef (gratis) o con la API de Geocoding de Google Maps si hay clave.
  */
 
 export type AddressInput = {
@@ -114,7 +116,7 @@ export function setGeocoderForTests(geocoder: Geocoder | undefined) {
   override = geocoder
 }
 
-/** El geocodificador configurado. Sin GOOGLE_MAPS_API_KEY no hay forma de ubicar direcciones. */
+/** Google si hay clave y responde; si no, Georef, que es gratis y no necesita cuenta. */
 export function getGeocoder(): Geocoder {
   if (override) return override
   const key = process.env.GOOGLE_MAPS_API_KEY
@@ -127,13 +129,16 @@ export function getGeocoder(): Geocoder {
       formatted_address: `${addressLine(address)} (ubicación de prueba)`,
     })
   }
-  if (!key) {
-    return async () => {
-      throw new AppError(
-        AppError.Types.NOT_ALLOWED,
-        "Todavía no podemos calcular el envío: falta configurar Google Maps en el servidor."
-      )
+  const georef = georefGeocoder()
+  if (!key) return georef
+  const google = googleGeocoder(key)
+  return async (address) => {
+    try {
+      return await google(address)
+    } catch (e) {
+      // Clave rechazada, facturacion cerrada o Google caido: la venta sigue
+      console.warn("Google Maps no respondio, se usa Georef:", e instanceof Error ? e.message : "error")
+      return georef(address)
     }
   }
-  return googleGeocoder(key)
 }

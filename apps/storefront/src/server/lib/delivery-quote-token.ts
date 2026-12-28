@@ -16,7 +16,7 @@ export type QuotePayload = {
   expires_at: number
   /** Huella de la direccion cotizada (ver addressHash) */
   address_hash: string
-  /** Destino segun Google Maps: va firmado para que nadie lo acerque al punto */
+  /** Destino segun el mapa: va firmado para que nadie lo acerque al punto */
   latitude: number
   longitude: number
   /** Dia y franja cotizados (los elegidos o, sin eleccion, los primeros posibles) */

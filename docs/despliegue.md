@@ -12,7 +12,8 @@ Las claves se cargan **solo** en el panel de Vercel, nunca en el repositorio. Co
 | Supabase | Pro, 25 USD/mes | El plan Free pausa el proyecto tras una semana sin uso y no tiene copias de seguridad para restaurar. Sirve para probar. |
 | Mercado Pago | Sin costo fijo | Comisión por venta |
 | Resend | Free hasta 3.000 mails/mes | |
-| Google Maps | 10.000 consultas de Geocoding gratis por mes | Poné una alerta de presupuesto |
+| Georef | Gratis, sin cuenta | Ubica las direcciones para calcular el envío |
+| Google Maps (opcional) | 10.000 consultas de Geocoding gratis por mes | Google puede pedir un prepago para activar la cuenta. Poné una alerta de presupuesto |
 | DeepSeek | Pago por uso, centavos | Los límites del código evitan sorpresas |
 
 ## Paso 0 · Generar los tres secretos
@@ -82,7 +83,9 @@ Sin Resend no salen la confirmación de compra, el aviso de entrega, los recorda
 
 ## Paso 4 · Google Cloud
 
-**Maps (calcular el envío):**
+**Maps (opcional):**
+
+El envío se calcula con Georef, el servicio gratuito del Estado argentino, que no necesita configuración. Es muy completo en CABA; en el conurbano y en el interior le faltan alturas, y ahí el cliente no puede terminar la compra. Con una clave de Google activa se usa Google; si Google falla, la tienda sigue con Georef.
 
 1. En https://console.cloud.google.com, creá un proyecto y activá la facturación. Sin facturación, la API no responde.
 2. Andá a APIs y servicios → Biblioteca y activá **Geocoding API**.
@@ -136,7 +139,7 @@ Se cargan en Settings → **Environment Variables**, marcando solo **Production*
 | `MERCADOPAGO_WEBHOOK_SECRET` | Clave secreta del webhook | No |
 | `RESEND_API_KEY` | `re_...` | Sí |
 | `RESEND_FROM` | `RegalarIA <hola@tudominio.com.ar>` | Sí |
-| `GOOGLE_MAPS_API_KEY` | Clave de Geocoding | Sí |
+| `GOOGLE_MAPS_API_KEY` | Clave de Geocoding | No |
 | `DEEPSEEK_API_KEY` | Clave nueva | Para la IA |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Del cliente OAuth | Para ingresar con Google |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Tu email y una contraseña de 10 caracteres o más | Solo en el primer deploy |
@@ -144,7 +147,7 @@ Se cargan en Settings → **Environment Variables**, marcando solo **Production*
 | `MERCADOPAGO_MAX_INSTALLMENTS` | Por ejemplo `6` | No |
 | `MIN_SINGLE_ITEM_PRICE` | Precio mínimo para vender un producto suelto, fuera de una caja (por defecto 10000) | No (lo decide Alejandro) |
 | `REQUIRE_ACCOUNT_TO_BUY` | `true` (por defecto) o `false` | No |
-| `MODO_DEMO` | `true` para mostrar la tienda y el panel sin exigir Mercado Pago, Resend ni Google Maps en el build. Lo que esté cargado funciona igual. Borrala para vender | No |
+| `MODO_DEMO` | `true` para mostrar la tienda y el panel sin exigir Mercado Pago ni Resend en el build. Lo que esté cargado funciona igual. Borrala para vender | No |
 
 `CRON_SECRET` lo usa Vercel solo para llamar a la tarea diaria.
 
@@ -216,6 +219,6 @@ corepack pnpm dev
 
 - Las variables van en `apps/storefront/.env.local`. La lista está en `.env.template`.
 - Sin Mercado Pago, la compra usa un pago de prueba.
-- Sin Google Maps, todas las direcciones caen en el Obelisco.
+- Sin clave de Google Maps, todas las direcciones caen en el Obelisco.
 - Sin Supabase, las fotos quedan en `apps/storefront/.uploads`.
 - Tests: `corepack pnpm --filter @regalos/storefront test`. Necesitan `TEST_DATABASE_URL`.
