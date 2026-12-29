@@ -212,7 +212,7 @@ const CartDropdown = ({
                   <div>
                     <LocalizedClientLink href="/store">
                       <>
-                        <span className="sr-only">Go to all products page</span>
+                        <span className="sr-only">Ir a todos los productos</span>
                         <Button onClick={close}>Ver productos</Button>
                       </>
                     </LocalizedClientLink>

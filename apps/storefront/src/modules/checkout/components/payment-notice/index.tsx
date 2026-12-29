@@ -4,6 +4,8 @@ const NOTICES: Record<string, string> = {
     "Estamos confirmando tu pago con Mercado Pago. No vuelvas a pagar: en unos minutos vas a ver el pedido en tu cuenta.",
   payment_unknown:
     "Si terminaste el pago, tu pedido se confirma solo: miralo en Mi cuenta, en Pedidos. No hace falta que pagues de nuevo.",
+  payment_closed:
+    "Cerraste la ventana de pago. Si ya pagaste, no vuelvas a pagar: tu pedido se confirma solo en unos minutos. Si no, podés pagar ahora.",
   payment_refunded:
     "El pago entró, pero el pedido ya había vencido o se había pagado antes. Te devolvemos el dinero por Mercado Pago.",
 }

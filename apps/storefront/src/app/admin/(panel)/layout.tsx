@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { listNotifications, unreadCount } from "@server/admin/orders"
+import AppSignal from "@modules/common/components/app-signal"
 import { db } from "@server/db"
 import { staffPage } from "../_components/guard"
 import { Bell } from "../_components/bell"
@@ -33,6 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const nav = NAV.filter((n) => staff.role === "admin" || n.guardian)
   return (
     <div className="flex min-h-screen flex-col small:flex-row">
+      <AppSignal message={{ type: "staff", role: staff.role }} />
       <aside className="border-b border-grey-20 bg-white small:min-h-screen small:w-56 small:border-b-0 small:border-r">
         <div className="flex items-center justify-between px-5 py-4">
           <Link href="/admin" className="font-display text-xl text-grey-90">
@@ -59,6 +61,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               {n.label}
             </Link>
           ))}
+          <form action={staffLogout} className="small:hidden">
+            <button className="whitespace-nowrap rounded-rounded px-3 py-2 text-sm text-grey-70">Salir</button>
+          </form>
         </nav>
         <div className="hidden px-5 py-4 text-xs text-grey-50 small:block">
           <p className="truncate">{staff.name || staff.email}</p>

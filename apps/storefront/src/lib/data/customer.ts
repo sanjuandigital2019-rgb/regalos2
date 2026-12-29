@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { HttpTypes } from "@lib/store-types"
+import { deleteCustomer } from "@server/account/delete"
 import { addAddress, customerView, deleteAddress, updateAddress, updateProfile } from "@server/account/profile"
 import {
   authenticateCustomer,
@@ -15,6 +16,7 @@ import {
 import { currentCustomer, signIn, signOut } from "@server/auth/current"
 import { baseUrl } from "@server/checkout/mercadopago"
 import { db } from "@server/db"
+import { isAppError } from "@server/errors"
 import { clientIp } from "@server/http/client-ip"
 import { errorMessage } from "@server/http/errors"
 import { adoptCart } from "@server/store/cart"
@@ -89,6 +91,31 @@ export async function signout(countryCode: string) {
   await removeCartId()
   refresh()
   redirect(`/${countryCode === "ar" ? "ar" : "ar"}/account`)
+}
+
+/** Borra la cuenta abierta, despues de comprobar que es quien dice ser. */
+export async function deleteAccount(_state: unknown, formData: FormData): Promise<{ error: string | null }> {
+  const customer = await currentCustomer()
+  if (!customer) return { error: "Tu sesión venció. Volvé a ingresar." }
+  try {
+    if (customer.passwordHash) {
+      await authenticateCustomer(db(), customer.email, field(formData, "password"), await clientIp())
+    } else if (field(formData, "confirm").trim().toUpperCase() !== "ELIMINAR") {
+      return { error: "Escribí ELIMINAR para confirmar." }
+    }
+    await deleteCustomer(db(), customer.id)
+  } catch (e) {
+    return {
+      error:
+        isAppError(e) && e.type === "unauthorized"
+          ? "La contraseña no coincide."
+          : errorMessage(e, "No pudimos eliminar la cuenta."),
+    }
+  }
+  await signOut("customer")
+  await removeCartId()
+  refresh()
+  redirect("/ar/eliminar-cuenta?listo=1")
 }
 
 /** Pide el mail para elegir otra contraseña. Siempre responde igual, exista o no la cuenta. */

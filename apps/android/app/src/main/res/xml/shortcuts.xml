@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Al mantener apretado el icono de la app -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_staff"
+        android:shortcutId="equipo"
+        android:shortcutLongLabel="@string/shortcut_staff_long"
+        android:shortcutShortLabel="@string/shortcut_staff">
+        <intent
+            android:action="com.regalaria.app.OPEN"
+            android:targetClass="com.regalaria.app.MainActivity"
+            android:targetPackage="com.regalaria.app">
+            <extra
+                android:name="path"
+                android:value="/admin" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_gift"
+        android:shortcutId="armar"
+        android:shortcutLongLabel="@string/shortcut_gift"
+        android:shortcutShortLabel="@string/shortcut_gift">
+        <intent
+            android:action="com.regalaria.app.OPEN"
+            android:targetClass="com.regalaria.app.MainActivity"
+            android:targetPackage="com.regalaria.app">
+            <extra
+                android:name="path"
+                android:value="/ar/experiencia" />
+        </intent>
+    </shortcut>
+</shortcuts>

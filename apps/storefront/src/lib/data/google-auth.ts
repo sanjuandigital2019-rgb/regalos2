@@ -69,6 +69,11 @@ export async function startGoogleLogin(returnTo?: string): Promise<{ url: string
   return { url }
 }
 
+/** Si el ingreso empezó en este mismo navegador. */
+export async function googleLoginStarted(): Promise<boolean> {
+  return !!(await cookies()).get(FLOW_COOKIE)?.value
+}
+
 /**
  * Google vuelve con un código. Se comprueba el state, se canjea el código con
  * el verifier (PKCE) y se validan los datos firmados. Si es la primera vez se

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RegalarIA</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_gift">Armar regalo</string>
+    <string name="tab_cart">Carrito</string>
+    <string name="tab_account">Mi cuenta</string>
+    <string name="tab_deliveries">Entregas</string>
+    <string name="tab_orders">Pedidos</string>
+    <string name="tab_products">Productos</string>
+    <string name="tab_help">Ayuda</string>
+    <string name="tab_store">Ir a la tienda</string>
+    <string name="shortcut_staff">Panel del equipo</string>
+    <string name="shortcut_staff_long">Abrir el panel del equipo</string>
+    <string name="shortcut_gift">Armar un regalo</string>
+    <string name="offline_title">No pudimos conectarnos</string>
+    <string name="offline_text">Revisá tu conexión a internet y probá de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="accept">Aceptar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="choose_photo">Elegí una foto</string>
+    <string name="choose_file">Elegí un archivo</string>
+    <string name="no_app">No hay una app para abrir este link.</string>
+    <string name="no_webview">Actualizá Android System WebView desde Google Play para usar la app.</string>
+</resources>

@@ -7,6 +7,7 @@ Tienda online con lógica de asistente: ayuda a encontrar, armar, programar y en
 Es **una sola app Next.js** (`apps/storefront`) publicada en **Vercel**, con la base y las fotos en **Supabase**. Cobra con Mercado Pago, manda emails con Resend, ubica direcciones con Georef (o Google Maps, opcional) y usa DeepSeek para la IA.
 
 - **Puesta en producción paso a paso (Supabase, Vercel y todas las variables):** [docs/despliegue.md](docs/despliegue.md)
+- **App de Android (compilar, firmar y publicar en Google Play):** [docs/app-android.md](docs/app-android.md)
 - **Arquitectura y modelo de datos:** [docs/arquitectura.md](docs/arquitectura.md)
 - **Decisión de dejar Medusa:** [docs/plan-vercel-supabase.md](docs/plan-vercel-supabase.md)
 - **Presupuesto y plan por hitos:** [docs/presupuesto.md](docs/presupuesto.md)
@@ -31,6 +32,7 @@ apps/storefront/
   src/server/     Código de servidor: base (Drizzle), checkout, panel, lógica pura con tests
   drizzle/        Migraciones SQL
   scripts/        migrate.mjs y seed.ts (los corre el build de Vercel en producción)
+apps/android/     App de Android (Kotlin): la misma tienda y panel, con barra, cámara e impresión nativas
 docs/             Guías, arquitectura, presupuesto y manuales
 scripts/          dev-db.ps1: base local de desarrollo en Windows
 ```

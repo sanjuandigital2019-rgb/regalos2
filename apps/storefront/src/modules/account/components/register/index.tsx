@@ -76,14 +76,14 @@ const Register = ({ setCurrentView }: Props) => {
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
           Al crear tu cuenta aceptás la{" "}
           <LocalizedClientLink
-            href="/content/privacy-policy"
+            href="/privacidad"
             className="underline"
           >
             Política de privacidad
           </LocalizedClientLink>{" "}
           y los{" "}
           <LocalizedClientLink
-            href="/content/terms-of-use"
+            href="/terminos"
             className="underline"
           >
             Términos de uso

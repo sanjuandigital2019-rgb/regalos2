@@ -114,6 +114,14 @@ export default async function Footer() {
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} RegalarIA. Todos los derechos reservados.
           </Text>
+          <div className="txt-compact-small flex shrink-0 flex-col gap-2 pl-6 text-right small:flex-row small:gap-6">
+            <LocalizedClientLink href="/privacidad" className="hover:underline">
+              Privacidad
+            </LocalizedClientLink>
+            <LocalizedClientLink href="/terminos" className="hover:underline">
+              Términos
+            </LocalizedClientLink>
+          </div>
         </div>
       </div>
     </footer>

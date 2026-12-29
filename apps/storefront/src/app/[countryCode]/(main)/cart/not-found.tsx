@@ -12,8 +12,7 @@ export default function NotFound() {
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)]">
       <h1 className="text-2xl-semi text-ui-fg-base">Página no encontrada</h1>
       <p className="text-small-regular text-ui-fg-base">
-        The cart you tried to access does not exist. Clear your cookies and try
-        again.
+        No encontramos tu carrito. Volvé al inicio y probá de nuevo.
       </p>
       <InteractiveLink href="/">Ir al inicio</InteractiveLink>
     </div>

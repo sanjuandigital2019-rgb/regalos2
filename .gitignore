@@ -73,3 +73,5 @@ dump.rdb
 
 # Copia local del backend viejo (Medusa): no se versiona, puede tener claves
 apps/backend/
+
+/entregables/

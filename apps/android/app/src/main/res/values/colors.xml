@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos colores de la tienda (src/styles/globals.css) -->
+<resources>
+    <color name="brand_primary">#4E023F</color>
+    <color name="brand_primary_soft">#F3E4EC</color>
+    <color name="brand_accent">#FEC203</color>
+    <color name="brand_ivory">#F5E6D2</color>
+    <color name="brand_surface">#FFFCF7</color>
+    <color name="brand_paper">#FBF6EE</color>
+    <color name="brand_ink">#2B0A24</color>
+    <color name="brand_muted">#6D5466</color>
+    <color name="experience">#2A0322</color>
+</resources>

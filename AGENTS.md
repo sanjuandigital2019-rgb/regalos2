@@ -19,6 +19,7 @@ apps/storefront/
   src/server/              Server-only code: db/, domain/, checkout/, admin/, auth/, jobs.ts
   drizzle/                 SQL migrations (generated; 0001_rls is custom)
   scripts/                 migrate.mjs, seed.ts
+apps/android/              Kotlin app wrapping the same store and panel (see docs/app-android.md); web bridge in src/lib/app.ts
 docs/                      Guides and architecture
 scripts/dev-db.ps1         Local PostgreSQL on port 5440 (Windows)
 ```
@@ -56,6 +57,7 @@ corepack pnpm db:seed
 
 - `.next/`, `.uploads/`, `.turbo/` — generated.
 - `pnpm-lock.yaml` — change it only through pnpm.
+- `apps/android/keystore.properties`, `*.jks` — signing secrets; never commit or print.
 - `.env*` files except `.env.template` — never commit, print, or copy secret values. Document new variables in `.env.template`.
 - Migrations already deployed in `drizzle/` — add a new one instead of rewriting.
 - Don't run destructive DB commands against the user's databases without explicit confirmation.

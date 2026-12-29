@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.regalaria.app",
+      "sha256_cert_fingerprints": ["88:8A:04:1F:F4:5E:6C:17:70:07:60:35:88:E9:C7:EE:17:C0:DC:29:8F:EE:CF:BA:5A:EC:A8:3B:29:66:79:C9"]
+    }
+  }
+]

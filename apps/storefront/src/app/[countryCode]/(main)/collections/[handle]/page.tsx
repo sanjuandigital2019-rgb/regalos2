@@ -27,7 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   const metadata = {
     title: `${collection.title} | RegalarIA`,
-    description: `${collection.title} collection`,
+    description: `Regalos de la colección ${collection.title}`,
   } as Metadata
 
   return metadata
